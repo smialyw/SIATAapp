@@ -1,0 +1,73 @@
+'use client';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { supabase } from '../lib/supabase';
+
+const Ctx = createContext({ session: undefined, profile: null });
+export const useAuth = () => useContext(Ctx);
+
+export default function Shell({ children }) {
+  const [session, setSession] = useState(undefined); // undefined = ładowanie, null = niezalogowany
+  const [profile, setProfile] = useState(null);
+  const canvas = useRef(null);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!session) return setProfile(null);
+    supabase.from('profiles').select('*').eq('id', session.user.id).single()
+      .then(({ data }) => setProfile(data));
+  }, [session]);
+
+  // Tło: powolne, rozmyte plamy kolorów (szanuje prefers-reduced-motion)
+  useEffect(() => {
+    const c = canvas.current, x = c.getContext('2d');
+    const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let w, h, t = 0, raf;
+    const size = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+    size(); addEventListener('resize', size);
+    const draw = () => {
+      const dk = document.documentElement.dataset.theme === 'dark';
+      x.fillStyle = dk ? '#162A2C' : '#FEFCF6'; x.fillRect(0, 0, w, h);
+      const R = Math.max(w, h);
+      const b = dk
+        ? [['rgba(94,108,88,.42)', .28 + Math.sin(t * .45) * .05, .3 + Math.cos(t * .35) * .06, .48], ['rgba(214,224,226,.16)', .72 + Math.cos(t * .38) * .05, .36 + Math.sin(t * .42) * .06, .4]]
+        : [['rgba(244,239,230,.95)', .3 + Math.sin(t * .45) * .05, .3, .5], ['rgba(214,224,226,.7)', .72, .5 + Math.sin(t * .42) * .06, .42]];
+      b.forEach(([col, px, py, r]) => {
+        const g = x.createRadialGradient(px * w, py * h, 0, px * w, py * h, r * R);
+        g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, '0)'));
+        x.fillStyle = g; x.fillRect(0, 0, w, h);
+      });
+      t += .0023;
+      if (!rm) raf = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
+  }, []);
+
+  const ini = (profile?.nick || '?').split(/\s+/).map((s) => s[0]).slice(0, 2).join('').toUpperCase();
+
+  return (
+    <Ctx.Provider value={{ session, profile }}>
+      <canvas id="bg" ref={canvas} aria-hidden="true" />
+      <div id="grain" aria-hidden="true" />
+      <div className="wrap">
+        <header className="top">
+          <Link href="/" className="logo">SIATA</Link>
+          {profile && (
+            <div className="row">
+              <span className="avt" aria-hidden="true">{ini}</span>
+              <span className="sm">{profile.nick}</span>
+              <button className="chip" onClick={() => supabase.auth.signOut()}>wyloguj się</button>
+            </div>
+          )}
+        </header>
+        <main style={{ paddingBottom: 48 }}>{children}</main>
+      </div>
+    </Ctx.Provider>
+  );
+}

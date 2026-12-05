@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
+import './login.css';
 
 const MAP = {
   'Invalid login credentials': 'Nieprawidłowy e-mail lub hasło.',
@@ -15,9 +16,12 @@ export default function Login() {
   const [nick, setNick] = useState('');
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
+  const [show, setShow] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const to = (m) => { setMode(m); setErr(''); setMsg(''); };
 
   async function submit(e) {
     e.preventDefault(); setErr(''); setMsg(''); setBusy(true);
@@ -38,35 +42,66 @@ export default function Login() {
     setBusy(false);
   }
 
+  const label = mode === 'login' ? 'Zaloguj się' : mode === 'register' ? 'Załóż konto' : 'Wyślij link';
+
   return (
-    <section className="card narrow">
-      <h1 style={{ fontSize: 22, lineHeight: '28px' }}>{mode === 'forgot' ? 'Reset hasła' : 'Konto i logowanie'}</h1>
-      {mode !== 'forgot' && (
-        <div className="seg">
-          <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>Logowanie</button>
-          <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>Rejestracja</button>
+    <div className="lg">
+      <section>
+        <span className="lg-eyebrow">Twoja grupa treningowa</span>
+        <h1 className="hero">Wbijaj na parkiet.</h1>
+        <p className="lg-lead">Szybkie zapisy na poniedziałki i wtorki, automatyczna lista rezerwowa oraz goście w jednym miejscu.</p>
+        <div className="lg-facts">
+          <div><small>Treningi</small><b>Pon i wt · 20:00</b></div>
+          <div className="vr" aria-hidden="true" />
+          <div><small>Zapisy od</small><b>Środa · 00:00</b></div>
         </div>
-      )}
-      <form onSubmit={submit}>
-        {mode === 'register' && (
-          <input className="field" placeholder="Nick widoczny na liście" value={nick} maxLength={30}
-            onChange={(e) => setNick(e.target.value)} aria-label="Nick" />
+      </section>
+
+      <section aria-label="Formularz logowania">
+        {mode === 'forgot' ? (
+          <h2 className="lg-h2">Reset hasła</h2>
+        ) : (
+          <div className="lg-tabs" role="tablist">
+            <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'on' : ''} onClick={() => to('login')}>Logowanie</button>
+            <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'on' : ''} onClick={() => to('register')}>Rejestracja</button>
+          </div>
         )}
-        <input className="field" type="email" required placeholder="Adres e-mail" value={email}
-          onChange={(e) => setEmail(e.target.value)} aria-label="Adres e-mail" />
-        {mode !== 'forgot' && (
-          <input className="field" type="password" required minLength={8} placeholder="Hasło (min. 8 znaków)" value={pw}
-            onChange={(e) => setPw(e.target.value)} aria-label="Hasło" />
-        )}
-        {err && <p className="msg">{err}</p>}
-        {msg && <p className="msg">{msg}</p>}
-        <button className="btn s" disabled={busy}>
-          {mode === 'login' ? 'Zaloguj się' : mode === 'register' ? 'Utwórz konto' : 'Wyślij link'}
-        </button>
-      </form>
-      {mode === 'forgot'
-        ? <button className="link" onClick={() => setMode('login')}>Wróć do logowania</button>
-        : <button className="link" onClick={() => setMode('forgot')}>Nie pamiętasz hasła?</button>}
-    </section>
+        <form onSubmit={submit}>
+          {mode === 'register' && (
+            <div className="lg-f">
+              <label htmlFor="nick">Imię i nazwisko lub ksywka</label>
+              <input id="nick" value={nick} maxLength={30} placeholder="np. Michał K." onChange={(e) => setNick(e.target.value)} />
+            </div>
+          )}
+          <div className="lg-f">
+            <label htmlFor="email">Adres e-mail</label>
+            <input id="email" type="email" required autoComplete="email" value={email} placeholder="michal@ekipa.pl" onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          {mode !== 'forgot' && (
+            <div className="lg-f">
+              <div className="lbl">
+                <label htmlFor="pw">Hasło</label>
+                <button type="button" onClick={() => setShow(!show)}>{show ? 'Ukryj' : 'Pokaż'}</button>
+              </div>
+              <input id="pw" type={show ? 'text' : 'password'} required minLength={8} autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                value={pw} placeholder="min. 8 znaków" onChange={(e) => setPw(e.target.value)} />
+            </div>
+          )}
+          {err && <p className="msg" role="alert">{err}</p>}
+          {msg && <p className="msg" role="status">{msg}</p>}
+          <button className="btn s" disabled={busy}>
+            {label}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+          <div className="lg-sub">
+            {mode === 'forgot'
+              ? <button type="button" onClick={() => to('login')}>Wróć do logowania</button>
+              : <button type="button" onClick={() => to('forgot')}>Nie pamiętasz hasła?</button>}
+            <span className="tv">Sala B · 20:00–21:30</span>
+          </div>
+        </form>
+        <div className="lg-foot"><span>Aplikacja tylko dla członków grupy</span><span>Poniedziałek &amp; wtorek</span></div>
+      </section>
+    </div>
   );
 }

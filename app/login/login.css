@@ -1,0 +1,28 @@
+:root{--ul:rgba(214,224,226,.28)}
+[data-theme=light]{--ul:rgba(22,42,44,.3)}
+.lg{display:grid;grid-template-columns:1fr;gap:40px;padding:24px 0 8px;align-items:center}
+.lg-eyebrow{font-size:12px;line-height:16px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--tv)}
+.lg h1.hero{font-family:var(--f-unb),sans-serif;font-weight:800;font-size:40px;line-height:44px;letter-spacing:-1.2px;margin:12px 0 16px}
+.lg-lead{font-size:16px;line-height:24px;color:var(--tv);max-width:28rem}
+.lg-facts{display:flex;align-items:center;gap:24px;margin-top:24px}
+.lg-facts .vr{width:1px;height:40px;background:var(--line)}
+.lg-facts small{display:block;font-size:11px;line-height:14px;color:var(--tv)}
+.lg-facts b{display:block;font-family:var(--f-unb),sans-serif;font-size:15px;line-height:22px;font-weight:600;letter-spacing:-.2px;margin-top:4px}
+.lg-tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.lg-tabs button{padding-bottom:12px;font-family:var(--f-unb),sans-serif;font-weight:600;font-size:18px;line-height:26px;letter-spacing:-.2px;color:var(--tv);border-bottom:2px solid transparent;margin-bottom:-1px}
+.lg-tabs button.on{color:var(--tx);border-bottom-color:var(--sec)}
+.lg-h2{font-size:20px;line-height:26px;margin-bottom:28px}
+.lg form{gap:28px}
+.lg-f{display:flex;flex-direction:column;gap:6px}
+.lg-f label{font-size:12px;line-height:16px;font-weight:500;color:var(--tv)}
+.lg-f .lbl{display:flex;justify-content:space-between;align-items:center}
+.lg-f .lbl button{font-size:12px;color:var(--tv)}
+.lg-f input{width:100%;padding:12px 0;font-size:16px;line-height:24px;background:transparent;border:0;border-bottom:1.5px solid var(--ul);border-radius:0;color:var(--tx);transition:border-color .15s}
+.lg-f input::placeholder{color:var(--tv);opacity:.75}
+.lg-f input:focus{border-bottom-color:var(--tx);outline:none}
+.lg-f input:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+.lg .btn{min-height:52px;padding:14px 32px}
+.lg-sub{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:12px}
+.lg-sub button{color:var(--tv)}.lg-sub button:hover{color:var(--tx)}
+.lg-foot{margin-top:32px;font-size:11px;line-height:14px;color:var(--tv);display:flex;justify-content:space-between;gap:12px}
+@media(min-width:900px){.lg{grid-template-columns:7fr 5fr;gap:64px;padding:56px 0 24px}.lg h1.hero{font-size:56px;line-height:62px;letter-spacing:-1.5px}.lg-facts b{font-size:18px;line-height:26px}.lg-foot{margin-top:72px}}

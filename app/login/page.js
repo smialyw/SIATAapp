@@ -32,7 +32,13 @@ export default function Login() {
       if (!error) return router.push('/');
     } else if (mode === 'register') {
       if (nick.trim().length < 2 || nick.trim().length > 30) { setErr('Nick musi mieć od 2 do 30 znaków.'); return setBusy(false); }
-      ({ error } = await supabase.auth.signUp({ email, password: pw, options: { data: { nick: nick.trim() }, emailRedirectTo: origin } }));
+      const { data: free } = await supabase.rpc('nick_available', { p_nick: nick });
+      if (free === false) { setErr('Ten nick jest już zajęty. Wybierz inny.'); return setBusy(false); }
+      const res = await supabase.auth.signUp({ email, password: pw, options: { data: { nick: nick.trim() }, emailRedirectTo: origin } });
+      error = res.error;
+      if (!error && res.data.user?.identities?.length === 0) {
+        setErr('Konto z tym adresem e-mail już istnieje. Zaloguj się albo zresetuj hasło.'); return setBusy(false);
+      }
       if (!error) setMsg('Wysłaliśmy wiadomość z linkiem. Kliknij go, aby potwierdzić adres e-mail, a potem się zaloguj.');
     } else {
       ({ error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: origin + '/reset' }));

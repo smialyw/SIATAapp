@@ -75,13 +75,13 @@ export default function Login() {
         <form onSubmit={submit}>
           {mode === 'register' && (
             <div className="lg-f">
-              <label htmlFor="nick">Imię i nazwisko lub ksywka</label>
-              <input id="nick" value={nick} maxLength={30} placeholder="np. Michał K." onChange={(e) => setNick(e.target.value)} />
+              <label htmlFor="nick">Nazwa użytkownika</label>
+              <input id="nick" value={nick} maxLength={30} placeholder="Nazwa użytkownika" onChange={(e) => setNick(e.target.value)} />
             </div>
           )}
           <div className="lg-f">
             <label htmlFor="email">Adres e-mail</label>
-            <input id="email" type="email" required autoComplete="email" value={email} placeholder="michal@ekipa.pl" onChange={(e) => setEmail(e.target.value)} />
+            <input id="email" type="email" required autoComplete="email" value={email} placeholder="email@gmail.com" onChange={(e) => setEmail(e.target.value)} />
           </div>
           {mode !== 'forgot' && (
             <div className="lg-f">
@@ -106,7 +106,6 @@ export default function Login() {
             <span className="tv">Sala B · 20:00–21:30</span>
           </div>
         </form>
-        <div className="lg-foot"><span>Aplikacja tylko dla członków grupy</span><span>Poniedziałek &amp; wtorek</span></div>
       </section>
     </div>
   );

@@ -54,8 +54,8 @@ export default function Login() {
     <div className="lg">
       <section>
         <span className="lg-eyebrow">Twoja grupa treningowa</span>
-        <h1 className="hero">Wbijaj na parkiet.</h1>
-        <p className="lg-lead">„Nikt nie chce wiedzieć, co tam było między nami, ale ja nie chcę zapomnieć lata. Śmialiśmy się razem tak pijani.”</p>
+        <h1 className="hero">Zapraszamy na gierkę.</h1>
+        <p className="lg-lead">„Nikt nie chce wiedzieć, co tam było między nami, ale ja nie chcę zapomnieć lata. Śmialiśmy się razem tak pijani.”</p><span className="sm tv" style={{ display: 'block', marginTop: 8 }}>— Sentino</span>
         <div className="lg-facts">
           <div><small>Treningi</small><b>Poniedziałek i wtorek · 20:00</b></div>
           <div className="vr" aria-hidden="true" />

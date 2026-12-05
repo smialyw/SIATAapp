@@ -55,9 +55,9 @@ export default function Login() {
       <section>
         <span className="lg-eyebrow">Twoja grupa treningowa</span>
         <h1 className="hero">Wbijaj na parkiet.</h1>
-        <p className="lg-lead">Szybkie zapisy na poniedziałki i wtorki, automatyczna lista rezerwowa oraz goście w jednym miejscu.</p>
+        <p className="lg-lead">„Nikt nie chce wiedzieć, co tam było między nami, ale ja nie chcę zapomnieć lata. Śmialiśmy się razem tak pijani.”</p>
         <div className="lg-facts">
-          <div><small>Treningi</small><b>Pon i wt · 20:00</b></div>
+          <div><small>Treningi</small><b>Poniedziałek i wtorek · 20:00</b></div>
           <div className="vr" aria-hidden="true" />
           <div><small>Zapisy od</small><b>Środa · 00:00</b></div>
         </div>

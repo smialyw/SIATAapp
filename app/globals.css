@@ -69,3 +69,5 @@ ul.plain li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;b
 .chip.mode{font-weight:700;letter-spacing:.08em}
 .top{flex-wrap:wrap}
 @media(min-width:900px){.mainnav{order:0;width:auto;flex:0 0 auto}.mainnav a{flex:0 0 auto}}
+.mainnav a{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.mainnav{border-radius:var(--r-lg)}.mainnav a{border-radius:var(--r-md)}

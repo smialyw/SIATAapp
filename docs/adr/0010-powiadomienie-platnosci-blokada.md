@@ -22,6 +22,7 @@ wysyłać maile.
 - Komunikat o awansie musi wiedzieć, że gracz był wcześniej na rezerwie:
   aplikacja porównuje jego miejsce przy odświeżeniu listy (potrzebny zapamiętany
   poprzedni stan lub odświeżanie w tle).
+- (Zrobione 2026-12-06: `admin_set_blocked_by_email`, migracja w `supabase/migrations`.)
 - E-mail jest w `auth.users`, a nie w `profiles`. Do blokowania po e-mailu
   potrzebna jest funkcja administratora, która znajduje użytkownika po
   adresie (dziś `admin_set_blocked` przyjmuje tylko `p_user uuid`).

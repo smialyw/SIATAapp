@@ -1,0 +1,5 @@
+-- ADR 0010: administrator blokuje/odblokowuje gracza po adresie e-mail.
+-- admin_set_blocked_by_email(p_email text, p_blocked boolean): tylko administrator,
+-- szuka w auth.users (bez rozróżniania wielkości liter), nie pozwala zablokować
+-- własnego konta. ZASTOSOWANE w bazie 2026-12-06. anon i public bez dostępu.
+-- Pełna definicja: pg_get_functiondef(public.admin_set_blocked_by_email).

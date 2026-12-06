@@ -56,7 +56,6 @@
 .adm-guest{font-style:normal;font-size:11px;line-height:14px;padding:2px 8px;border-radius:var(--r-sm);background:var(--cta);color:var(--oncta);flex:0 0 auto}
 .adm-guest-muted{background:var(--av);color:var(--tx);margin-left:6px}
 .adm-amount{display:inline-flex;align-items:center;gap:2px;font-size:11px;line-height:14px;color:var(--tv);font-variant-numeric:tabular-nums}
-.adm-amount input{width:56px;background:transparent;border:0;border-bottom:1px dashed var(--cb);color:inherit;font:inherit;padding:0}
 .adm-amount.is-paid{text-decoration:line-through;opacity:.6}
 .adm-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 .adm-chip{height:32px;padding:0 10px;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--cb);color:var(--tx);font-size:11px;line-height:14px;font-weight:600;display:inline-flex;align-items:center;gap:4px}

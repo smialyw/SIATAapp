@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../components/Shell';
+import { IconCalendar, IconHistory, IconPlus } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
 
@@ -390,6 +391,7 @@ function ArchiveItem({ item }) {
 
 /* ---------- strona ---------- */
 
+const TAB_ICON = { current: <IconCalendar />, manage: <IconPlus />, archive: <IconHistory /> };
 const TABS = [
   ['current', 'Aktualny tydzień'],
   ['manage', 'Zarządzaj treningami'],
@@ -439,10 +441,9 @@ export default function AdminPage() {
       <div className="adm-topbar">
         <div className="adm-tabs" role="tablist" aria-label="Sekcje panelu admina">
           {TABS.map(([key, text]) => (
-            <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>{text}</button>
+            <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>{TAB_ICON[key]}{text}</button>
           ))}
         </div>
-        <span className="adm-badge" role="status">TRYB: ADMIN</span>
       </div>
 
       {error && <div className="adm-msg" role="alert">Nie udało się pobrać treningów: {error}</div>}

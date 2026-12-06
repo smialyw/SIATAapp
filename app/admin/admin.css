@@ -86,3 +86,5 @@
   .adm-grid{grid-template-columns:1fr 1fr}
   .adm-page h1{font-size:28px}
 }
+.adm-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+@media(max-width:640px){.adm-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}}

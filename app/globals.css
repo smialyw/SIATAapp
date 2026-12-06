@@ -65,9 +65,11 @@ ul.plain li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;b
 .blocked-card h2{font-size:22px;line-height:28px;font-weight:700}
 .mainnav{display:flex;gap:4px;padding:4px;border:1px solid var(--cb);border-radius:var(--r-sm);background:var(--chip);order:3;width:100%;overflow-x:auto}
 .mainnav a{flex:1;text-align:center;padding:8px 12px;border-radius:var(--r-sm);font-size:12px;font-weight:600;white-space:nowrap}
-.mainnav a.on{background:var(--cta);color:var(--oncta)}
 .chip.mode{font-weight:700;letter-spacing:.08em}
 .top{flex-wrap:wrap}
 @media(min-width:900px){.mainnav{order:0;width:auto;flex:0 0 auto}.mainnav a{flex:0 0 auto}}
 .mainnav a{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .mainnav{border-radius:var(--r-lg)}.mainnav a{border-radius:var(--r-md)}
+
+.mainnav a{text-decoration:none}
+.mainnav a.on{background:var(--sec);color:var(--onsec)}

@@ -92,3 +92,6 @@
 .adm-pause{display:grid;gap:12px}
 .adm-users{display:flex;flex-direction:column;gap:4px;padding:8px}
 .adm-users .adm-row{justify-content:space-between;gap:12px;padding:10px 12px}
+.adm-tabs button.active{background:var(--sec);color:var(--onsec)}
+.adm-actions{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.adm-btn-icon{display:inline-flex;align-items:center;gap:8px}

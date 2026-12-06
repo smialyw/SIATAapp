@@ -278,6 +278,9 @@ export default function Home() {
       else if (weekday === 'tuesday') grouped.tuesday.push(item);
       else grouped.other.push(item);
     }
+    // Jak w Stitch: tylko najbliższy poniedziałek i najbliższy wtorek
+    grouped.monday = grouped.monday.slice(0, 1);
+    grouped.tuesday = grouped.tuesday.slice(0, 1);
     return grouped;
   }, [sessions]);
 

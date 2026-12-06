@@ -1,0 +1,6 @@
+-- ADR 0004/0009: administrator dodaje treningi przyciskiem "Dodaj treningi".
+-- admin_generate_sessions(p_weeks 1..4 default 4, p_days {1,2} default oba):
+-- tylko administrator, tylko przyszłe terminy, bez duplikatów (on conflict starts_at).
+-- Zwraca liczbę dodanych treningów. ZASTOSOWANE w bazie 2026-12-06.
+-- Dostęp: authenticated (sprawdza is_admin()); anon i public bez dostępu.
+-- Pełna definicja: pg_get_functiondef(public.admin_generate_sessions).

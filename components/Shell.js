@@ -60,6 +60,7 @@ export default function Shell({ children }) {
           <Link href="/" className="logo">SIATA</Link>
           {profile && (
             <div className="row">
+              {profile.role === 'admin' && !profile.blocked && <Link href="/admin" className="chip">panel admina</Link>}
               <button className="chip" onClick={() => supabase.auth.signOut()}>wyloguj się</button>
               <span className="avt" role="img" aria-label={`Konto: ${profile.nick}`} title={profile.nick}>{ini}</span>
             </div>

@@ -1,0 +1,16 @@
+.admin-page{display:flex;flex-direction:column;gap:24px;max-width:960px;margin:0 auto}
+.admin-page h1{font-family:var(--f-unb);font-size:28px;line-height:34px;font-weight:700}
+.admin-add h2,.admin-modal h2{font-family:var(--f-unb);font-size:18px;line-height:24px;font-weight:600}
+.admin-list{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.admin-training-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.admin-training h3{font-family:var(--f-unb);font-size:18px;line-height:24px;font-weight:600;text-transform:capitalize}
+.admin-field{display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:16px;font-weight:500;color:var(--tv)}
+.admin-checks{display:flex;gap:20px;flex-wrap:wrap}
+.admin-checks label{display:inline-flex;align-items:center;gap:8px}
+.admin-actions{display:flex;gap:12px;flex-wrap:wrap}
+.admin-actions .btn{flex:1 1 140px;width:auto}
+.modal-backdrop-admin{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:var(--scrim)}
+.admin-modal{width:min(100%,420px)}
+@media(min-width:900px){.admin-list{grid-template-columns:1fr 1fr}.admin-page h1{font-size:40px;line-height:46px}}
+.admin-pill{padding:4px 12px;border-radius:var(--r-sm);background:var(--chip);border:1px solid var(--cb);font-size:11px;line-height:14px;font-weight:600;white-space:nowrap}
+.admin-pill.is-cancelled{background:var(--sec);color:var(--onsec)}

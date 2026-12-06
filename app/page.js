@@ -59,7 +59,19 @@ function InfoIcon() {
   );
 }
 
-function TrainingBlock({ training, signups, currentUserId, onInfo }) {
+const RESERVE_LIMIT = 5;
+
+// Funkcje sign_up / leave_session zwracają po polsku komunikaty z bazy
+// (raise exception). Błędy sieci i nieoczekiwane odpowiedzi tłumaczymy tutaj.
+function actionError(error) {
+  const text = error?.message || '';
+  if (/failed to fetch|network|load failed/i.test(text)) return 'Brak połączenia. Sprawdź internet i spróbuj ponownie.';
+  if (/jwt|not authenticated|permission denied/i.test(text)) return 'Sesja wygasła. Zaloguj się ponownie.';
+  if (/[ąćęłńóśźż]/i.test(text) || /^(Zapisy|Zaloguj|Nie |Brak|Jesteś|To konto|Wypisanie)/.test(text)) return text;
+  return 'Coś poszło nie tak. Spróbuj ponownie.';
+}
+
+function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, busy, feedback }) {
   const main = signups.slice(0, training.max_spots);
   const reserve = signups.slice(training.max_spots);
   const mine = signups.find((signup) => signup.user_id === currentUserId);
@@ -74,6 +86,8 @@ function TrainingBlock({ training, signups, currentUserId, onInfo }) {
     : 0;
   const notYet = training.status === 'open' && new Date(training.signup_opens_at) > now;
   const start = `start ${shortWeekday(training.signup_opens_at)} ${formatTime(training.signup_opens_at)}`;
+  const listsFull = signups.length >= training.max_spots + RESERVE_LIMIT;
+  const canLeave = !!mine && new Date(training.signup_closes_at) > now;
   const statusLine = open ? `zapisy otwarte · ${start}`
     : notYet ? `zapisy wkrótce · ${start}`
     : 'zapisy zamknięte';
@@ -129,18 +143,23 @@ function TrainingBlock({ training, signups, currentUserId, onInfo }) {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8.5 12.2 2.4 2.4 4.6-4.9" /></svg>
                 Zapisany{reserve.includes(mine) ? ' · rezerwa' : ''}
               </span>
-              <button className="btn g btn-leave" type="button" disabled title="Podłączenie wypisywania wymaga potwierdzenia sygnatury funkcji SQL">
-                <span>wypisz się</span>
+              <button className="btn g btn-leave" type="button" disabled={!canLeave || !!busy} aria-busy={busy === 'leave'} onClick={() => onAction(training.id, 'leave')} title={canLeave ? undefined : 'Wypisanie jest już niemożliwe. Skontaktuj się z administratorem.'}>
+                <span>{busy === 'leave' ? 'wypisywanie…' : 'wypisz się'}</span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4" /><path d="M3 20a7 7 0 0 1 14 0M16 11h6" /></svg>
               </button>
             </>
           ) : (
-            <button className="btn s btn-join" type="button" disabled={!open || cancelled} title="Podłączenie zapisów wymaga potwierdzenia sygnatury funkcji SQL">
-              <span>{full ? 'dołącz do rezerwy' : 'zapisz się'}</span>
+            <button className="btn s btn-join" type="button" disabled={!open || cancelled || listsFull || !!busy} aria-busy={busy === 'join'} onClick={() => onAction(training.id, 'join')}>
+              <span>{busy === 'join' ? 'zapisywanie…' : listsFull ? 'brak miejsc' : full ? 'dołącz do rezerwy' : 'zapisz się'}</span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4" /><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6" /></svg>
             </button>
           )}
         </div>
+        {feedback && (
+          <div className={`msg action-msg ${feedback.type === 'error' ? 'is-error' : ''}`} role={feedback.type === 'error' ? 'alert' : 'status'}>
+            {feedback.text}
+          </div>
+        )}
       </article>
 
       <section className="roster" aria-label={`Lista główna: ${parts.weekday}`}>
@@ -206,14 +225,16 @@ export default function Home() {
   const [error, setError] = useState('');
   const [selectedDay, setSelectedDay] = useState('monday');
   const [infoSession, setInfoSession] = useState(null);
+  const [busy, setBusy] = useState({});
+  const [feedback, setFeedback] = useState({});
 
   useEffect(() => {
     if (session === null) router.replace('/login');
   }, [session, router]);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ silent = false } = {}) => {
     if (!session) return;
-    setLoading(true);
+    if (!silent) setLoading(true);
     setError('');
     const nowIso = new Date().toISOString();
     const { data: sessionRows, error: sessionError } = await supabase
@@ -270,6 +291,30 @@ export default function Home() {
 
   useEffect(() => { load(); }, [load]);
 
+  // Zapis / wypis przez funkcje SQL (ADR 0008). Termin 30 min, limit rezerwy
+  // i blokady pilnuje baza; po akcji odświeżamy listę bez migania ekranu.
+  const act = useCallback(async (sessionId, kind) => {
+    setBusy((prev) => ({ ...prev, [sessionId]: kind }));
+    setFeedback((prev) => ({ ...prev, [sessionId]: null }));
+    const fn = kind === 'join' ? 'sign_up' : 'leave_session';
+    const { data, error: rpcError } = await supabase.rpc(fn, { p_session: sessionId });
+    let next;
+    if (rpcError) {
+      next = { type: 'error', text: actionError(rpcError) };
+    } else if (kind === 'join') {
+      next = { type: 'ok', text: data?.reserve
+        ? `Jesteś na liście rezerwowej (#${data.position - (sessions.find((s) => s.id === sessionId)?.max_spots || 0)}). Awansujesz automatycznie, gdy zwolni się miejsce.`
+        : 'Zapisano na listę główną.' };
+    } else {
+      next = { type: 'ok', text: data?.was_main
+        ? 'Wypisano. Twoje miejsce przejmuje pierwsza osoba z rezerwy.'
+        : 'Wypisano z listy rezerwowej.' };
+    }
+    await load({ silent: true });
+    setFeedback((prev) => ({ ...prev, [sessionId]: next }));
+    setBusy((prev) => ({ ...prev, [sessionId]: null }));
+  }, [load, sessions]);
+
   const days = useMemo(() => {
     const grouped = { monday: [], tuesday: [], other: [] };
     for (const item of sessions) {
@@ -296,7 +341,7 @@ export default function Home() {
   };
 
   const block = (item) => (
-    <TrainingBlock key={item.id} training={item} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onInfo={setInfoSession} />
+    <TrainingBlock key={item.id} training={item} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onInfo={setInfoSession} onAction={act} busy={busy[item.id]} feedback={feedback[item.id]} />
   );
 
   const emptyDay = (label) => (
@@ -317,7 +362,7 @@ export default function Home() {
             </button>
           ))}
         </div>
-        <button className="refresh-button" type="button" onClick={load} disabled={loading} aria-label="Odśwież listę treningów" title="Odśwież">
+        <button className="refresh-button" type="button" onClick={() => load()} disabled={loading} aria-label="Odśwież listę treningów" title="Odśwież">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>
         </button>
       </div>

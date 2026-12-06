@@ -31,7 +31,7 @@ Required env vars (in `.env.local`, git-ignored): `NEXT_PUBLIC_SUPABASE_URL` and
 - `sessions`: one row per training (`starts_at`, `signup_opens_at`, `signup_closes_at`, `max_spots`, `status` ∈ `open` / `closed` / `cancelled`, `note`, `cancel_reason`, `cost`).
 - `signups`: (`session_id`, `user_id` or `guest_name` + `added_by_nick`, `signed_at`, `left_at`). Active signups have `left_at IS NULL`. The main list vs. reserve list is derived client-side: active signups ordered by `signed_at`, the first `max_spots` are main, the rest are reserve.
 
-The database schema, RLS policies, and SQL functions live outside this repo. The sign-up / sign-out buttons in `app/page.js` are intentionally disabled until the SQL function signatures for them are confirmed; do not guess RPC names or arguments.
+The database schema, RLS policies, and SQL functions live outside this repo (copies of changed functions are in `supabase/migrations/`, decisions in `docs/adr/`). Signing up and leaving go through RPCs `sign_up(p_session uuid)` → `{position, reserve}` and `leave_session(p_session uuid)` → `{was_main, hours_before}`; they enforce the 30-minute deadline and the 5-person reserve limit and raise Polish error messages, which the UI shows as-is. Do not guess other RPC names or arguments.
 
 ### Conventions
 

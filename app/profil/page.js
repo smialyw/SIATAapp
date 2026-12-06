@@ -1,13 +1,17 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { IconShield } from '../../components/Icons';
+import { IconPencil, IconShield } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../components/Shell';
+import { removeAvatar, uploadAvatar } from '../../lib/avatar';
 import './profil.css';
 
 export default function Profil() {
-  const { session, profile } = useAuth();
+  const { session, profile, reloadProfile } = useAuth();
+  const fileInput = useRef(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState('');
   const router = useRouter();
   const [theme, setTheme] = useState('dark');
 
@@ -21,6 +25,23 @@ export default function Profil() {
     dispatchEvent(new Event('siata-theme'));
   };
 
+  async function onFile(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setAvatarBusy(true); setAvatarError('');
+    try { await uploadAvatar(session.user.id, file); await reloadProfile(); }
+    catch (e) { setAvatarError(e.message); }
+    setAvatarBusy(false);
+  }
+
+  async function onRemove() {
+    setAvatarBusy(true); setAvatarError('');
+    try { await removeAvatar(session.user.id); await reloadProfile(); }
+    catch (e) { setAvatarError(e.message); }
+    setAvatarBusy(false);
+  }
+
   if (!session || !profile) return null;
   const ini = (profile.nick || '?').split(/\s+/).map((x) => x[0]).slice(0, 2).join('').toUpperCase();
   const admin = profile.role === 'admin';
@@ -29,12 +50,21 @@ export default function Profil() {
       {/* Lewa kolumna: dane zawodnika (Stitch: Profil — karta zawodnika) */}
       <article className="profil-card profil-id" aria-label="Dane zawodnika">
         <div className="profil-who">
-          <span className="profil-avatar" aria-hidden="true">{ini}</span>
+          <div className="profil-avatar-wrap">
+            <span className="profil-avatar" aria-hidden="true">{profile.avatar_url ? <img src={profile.avatar_url} alt="" width="64" height="64" referrerPolicy="no-referrer" /> : ini}</span>
+            <button type="button" className="profil-edit" onClick={() => fileInput.current?.click()} disabled={avatarBusy} aria-label="Zmień zdjęcie profilowe" title="Zmień zdjęcie profilowe"><IconPencil /></button>
+            <input ref={fileInput} type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onChange={onFile} hidden />
+          </div>
           <div className="profil-names">
             <h1>{profile.nick}</h1>
             <span className="profil-mail">{session.user.email}</span>
           </div>
         </div>
+        {(avatarBusy || avatarError || profile.avatar_url) && (
+          <div className="profil-avatar-msg" role={avatarError ? 'alert' : 'status'}>
+            {avatarBusy ? 'Zapisywanie zdjęcia…' : avatarError || <button type="button" className="profil-link" onClick={onRemove}>Usuń zdjęcie</button>}
+          </div>
+        )}
         {admin && (
           <div className="profil-badges">
             <span className="profil-badge is-admin"><IconShield />Admin grupy</span>

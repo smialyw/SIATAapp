@@ -18,6 +18,7 @@
 .training-head-text{display:flex;flex-direction:column;gap:6px;min-width:0}
 .training-topline{display:flex;align-items:center;gap:8px;color:var(--tv);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px}
 .training-head h2{font-size:22px;line-height:28px;letter-spacing:-.25px;text-transform:lowercase}
+.training-place{padding-left:16px;color:var(--tv);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px}
 .status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:9999px;background:var(--tv);opacity:.5}
 .status-dot.is-open{background:var(--sec);opacity:1}
 [data-theme=light] .status-dot.is-open{background:var(--pr)}
@@ -104,6 +105,7 @@
   .desktop-training-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
   .training-card{padding:24px}
   .training-topline{font-size:12px;line-height:16px}
+  .training-place{font-size:12px;line-height:16px}
   .training-head h2{font-size:28px;line-height:34px;letter-spacing:-.4px}
   .info-button{width:40px;height:40px;flex-basis:40px}
   .capacity-number{font-size:48px;line-height:52px;letter-spacing:-1.2px}

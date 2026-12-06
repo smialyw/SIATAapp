@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../components/Shell';
-import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus } from '../../components/Icons';
+import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
 
@@ -409,6 +409,11 @@ function PauseNext({ item, onChanged }) {
 function WeeklyCard({ title, day, current, onChanged }) {
   const [cost, setCost] = useState(current?.cost ?? '');
   const [location, setLocation] = useState(current?.location ?? '');
+  const [editingLoc, setEditingLoc] = useState(false);
+  const [locDraft, setLocDraft] = useState('');
+  const [locBusy, setLocBusy] = useState(false);
+  const [toast, setToast] = useState('');
+  const toastTimer = useRef(null);
   const [note, setNote] = useState(current?.note ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -424,6 +429,32 @@ function WeeklyCard({ title, day, current, onChanged }) {
     setSaved(true); onChanged();
   }
 
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  function showToast(text) {
+    setToast(text);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(''), 3000);
+  }
+
+  function editLocation() { setLocDraft(location); setError(''); setEditingLoc(true); }
+  function cancelLocation() { setEditingLoc(false); }
+
+  // Zapisuje tylko lokalizację: koszt i notatka idą w wersji zapisanej w bazie,
+  // więc niezapisane zmiany w tych polach nie są przy okazji zapisywane.
+  async function saveLocation() {
+    const val = locDraft.trim();
+    if (!val) { setEditingLoc(false); return; }
+    if (val === location) { setEditingLoc(false); return; }
+    setLocBusy(true); setError('');
+    const { error: e } = await supabase.rpc('admin_save_weekly', { p_day: day, p_cost: current?.cost ?? null, p_location: val, p_note: current?.note ?? '' });
+    setLocBusy(false);
+    if (e) { setError(e.message); return; }
+    setLocation(val); setEditingLoc(false);
+    showToast(`Zmieniono lokalizację (${title}): ${val}`);
+    onChanged();
+  }
+
   return (
     <article className="adm-card">
       <div className="adm-head">
@@ -437,14 +468,35 @@ function WeeklyCard({ title, day, current, onChanged }) {
         <p className="adm-muted">Te ustawienia obowiązują wszystkie nadchodzące {title === 'Poniedziałek' ? 'poniedziałki' : 'wtorki'} i nowe terminy.</p>
         <label className="adm-label" htmlFor={`w-note-${day}`}><span className="adm-i" aria-hidden="true">i</span> Notatka pod ikonką „i”</label>
         <textarea id={`w-note-${day}`} className="adm-input" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
-        <label className="adm-label" htmlFor={`w-loc-${day}`}>Lokalizacja (adres sali)</label>
-        <input id={`w-loc-${day}`} className="adm-input" type="text" maxLength={120} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Np. ul. Sportowa 1, sala B" />
+        <div className="adm-loc">
+          {editingLoc
+            ? <label className="adm-label" htmlFor={`w-loc-${day}`}>Lokalizacja (adres sali)</label>
+            : <span className="adm-label">Lokalizacja (adres sali)</span>}
+          {editingLoc ? (
+            <div className="adm-loc-row">
+              <input
+                id={`w-loc-${day}`} className="adm-input adm-loc-input" type="text" maxLength={120} autoFocus
+                value={locDraft} onChange={(e) => setLocDraft(e.target.value)} onFocus={(e) => e.target.select()}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveLocation(); } else if (e.key === 'Escape') { e.preventDefault(); cancelLocation(); } }}
+                placeholder="Np. ul. Zagajnikowa 9" disabled={locBusy}
+              />
+              <button type="button" className="adm-loc-btn adm-loc-ok" onClick={saveLocation} disabled={locBusy} aria-label="Zapisz lokalizację"><IconCheck /></button>
+              <button type="button" className="adm-loc-btn adm-loc-cancel" onClick={cancelLocation} disabled={locBusy} aria-label="Anuluj zmianę lokalizacji"><IconClose /></button>
+            </div>
+          ) : (
+            <div className="adm-loc-row">
+              <span className={location ? 'adm-loc-text' : 'adm-loc-text adm-muted'}>{location || 'Nie ustawiono'}</span>
+              <button type="button" className="adm-loc-edit" onClick={editLocation} aria-label={`Zmień lokalizację dla: ${title}`} title="Zmień lokalizację"><IconPencil /></button>
+            </div>
+          )}
+        </div>
         <div className="adm-between">
           <label htmlFor={`w-cost-${day}`}>Koszt całego treningu (zł)</label>
           <input id={`w-cost-${day}`} className="adm-input adm-cost" type="number" min="0" step="1" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
         </div>
         {error && <div className="adm-msg" role="alert">{error}</div>}
         {saved && <div className="adm-msg" role="status">Zapisano.</div>}
+        {toast && <div className="adm-toast" role="status">{toast}</div>}
         <div className="adm-end"><button className="adm-btn adm-btn-save" type="button" disabled={busy} onClick={save}>Zapisz</button></div>
       </div>
     </article>
@@ -454,7 +506,7 @@ function WeeklyCard({ title, day, current, onChanged }) {
 function ManageDay({ title, day, current, next, onChanged }) {
   return (
     <div className="adm-stack">
-      <WeeklyCard key={`${current?.id}-${current?.cost}-${current?.location}-${current?.note}`} title={title} day={day} current={current} onChanged={onChanged} />
+      <WeeklyCard key={`${current?.id}-${current?.cost}-${current?.note}`} title={title} day={day} current={current} onChanged={onChanged} />
       {next
         ? <PauseNext key={`${next.id}-${next.status}`} item={next} onChanged={onChanged} />
         : <div className="adm-card adm-pause"><p className="adm-muted">Następny trening ({title.toLowerCase()}) nie jest jeszcze utworzony, więc nie można go wstrzymać.</p></div>}

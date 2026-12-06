@@ -164,3 +164,18 @@
   .adm-cost{width:96px;padding:0 10px}
   .adm-actions .adm-btn{padding:8px 14px}
 }
+
+/* Lokalizacja: stały tekst + mały ołówek (wg Stitch) */
+.adm-loc{display:flex;flex-direction:column;gap:4px}
+.adm-loc-row{display:flex;align-items:center;gap:8px;min-height:36px}
+.adm-loc-text{font-size:14px;line-height:20px;font-weight:500;color:var(--tx);overflow-wrap:anywhere}
+.adm-loc-edit{width:28px;height:28px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-sm);background:transparent;color:var(--tv);opacity:.75;cursor:pointer;transition:opacity .15s,background-color .15s}
+.adm-loc-edit:hover{opacity:1;background:var(--field)}
+.adm-loc-edit:focus-visible,.adm-loc-btn:focus-visible{outline:2px solid var(--cta);outline-offset:1px}
+.adm-loc-input{flex:1;min-height:36px;padding:6px 12px}
+.adm-loc-btn{width:36px;height:36px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r);cursor:pointer}
+.adm-loc-ok{background:var(--sec);color:var(--onsec);border:0}
+.adm-loc-cancel{background:var(--bg);color:var(--tv);border:1px solid var(--cb)}
+[data-theme=light] .adm-loc-cancel{background:rgba(254,252,246,.85);border-color:var(--btnb)}
+.adm-loc-btn:disabled{opacity:.5;cursor:default}
+.adm-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:var(--r);background:var(--sec);color:var(--onsec);font-size:12px;line-height:16px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25)}

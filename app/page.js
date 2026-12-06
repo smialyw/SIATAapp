@@ -88,7 +88,7 @@ function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, bus
   const start = `start ${shortWeekday(training.signup_opens_at)} ${formatTime(training.signup_opens_at)}`;
   const listsFull = signups.length >= training.max_spots + RESERVE_LIMIT;
   const canLeave = !!mine && new Date(training.signup_closes_at) > now;
-  const infoText = [training.location, training.note].filter(Boolean).join(' · ');
+  const infoText = training.note || '';
   const statusLine = open ? `zapisy otwarte · ${start}`
     : notYet ? `zapisy wkrótce · ${start}`
     : 'zapisy zamknięte';
@@ -102,6 +102,7 @@ function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, bus
               <span className={`status-dot ${cancelled ? 'is-cancelled' : open ? 'is-open' : ''}`} aria-hidden="true" />
               <span className="num">{parts.weekday}, {parts.date} · {formatTime(training.starts_at)}–{endTime(training.starts_at)}</span>
             </div>
+            {training.location && <span className="training-place">{training.location}</span>}
             <h2>{parts.weekday}</h2>
           </div>
         </header>

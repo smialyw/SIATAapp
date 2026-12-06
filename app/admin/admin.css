@@ -95,3 +95,72 @@
 .adm-tabs button.active{background:var(--sec);color:var(--onsec)}
 .adm-actions{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
 .adm-btn-icon{display:inline-flex;align-items:center;gap:8px}
+
+/* ---- Dopasowanie do ekranów Stitch: Panel Admina (Dark / Jasny, desktop i telefon) ---- */
+.adm-tabs{background:var(--nav);border-color:var(--navb);backdrop-filter:var(--navblur);-webkit-backdrop-filter:var(--navblur)}
+.adm-card{padding:16px;gap:14px}
+.adm-rows,.adm-users{padding:0;gap:0}
+.adm-pill{background:var(--pr);color:var(--onpr);font-weight:500}
+/* Odwołany: ciemny = obrys na tle strony, jasny = wypełniony świerk */
+.adm-pill.is-cancelled,.adm-banner{background:var(--bg);color:var(--tv);border:1px solid rgba(214,224,226,.2)}
+.adm-banner{color:var(--tx);border-color:rgba(214,224,226,.25)}
+.adm-banner span{color:var(--tv)}
+[data-theme=light] .adm-pill.is-cancelled,[data-theme=light] .adm-banner{background:#162A2C;color:#FEFCF6;border-color:transparent}
+[data-theme=light] .adm-banner span{color:rgba(254,252,246,.85)}
+.adm-btn{padding:8px 16px;border-color:var(--btnb);color:var(--tv);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px}
+[data-theme=light] .adm-btn{background:rgba(254,252,246,.85);color:var(--tx)}
+.adm-btn svg{flex:0 0 auto}
+.adm-btn-ghost,[data-theme=light] .adm-btn-ghost{background:transparent}
+.adm-btn-primary,[data-theme=light] .adm-btn-primary{background:var(--cta);color:var(--oncta);border-color:transparent;font-size:12px;line-height:16px}
+.adm-btn-save,[data-theme=light] .adm-btn-save{background:var(--sec);color:var(--onsec);border-color:transparent;font-size:12px;line-height:16px}
+.adm-btn-add,[data-theme=light] .adm-btn-add{background:var(--pr);color:var(--onpr);border-color:transparent;font-size:12px;line-height:16px}
+.adm-btn-back{background:var(--sec);color:var(--onsec);border-color:transparent;font-size:12px;line-height:16px}
+[data-theme=light] .adm-btn-back{background:#F4EFE6;color:var(--tx);border-color:var(--btnb)}
+.adm-input{background:var(--bg);border-color:rgba(214,224,226,.2)}
+[data-theme=light] .adm-input{background:rgba(254,252,246,.85);border-color:var(--btnb)}
+.adm-cost{min-height:36px;font-size:16px;line-height:22px}
+.adm-summary strong{font-size:16px;line-height:22px}
+.adm-summary .adm-accent{color:var(--paidtx)}
+.adm-row{padding:10px 12px;gap:8px;align-items:center}
+.adm-num{opacity:.75}
+.adm-guest{background:var(--guest);color:var(--onguest);font-weight:500}
+.adm-chip{padding:0 8px;background:var(--bg);border-color:rgba(214,224,226,.2);color:var(--tv);font-weight:500}
+[data-theme=light] .adm-chip{background:rgba(254,252,246,.85);border-color:var(--btnb);color:rgba(22,42,44,.8)}
+.adm-chip.is-on,[data-theme=light] .adm-chip.is-on{background:var(--pr);color:var(--onpr);border-color:transparent}
+.adm-chip.is-back,[data-theme=light] .adm-chip.is-back{background:var(--sec);color:var(--onsec);border-color:var(--sec)}
+.adm-actions .adm-chip{flex:0 0 auto}
+.adm-row > .adm-actions{flex-wrap:nowrap;justify-content:flex-end;gap:4px}
+.adm-guest-form{padding:12px}
+.adm-overlay{background:rgba(22,42,44,.85)}
+[data-theme=light] .adm-overlay{background:rgba(22,42,44,.4);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.adm-modal{background:#1F373A;border:1px solid rgba(214,224,226,.15)}
+[data-theme=light] .adm-modal{background:#FEFCF6;border-color:var(--btnb);box-shadow:0 20px 25px -5px rgba(22,42,44,.12)}
+
+/* Telefon: jeden dzień naraz, pływający przełącznik nad dolną nawigacją */
+.adm-dayswitch{position:fixed;z-index:30;left:16px;right:16px;bottom:72px;display:flex;justify-content:center;pointer-events:none}
+.adm-dayswitch div{width:100%;max-width:384px;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:var(--r-lg);background:rgba(31,55,58,.95);border:1px solid rgba(214,224,226,.2);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 10px 15px -3px rgba(0,0,0,.25);pointer-events:auto}
+[data-theme=light] .adm-dayswitch{bottom:92px}
+[data-theme=light] .adm-dayswitch div{background:rgba(244,239,230,.95);border-color:var(--navb);box-shadow:0 10px 15px -3px rgba(22,42,44,.12)}
+.adm-dayswitch button{min-height:40px;padding:6px 10px;border-radius:var(--r-md);font-size:12px;line-height:16px;font-weight:500;color:var(--tv)}
+.adm-dayswitch button.active{background:var(--sec);color:var(--onsec)}
+.adm-day-off{display:none}
+.adm-page.has-dayswitch{padding-bottom:72px}
+
+@media(min-width:900px){
+  .adm-card{padding:24px;gap:12px}
+  .adm-row{padding:10px 16px;gap:10px}
+  .adm-row > .adm-actions{gap:6px}
+  .adm-chip{padding:0 10px}
+  .adm-dayswitch{display:none}
+  .adm-day-off{display:flex}
+  .adm-page.has-dayswitch{padding-bottom:0}
+}
+@media(min-width:900px){.adm-rows,.adm-users{padding:0}}
+@media(max-width:899px){
+  .adm-tabs{gap:6px;overflow:hidden}
+  .adm-tabs button{min-width:0;padding:0 10px;gap:6px;overflow:hidden;text-overflow:ellipsis}
+  .adm-page h1{font-size:22px;line-height:28px;letter-spacing:-.25px}
+  .adm-head .adm-muted{font-size:11px;line-height:14px;letter-spacing:.2px}
+  .adm-cost{width:96px;padding:0 10px}
+  .adm-actions .adm-btn{padding:8px 14px}
+}

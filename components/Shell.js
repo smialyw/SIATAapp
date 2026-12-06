@@ -70,7 +70,7 @@ export default function Shell({ children }) {
         <header className="top">
           <Link href="/" className="logo">SIATA</Link>
           {profile && !profile.blocked && (
-            <nav className="mainnav" aria-label="Nawigacja">
+            <nav className="mainnav" aria-label="Nawigacja" style={{ '--cols': profile.role === 'admin' ? 3 : 2 }}>
               <Link href="/" className={path === '/' ? 'on' : ''} aria-current={path === '/' ? 'page' : undefined}><IconCalendar />Treningi</Link>
               <Link href="/profil" className={path === '/profil' ? 'on' : ''} aria-current={path === '/profil' ? 'page' : undefined}><IconUser />Profil</Link>
               {profile.role === 'admin' && <Link href="/admin" className={path === '/admin' ? 'on' : ''} aria-current={path === '/admin' ? 'page' : undefined}><IconShield />Panel Admina</Link>}
@@ -84,7 +84,7 @@ export default function Shell({ children }) {
           )}
         </header>
         {profile?.blocked ? (
-          <main style={{ paddingBottom: 48 }}>
+          <main className="app-main">
             <section className="card blocked-card" role="alertdialog" aria-labelledby="blocked-title" aria-describedby="blocked-text">
               <p className="tv sm" style={{ letterSpacing: ".14em" }}>KONTO ZABLOKOWANE</p>
               <h2 id="blocked-title">Dostęp wstrzymany</h2>
@@ -93,7 +93,7 @@ export default function Shell({ children }) {
             </section>
           </main>
         ) : (
-          <main style={{ paddingBottom: 48 }}>{children}</main>
+          <main className="app-main">{children}</main>
         )}
       </div>
     </Ctx.Provider>

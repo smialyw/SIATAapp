@@ -9,6 +9,8 @@
   --chip:#162A2C;--cb:rgba(214,224,226,.2);--line:rgba(214,224,226,.15);
   --card:#1F373A;--cardb:1px solid rgba(214,224,226,.15);--cardsh:none;--blur:none;
   --track:#162A2C;--field:#162A2C;--av:#1F373A;--scrim:rgba(22,42,44,.85);
+  --nav:#1F373A;--navb:rgba(214,224,226,.15);--navblur:none;
+  --accent:#F4EFE6;--strip:rgba(22,42,44,.8);--btnb:rgba(214,224,226,.25);--paidtx:#D6E0E2;
   --r-sm:4px;--r:6px;--r-md:8px;--r-lg:10px;--r-xl:12px;
   --t-state:120ms ease-out;--t-enter:240ms cubic-bezier(.2,0,0,1)
 }
@@ -23,6 +25,8 @@
   --cardb:1px solid rgba(22,42,44,.1);
   --cardsh:inset 0 1px 0 0 rgba(254,252,246,.85),0 18px 40px -20px rgba(22,42,44,.14);
   --blur:blur(24px) saturate(130%);
+  --nav:rgba(244,239,230,.75);--navb:rgba(22,42,44,.1);--navblur:blur(12px);
+  --accent:#5E6C58;--strip:rgba(254,252,246,.75);--btnb:rgba(22,42,44,.15);--paidtx:#5E6C58;
   --track:rgba(22,42,44,.1);--field:rgba(254,252,246,.75);--av:#F4EFE6;--scrim:rgba(254,252,246,.85)
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -63,13 +67,32 @@ ul.plain li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;b
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .blocked-card{max-width:420px;margin:48px auto 0}
 .blocked-card h2{font-size:22px;line-height:28px;font-weight:700}
-.mainnav{display:flex;gap:4px;padding:4px;border:1px solid var(--cb);border-radius:var(--r-sm);background:var(--chip);order:3;width:100%;overflow-x:auto}
-.mainnav a{flex:1;text-align:center;padding:8px 12px;border-radius:var(--r-sm);font-size:12px;font-weight:600;white-space:nowrap}
-.chip.mode{font-weight:700;letter-spacing:.08em}
-.top{flex-wrap:wrap}
-@media(min-width:900px){.mainnav{order:0;width:auto;flex:0 0 auto}.mainnav a{flex:0 0 auto}}
-.mainnav a{display:inline-flex;align-items:center;justify-content:center;gap:8px}
-.mainnav{border-radius:var(--r-lg)}.mainnav a{border-radius:var(--r-md)}
-
-.mainnav a{text-decoration:none}
+/* Nawigacja główna wg Stitch: desktop w nagłówku, telefon na dole ekranu */
+.chip.mode{background:var(--nav);border-color:var(--navb);color:var(--tv);backdrop-filter:var(--navblur);-webkit-backdrop-filter:var(--navblur);padding:4px 10px;letter-spacing:.025em}
+.mainnav{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:4px;position:fixed;z-index:40;left:0;right:0;bottom:0;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:var(--nav);border-top:1px solid var(--navb)}
+.mainnav a{min-height:48px;padding:6px 8px;border-radius:var(--r-md);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px;color:var(--tv);text-decoration:none;white-space:nowrap;transition:background var(--t-state),color var(--t-state)}
+.mainnav a svg{width:20px;height:20px}
 .mainnav a.on{background:var(--sec);color:var(--onsec)}
+.app-main{padding-bottom:96px}
+/* Jasny telefon: pływająca pigułka z ikonami (Crest) */
+[data-theme=light] .mainnav{left:50%;right:auto;bottom:16px;transform:translateX(-50%);display:flex;gap:0;padding:0 18px;border:0;border-radius:9999px;background:rgba(254,252,246,.88);backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);box-shadow:0 0 0 1px rgba(22,42,44,.14),0 1px 0 rgba(254,252,246,.9) inset,0 18px 40px -18px rgba(22,42,44,.16),0 4px 12px -6px rgba(22,42,44,.16)}
+[data-theme=light] .mainnav a{position:relative;width:76px;min-height:64px;padding:0;border-radius:9999px;color:#162A2C;font-size:0;gap:0}
+[data-theme=light] .mainnav a svg{width:22px;height:22px}
+[data-theme=light] .mainnav a.on{background:none;color:#162A2C}
+[data-theme=light] .mainnav a.on::after{content:"";position:absolute;bottom:0;left:50%;width:28px;height:12px;transform:translateX(-50%);border-radius:14px 14px 0 0;background:#162A2C}
+[data-theme=light] .mainnav a.on svg{fill:rgba(22,42,44,.12)}
+[data-theme=light] .app-main{padding-bottom:112px}
+[data-theme=light] .avt{width:36px;height:36px}
+.avt{width:32px;height:32px}
+.top{padding:16px 0 8px}
+@media(min-width:900px){
+  .chip.mode{padding:6px 12px}
+  .mainnav,[data-theme=light] .mainnav{position:static;transform:none;display:flex;gap:4px;padding:4px;border:1px solid var(--navb);border-radius:var(--r-lg);background:var(--nav);box-shadow:none;backdrop-filter:var(--navblur);-webkit-backdrop-filter:var(--navblur)}
+  .mainnav a,[data-theme=light] .mainnav a{width:auto;min-height:40px;padding:8px 16px;flex-direction:row;gap:8px;font-size:12px;line-height:16px;letter-spacing:.1px;color:var(--tv);border-radius:var(--r-md)}
+  .mainnav a svg,[data-theme=light] .mainnav a svg{width:18px;height:18px;fill:none}
+  .mainnav a.on,[data-theme=light] .mainnav a.on{background:var(--sec);color:var(--onsec)}
+  [data-theme=light] .mainnav a.on::after{display:none}
+  .app-main,[data-theme=light] .app-main{padding-bottom:48px}
+  .avt,[data-theme=light] .avt{width:40px;height:40px}
+  .top{padding:24px 0 20px}
+}

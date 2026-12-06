@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation';
 import { IconPencil, IconShield } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../components/Shell';
-import { removeAvatar, uploadAvatar } from '../../lib/avatar';
+import AvatarCropper from '../../components/AvatarCropper';
+import { loadAvatar, removeAvatar, renderAvatar, uploadAvatarBlob } from '../../lib/avatar';
 import './profil.css';
 
 export default function Profil() {
@@ -12,6 +13,7 @@ export default function Profil() {
   const fileInput = useRef(null);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarError, setAvatarError] = useState('');
+  const [cropBitmap, setCropBitmap] = useState(null);
   const router = useRouter();
   const [theme, setTheme] = useState('dark');
 
@@ -29,9 +31,21 @@ export default function Profil() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    setAvatarBusy(true); setAvatarError('');
-    try { await uploadAvatar(session.user.id, file); await reloadProfile(); }
+    setAvatarError('');
+    try { setCropBitmap(await loadAvatar(file)); }
     catch (e) { setAvatarError(e.message); }
+  }
+
+  function closeCrop() { cropBitmap?.close?.(); setCropBitmap(null); }
+
+  async function saveCrop(zoom, off) {
+    setAvatarBusy(true); setAvatarError('');
+    try {
+      const blob = await renderAvatar(cropBitmap, zoom, off[0], off[1]);
+      await uploadAvatarBlob(session.user.id, blob);
+      await reloadProfile();
+      closeCrop();
+    } catch (e) { setAvatarError(e.message); closeCrop(); }
     setAvatarBusy(false);
   }
 
@@ -91,6 +105,7 @@ export default function Profil() {
           </div>
         </div>
       </div>
+      {cropBitmap && <AvatarCropper bitmap={cropBitmap} busy={avatarBusy} onCancel={closeCrop} onSave={saveCrop} />}
     </section>
   );
 }

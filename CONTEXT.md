@@ -14,7 +14,7 @@ Status: **seeded from the code**, not yet confirmed with the owner.
 | Awans z rezerwy | derived | When a main-list person leaves, the first reserve person moves up automatically. Player sees an in-app message; no emails (ADR 0001, 0010). | confirmed |
 | Gość | `guest_name` + `added_by_nick` | Person without an account, added only by an administrator (no per-admin limit). Takes the first free place, main list or reserve. Pays like everyone else (ADR 0006, 0007). | confirmed |
 | Odwołany | `status = cancelled` | Training will not happen; `cancel_reason` explains why. | seeded |
-| Zamknięty | `status = closed` | Signups closed by status, independent of the window. | seeded |
+| Zapisy zamknięte | derived from `signup_closes_at` | Shown on the training card from 19:30 (30 min before start). Purely time-based; there is no manual closing. Only statuses `open` and `cancelled` are used; `closed` is not. | confirmed |
 | Wypisanie | sets `left_at` | A player leaves a training. Allowed until the window closes (30 min before start). See ADR 0002. | confirmed |
 | Administrator | unknown | Adds trainings (ADR 0004), adds guests (ADR 0007), marks absences (ADR 0006) and can manually edit main and reserve lists, including when the training is closed. Stored as `profiles.role = 'admin'`, checked by `is_admin()` (ADR 0008). | confirmed |
 | Koszt | `cost` | Total cost of one training (e.g. 100 zł), set per training. Split among players present (ADR 0005). | confirmed |
@@ -25,5 +25,4 @@ Status: **seeded from the code**, not yet confirmed with the owner.
 
 - **"session"** means both a Supabase auth session (`useAuth().session`) and a
   training (`sessions` table). Candidate fix: call trainings "training" in code.
-- **Zamknięty vs. status `closed`**: "zamknięty" = window has ended (ADR 0002). What the separate `status = closed` is for is still open.
 - **Wypisanie**: does leaving set `left_at` (soft delete)? ADR 0001 assumes yes.

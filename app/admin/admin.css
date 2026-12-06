@@ -36,10 +36,10 @@
 .adm-btn:disabled{opacity:.45;cursor:default}
 .adm-msg{padding:8px 12px;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--cb);font-size:13px;line-height:18px}
 
-.adm-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;border-radius:var(--r-lg);background:var(--chip);border:1px solid var(--cb);text-align:center}
+.adm-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 0 0;background:none;border:0;text-align:center}
 .adm-summary div{display:flex;flex-direction:column;gap:2px}
 .adm-summary span{font-size:11px;line-height:14px;color:var(--tv)}
-.adm-summary strong{font-family:var(--f-unb);font-size:16px;line-height:22px;font-variant-numeric:tabular-nums}
+.adm-summary strong{font-family:var(--f-unb);font-size:18px;line-height:24px;font-variant-numeric:tabular-nums}
 .adm-summary div:nth-child(2){border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .adm-accent{color:var(--tv)}
 

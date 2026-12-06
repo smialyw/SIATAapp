@@ -15,6 +15,8 @@ Status: **seeded from the code**, not yet confirmed with the owner.
 | Gość | `guest_name` + `added_by_nick` | Person without an account, added by a member. | seeded |
 | Odwołany | `status = cancelled` | Training will not happen; `cancel_reason` explains why. | seeded |
 | Zamknięty | `status = closed` | Signups closed by status, independent of the window. | seeded |
+| Wypisanie | sets `left_at` | A player leaves a training. Allowed until 30 min before start. See ADR 0002. | confirmed |
+| Administrator | unknown | Can manually edit main and reserve lists, including when the training is closed. Storage of the role is unknown. | confirmed, storage open |
 | Koszt | `cost` | Price of a training. Fetched but not shown; meaning unknown. | open |
 
 ## Known ambiguities

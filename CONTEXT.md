@@ -11,6 +11,7 @@ Status: **seeded from the code**, not yet confirmed with the owner.
 | Okno zapisów | `signup_opens_at` … `signup_closes_at` | Time range in which signing up is allowed (and `status = open`). | seeded |
 | Lista główna | derived | First `max_spots` active signups by `signed_at`. | seeded |
 | Lista rezerwowa | derived | Active signups beyond `max_spots`, in `signed_at` order. | seeded |
+| Awans z rezerwy | derived | When a main-list person leaves, the first reserve person moves up automatically. No email yet (planned). See ADR 0001. | confirmed |
 | Gość | `guest_name` + `added_by_nick` | Person without an account, added by a member. | seeded |
 | Odwołany | `status = cancelled` | Training will not happen; `cancel_reason` explains why. | seeded |
 | Zamknięty | `status = closed` | Signups closed by status, independent of the window. | seeded |
@@ -21,5 +22,4 @@ Status: **seeded from the code**, not yet confirmed with the owner.
 - **"session"** means both a Supabase auth session (`useAuth().session`) and a
   training (`sessions` table). Candidate fix: call trainings "training" in code.
 - **Zamknięty vs. poza oknem**: two different "closed" states shown to users.
-- **Wypisanie**: does leaving set `left_at` (soft delete), and does a reserve
-  person auto-promote? Promotion is implied by the derived lists, but unconfirmed.
+- **Wypisanie**: does leaving set `left_at` (soft delete)? ADR 0001 assumes yes.

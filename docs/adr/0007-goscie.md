@@ -18,5 +18,6 @@ dopisać gościa ani gdzie gość trafia na liście.
 - Przycisk „Dodaj gościa” widzi tylko administrator. Baza (RLS) musi pozwalać
   na wiersz z `guest_name` tylko administratorowi.
 - `added_by_nick` wskazuje zawsze administratora.
-- Założenie (do potwierdzenia): brak limitu gości nie znosi limitu miejsc.
-  Gdy główna i rezerwa są pełne (12 + 5, ADR 0005), gościa też nie da się dopisać.
+- Brak limitu gości nie znosi limitu miejsc. Gdy główna i rezerwa są pełne
+  (12 + 5, ADR 0005), administrator najpierw usuwa gracza z jednej z list,
+  dopiero potem dopisuje gościa (potwierdzone 2026-12-06).

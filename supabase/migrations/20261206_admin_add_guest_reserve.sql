@@ -1,0 +1,6 @@
+-- ADR 0007: gość trafia na pierwsze wolne miejsce, także na rezerwę (limit 12 + 5).
+-- Gdy obie listy są pełne, administrator najpierw usuwa gracza (admin_remove_signup).
+-- ZASTOSOWANE w bazie 2026-12-06.
+-- Zmiana względem poprzedniej wersji: limit "n >= s.max_spots" -> "n >= s.max_spots + 5"
+-- oraz komunikat "Brak miejsc - lista rezerwowych jest pełna. Najpierw usuń gracza z listy."
+-- Pełna definicja funkcji: pg_get_functiondef(public.admin_add_guest).

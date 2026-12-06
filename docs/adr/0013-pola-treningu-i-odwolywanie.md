@@ -1,6 +1,6 @@
 # 0013. Pola treningu i odwoływanie treningów
 
-Status: przyjęta (2026-12-06), kolumna lokalizacji do dodania w bazie
+Status: przyjęta (2026-12-06), kolumna `sessions.location` dodana w bazie
 
 ## Context
 ADR 0011 zapowiada widok „Zarządzaj treningami”. Trzeba było ustalić, co w nim

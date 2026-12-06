@@ -1,7 +1,7 @@
 -- ADR 0012: zablokowany gracz nie widzi list treningów ani zapisanych osób
 -- i nie może się zapisać (sign_up już to blokuje). W aplikacji widzi tylko okno
 -- „Skontaktuj się z administratorem”.
--- NIE ZASTOSOWANE w bazie: czeka na akceptację właściciela.
+-- ZASTOSOWANE w bazie 2026-12-06 (za zgodą właściciela).
 
 create or replace function public.is_blocked()
 returns boolean

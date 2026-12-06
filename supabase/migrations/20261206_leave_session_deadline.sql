@@ -1,7 +1,7 @@
 -- ADR 0002: gracz może się wypisać tylko do zamknięcia zapisów
 -- (30 minut przed startem). Potem zmiany robi administrator
 -- (admin_remove_signup). Usuwa też oznaczenie "późne" (<6 h).
--- NIE ZASTOSOWANE w bazie: czeka na akceptację właściciela.
+-- ZASTOSOWANE w bazie 2026-12-06 (za zgodą właściciela).
 
 create or replace function public.leave_session(p_session uuid)
 returns jsonb

@@ -65,7 +65,18 @@ export default function Shell({ children }) {
             </div>
           )}
         </header>
-        <main style={{ paddingBottom: 48 }}>{children}</main>
+        {profile?.blocked ? (
+          <main style={{ paddingBottom: 48 }}>
+            <section className="card blocked-card" role="alertdialog" aria-labelledby="blocked-title" aria-describedby="blocked-text">
+              <p className="tv sm" style={{ letterSpacing: ".14em" }}>KONTO ZABLOKOWANE</p>
+              <h2 id="blocked-title">Dostęp wstrzymany</h2>
+              <p id="blocked-text" className="tv">Twoje konto zostało zablokowane przez administratora. Skontaktuj się z administratorem, aby je odblokować.</p>
+              <button className="btn g" type="button" onClick={() => supabase.auth.signOut()}>Wyloguj się</button>
+            </section>
+          </main>
+        ) : (
+          <main style={{ paddingBottom: 48 }}>{children}</main>
+        )}
       </div>
     </Ctx.Provider>
   );

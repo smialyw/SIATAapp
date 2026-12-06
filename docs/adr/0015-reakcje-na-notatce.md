@@ -1,6 +1,6 @@
 # 0015. Reakcje emoji na informacji o treningu
 
-Status: wstrzymana (2026-12-06). Interfejs wycofany; tabela `note_reactions` jest w bazie, pusta i nieużywana
+Status: odrzucona (2026-12-06). Interfejs wycofany (PR #27), tabela `note_reactions` usunięta (`20261206_drop_note_reactions.sql`)
 
 ## Context
 Administrator zostawia notatkę do treningu (np. „proszę zabrać głośnik”), widoczną

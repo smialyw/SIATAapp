@@ -27,3 +27,11 @@
 .lg-sub button{color:var(--tv)}.lg-sub button:hover{color:var(--tx)}
 .lg-foot{margin-top:32px;font-size:11px;line-height:14px;color:var(--tv);display:flex;justify-content:space-between;gap:12px}
 @media(min-width:900px){.lg{grid-template-columns:7fr 5fr;gap:64px;padding:56px 0 24px}.lg h1.hero{font-size:56px;line-height:62px;letter-spacing:-1.5px}.lg-facts b{font-size:18px;line-height:26px}.lg-foot{margin-top:72px}}
+/* Dopasowanie do Stitch (Otwarty Edytorial): podkreślenie aktywnej zakładki w kolorze secondary, etykiety 11 px */
+.lg-tabs{border-bottom-color:var(--line)}
+.lg-tabs button{color:var(--tv);opacity:.6}
+.lg-tabs button.on{opacity:1;color:var(--tx);border-bottom-color:var(--sec)}
+.lg-f label,.lg-f .lbl button{font-size:11px;line-height:14px;letter-spacing:.2px}
+.lg-f .lbl button{opacity:.75}
+.lg-sub button{font-size:12px;line-height:16px}
+.lg-sub .tv{font-size:11px;line-height:14px}

@@ -123,3 +123,57 @@
 .info-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;opacity:.85}
 .info-strip svg{flex:0 0 auto;color:var(--pr)}
 @media(min-width:900px){.refresh-button{display:none}.training-toolbar{display:none}}
+
+/* ---- Dopasowanie do ekranów Stitch (Mniej Zaokrąglone / Jasny — Szkło) ---- */
+/* Przełącznik dni na telefonie: ciemny = segmenty z licznikiem, jasny = podkreślenie */
+.day-switcher{gap:6px;padding:4px;border:1px solid var(--navb);border-radius:var(--r-lg);background:var(--nav)}
+.day-switcher button{min-height:40px;padding:6px 10px;margin:0;border:0;border-radius:var(--r-md);gap:6px;font-size:12px;line-height:16px;font-weight:500;color:var(--tv)}
+.day-switcher button.active{background:var(--sec);color:var(--onsec)}
+.day-switcher .day-count{padding:2px 8px;border-radius:var(--r-sm);background:var(--bg);color:var(--tx);font-size:11px;line-height:14px}
+[data-theme=light] .day-switcher{gap:0;padding:0;border:0;border-bottom:1px solid rgba(22,42,44,.15);border-radius:0;background:none}
+[data-theme=light] .day-switcher button{padding:4px 0 10px;margin-bottom:-1px;border-radius:0;border-bottom:2px solid transparent;font-size:14px;line-height:20px;font-weight:600;color:rgba(22,42,44,.7)}
+[data-theme=light] .day-switcher button.active{background:none;color:var(--tx);border-bottom-color:var(--tx)}
+[data-theme=light] .day-switcher .day-count{padding:0;background:none;color:var(--tv);font-size:12px;line-height:16px}
+.training-toolbar{align-items:center}
+[data-theme=light] .training-toolbar{align-items:flex-end}
+
+/* Karta treningu: ciemny telefon 16 px / odstęp 12, jasny telefon 20 / 16 */
+.training-card{padding:16px;gap:12px}
+[data-theme=light] .training-card{padding:20px;gap:16px}
+.training-head-text{gap:4px}
+.training-topline{font-size:12px;line-height:16px;letter-spacing:.1px}
+[data-theme=light] .training-topline{font-size:11px;line-height:14px;letter-spacing:.2px}
+.capacity{gap:8px}
+.mobile-training-grid{gap:16px}
+.training-block{gap:12px}
+[data-theme=light] .training-block{gap:16px}
+
+/* Pasek INFO: akcent piaskowy w ciemnym, szałwiowy w jasnym */
+.info-strip{gap:10px;padding:8px 12px;background:var(--strip);border:1px solid var(--line);border-left:2px solid var(--accent)}
+.info-tag,.info-strip svg{color:var(--accent)}
+.info-text{opacity:1;color:var(--tv)}
+[data-theme=light] .info-text{color:rgba(22,42,44,.8)}
+
+/* Wypisz się: obrys jak w Stitch */
+.btn-leave{border-color:var(--btnb)}
+/* Gość: awatar w kolorze akcentu (ciemny mgła, jasny świerk), plakietka szałwiowa w jasnym */
+.is-guest .signup-avatar{background:var(--sec);color:var(--onsec)}
+.roster-list{gap:2px}
+[data-theme=light] .roster-list{gap:4px}
+
+/* Okna: przyciski na tle strony, jasne przyciemnienie z rozmyciem */
+.modal-close{background:var(--bg)}
+[data-theme=light] .modal-backdrop{background:rgba(254,252,246,.8);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+[data-theme=light] .info-modal .btn.g{background:#FEFCF6;border-color:var(--btnb)}
+.info-modal .btn.g{border-color:rgba(214,224,226,.2)}
+
+@media(min-width:900px){
+  .training-card,[data-theme=light] .training-card{padding:24px;gap:16px}
+  .training-head-text{gap:6px}
+  .training-topline,[data-theme=light] .training-topline{font-size:12px;line-height:16px}
+  .capacity{gap:10px}
+  .training-block,[data-theme=light] .training-block{gap:16px}
+  .info-strip{padding:10px 14px}
+  .btn-leave{padding:10px 20px}
+  .roster-list,[data-theme=light] .roster-list{row-gap:4px}
+}

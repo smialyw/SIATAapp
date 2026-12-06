@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../components/Shell';
-import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote } from '../../components/Icons';
+import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
 
@@ -156,7 +156,7 @@ function SessionCard({ item, roster, onChanged }) {
         {cancelled
           ? <button className="adm-btn adm-btn-icon" type="button" disabled={busy} onClick={() => update({ status: 'open', cancel_reason: null })}><IconCalendar />Przywróć trening</button>
           : <button className="adm-btn adm-btn-icon" type="button" disabled={busy} onClick={() => setCancelOpen(true)}><IconCalendarX />Odwołaj trening</button>}
-        <button className="adm-btn adm-btn-icon" type="button" disabled={busy} onClick={() => setNoteOpen(true)}><IconNote />{item.note ? 'Edytuj notatkę' : 'Dodaj notatkę'}</button>
+        <button className="adm-btn adm-btn-icon adm-btn-ghost" type="button" disabled={busy} onClick={() => setNoteOpen(true)}><IconNote />{item.note ? 'Edytuj notatkę' : 'Dodaj notatkę'}</button>
         {error && <div className="adm-msg" role="alert">{error}</div>}
       </div>
 
@@ -181,8 +181,8 @@ function SessionCard({ item, roster, onChanged }) {
             <p className="adm-muted">Notatka pokazuje się graczom w pasku INFO. Zostaw puste, aby ją usunąć.</p>
             <textarea className="adm-input" rows={4} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} aria-label="Notatka do treningu" />
             <div className="adm-end">
-              <button className="adm-btn" type="button" onClick={() => setNoteOpen(false)}>Wróć</button>
-              <button className="adm-btn adm-btn-primary" type="button" disabled={busy} onClick={saveNote}>Zapisz</button>
+              <button className="adm-btn adm-btn-back" type="button" onClick={() => setNoteOpen(false)}>Wróć</button>
+              <button className="adm-btn adm-btn-save" type="button" disabled={busy} onClick={saveNote}>Zapisz</button>
             </div>
           </section>
         </div>
@@ -196,7 +196,7 @@ function SessionCard({ item, roster, onChanged }) {
             <div className="adm-between"><label htmlFor={`reason-${item.id}`} className="adm-label">Powód odwołania (min. 3 znaki)</label><span className="adm-muted adm-tab">{reason.trim().length}/200</span></div>
             <textarea id={`reason-${item.id}`} className="adm-input" rows={3} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Np. awaria ogrzewania na sali" />
             <div className="adm-end">
-              <button className="adm-btn" type="button" onClick={() => setCancelOpen(false)}>Wróć</button>
+              <button className="adm-btn adm-btn-back" type="button" onClick={() => setCancelOpen(false)}>Wróć</button>
               <button className="adm-btn adm-btn-primary" type="button" disabled={busy || reason.trim().length < 3} onClick={confirmCancel}>Potwierdź odwołanie</button>
             </div>
           </section>
@@ -239,7 +239,7 @@ function PlayerRow({ r, index, roster }) {
             <span aria-hidden="true">{r.paid ? '✓' : '○'}</span> Zapł.
           </button>
         )}
-        <button type="button" className="adm-chip" disabled={busy} onClick={() => patch(r.id, r.absent ? { absent: false } : { absent: true, paid: false, amount: null })}>
+        <button type="button" className={`adm-chip ${r.absent ? 'is-back' : ''}`} disabled={busy} onClick={() => patch(r.id, r.absent ? { absent: false } : { absent: true, paid: false, amount: null })}>
           {r.absent ? 'Obecny' : 'Nieob.'}
         </button>
         <button type="button" className="adm-chip adm-icon" disabled={busy} onClick={() => remove(r)} aria-label={`Usuń ${r.name}`}><TrashIcon /></button>
@@ -271,7 +271,7 @@ function Roster({ roster, itemId }) {
         <form className="adm-guest-form" onSubmit={submit}>
           <input className="adm-input" type="text" maxLength={30} value={guest} onChange={(e) => setGuest(e.target.value)}
             placeholder={full ? 'Brak miejsc (lista rezerwowa pełna)' : 'Ksywka gościa bez konta…'} disabled={full} aria-label="Ksywka gościa" id={`guest-${itemId}`} />
-          <button className="adm-btn adm-btn-primary" type="submit" disabled={busy || full}>+ Dodaj gracza</button>
+          <button className="adm-btn adm-btn-add adm-btn-icon" type="submit" disabled={busy || full}><IconUserPlus />+ Dodaj gracza</button>
         </form>
       </div>
 
@@ -396,7 +396,7 @@ function PauseNext({ item, onChanged }) {
             <div className="adm-between"><label htmlFor={`pr-${item.id}`} className="adm-label">Powód (min. 3 znaki)</label><span className="adm-muted adm-tab">{reason.trim().length}/200</span></div>
             <textarea id={`pr-${item.id}`} className="adm-input" rows={3} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Np. sala zajęta, przerwa świąteczna" />
             <div className="adm-end">
-              <button className="adm-btn" type="button" onClick={() => setOpen(false)}>Wróć</button>
+              <button className="adm-btn adm-btn-back" type="button" onClick={() => setOpen(false)}>Wróć</button>
               <button className="adm-btn adm-btn-primary" type="button" disabled={busy || reason.trim().length < 3} onClick={() => run({ status: 'cancelled', cancel_reason: reason.trim() })}>Potwierdź wstrzymanie</button>
             </div>
           </section>
@@ -409,6 +409,11 @@ function PauseNext({ item, onChanged }) {
 function WeeklyCard({ title, day, current, onChanged }) {
   const [cost, setCost] = useState(current?.cost ?? '');
   const [location, setLocation] = useState(current?.location ?? '');
+  const [editingLoc, setEditingLoc] = useState(false);
+  const [locDraft, setLocDraft] = useState('');
+  const [locBusy, setLocBusy] = useState(false);
+  const [toast, setToast] = useState('');
+  const toastTimer = useRef(null);
   const [note, setNote] = useState(current?.note ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -424,6 +429,32 @@ function WeeklyCard({ title, day, current, onChanged }) {
     setSaved(true); onChanged();
   }
 
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  function showToast(text) {
+    setToast(text);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(''), 3000);
+  }
+
+  function editLocation() { setLocDraft(location); setError(''); setEditingLoc(true); }
+  function cancelLocation() { setEditingLoc(false); }
+
+  // Zapisuje tylko lokalizację: koszt i notatka idą w wersji zapisanej w bazie,
+  // więc niezapisane zmiany w tych polach nie są przy okazji zapisywane.
+  async function saveLocation() {
+    const val = locDraft.trim();
+    if (!val) { setEditingLoc(false); return; }
+    if (val === location) { setEditingLoc(false); return; }
+    setLocBusy(true); setError('');
+    const { error: e } = await supabase.rpc('admin_save_weekly', { p_day: day, p_cost: current?.cost ?? null, p_location: val, p_note: current?.note ?? '' });
+    setLocBusy(false);
+    if (e) { setError(e.message); return; }
+    setLocation(val); setEditingLoc(false);
+    showToast(`Zmieniono lokalizację (${title}): ${val}`);
+    onChanged();
+  }
+
   return (
     <article className="adm-card">
       <div className="adm-head">
@@ -437,15 +468,36 @@ function WeeklyCard({ title, day, current, onChanged }) {
         <p className="adm-muted">Te ustawienia obowiązują wszystkie nadchodzące {title === 'Poniedziałek' ? 'poniedziałki' : 'wtorki'} i nowe terminy.</p>
         <label className="adm-label" htmlFor={`w-note-${day}`}><span className="adm-i" aria-hidden="true">i</span> Notatka pod ikonką „i”</label>
         <textarea id={`w-note-${day}`} className="adm-input" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
-        <label className="adm-label" htmlFor={`w-loc-${day}`}>Lokalizacja (adres sali)</label>
-        <input id={`w-loc-${day}`} className="adm-input" type="text" maxLength={120} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Np. ul. Sportowa 1, sala B" />
+        <div className="adm-loc">
+          {editingLoc
+            ? <label className="adm-label" htmlFor={`w-loc-${day}`}>Lokalizacja (adres sali)</label>
+            : <span className="adm-label">Lokalizacja (adres sali)</span>}
+          {editingLoc ? (
+            <div className="adm-loc-row">
+              <input
+                id={`w-loc-${day}`} className="adm-input adm-loc-input" type="text" maxLength={120} autoFocus
+                value={locDraft} onChange={(e) => setLocDraft(e.target.value)} onFocus={(e) => e.target.select()}
+                onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); saveLocation(); } else if (e.key === 'Escape') { e.preventDefault(); cancelLocation(); } }}
+                placeholder="Np. ul. Zagajnikowa 9" disabled={locBusy}
+              />
+              <button type="button" className="adm-loc-btn adm-loc-ok" onClick={saveLocation} disabled={locBusy} aria-label="Zapisz lokalizację"><IconCheck /></button>
+              <button type="button" className="adm-loc-btn adm-loc-cancel" onClick={cancelLocation} disabled={locBusy} aria-label="Anuluj zmianę lokalizacji"><IconClose /></button>
+            </div>
+          ) : (
+            <div className="adm-loc-row">
+              <span className={location ? 'adm-loc-text' : 'adm-loc-text adm-muted'}>{location || 'Nie ustawiono'}</span>
+              <button type="button" className="adm-loc-edit" onClick={editLocation} aria-label={`Zmień lokalizację dla: ${title}`} title="Zmień lokalizację"><IconPencil /></button>
+            </div>
+          )}
+        </div>
         <div className="adm-between">
           <label htmlFor={`w-cost-${day}`}>Koszt całego treningu (zł)</label>
           <input id={`w-cost-${day}`} className="adm-input adm-cost" type="number" min="0" step="1" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
         </div>
         {error && <div className="adm-msg" role="alert">{error}</div>}
         {saved && <div className="adm-msg" role="status">Zapisano.</div>}
-        <div className="adm-end"><button className="adm-btn adm-btn-primary" type="button" disabled={busy} onClick={save}>Zapisz</button></div>
+        {toast && <div className="adm-toast" role="status">{toast}</div>}
+        <div className="adm-end"><button className="adm-btn adm-btn-save" type="button" disabled={busy} onClick={save}>Zapisz</button></div>
       </div>
     </article>
   );
@@ -454,7 +506,7 @@ function WeeklyCard({ title, day, current, onChanged }) {
 function ManageDay({ title, day, current, next, onChanged }) {
   return (
     <div className="adm-stack">
-      <WeeklyCard key={`${current?.id}-${current?.cost}-${current?.location}-${current?.note}`} title={title} day={day} current={current} onChanged={onChanged} />
+      <WeeklyCard key={`${current?.id}-${current?.cost}-${current?.note}`} title={title} day={day} current={current} onChanged={onChanged} />
       {next
         ? <PauseNext key={`${next.id}-${next.status}`} item={next} onChanged={onChanged} />
         : <div className="adm-card adm-pause"><p className="adm-muted">Następny trening ({title.toLowerCase()}) nie jest jeszcze utworzony, więc nie można go wstrzymać.</p></div>}
@@ -522,6 +574,7 @@ export default function AdminPage() {
   const { session, profile } = useAuth();
   const router = useRouter();
   const [tab, setTab] = useState('current');
+  const [day, setDay] = useState(0); // telefon: 0 = poniedziałek, 1 = wtorek
   const [upcoming, setUpcoming] = useState([]);
   const [past, setPast] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -558,7 +611,7 @@ export default function AdminPage() {
   if (!session || !isAdmin) return null;
 
   return (
-    <section className="adm-page">
+    <section className={`adm-page ${tab === 'current' ? 'has-dayswitch' : ''}`}>
       <div className="adm-topbar">
         <div className="adm-tabs" role="tablist" aria-label="Sekcje panelu admina">
           {TABS.map(([key, text]) => (
@@ -567,14 +620,28 @@ export default function AdminPage() {
         </div>
       </div>
 
+      {tab === 'current' && (
+        <div className="adm-dayswitch">
+          <div role="tablist" aria-label="Wybierz trening do edycji">
+            {['Poniedziałek', 'Wtorek'].map((label, i) => (
+              <button key={label} type="button" role="tab" aria-selected={day === i} className={day === i ? 'active' : ''} onClick={() => setDay(i)}>{label}</button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {error && <div className="adm-msg" role="alert">Nie udało się pobrać treningów: {error}</div>}
       {loading ? <p className="adm-muted">Ładowanie treningów…</p> : (
         <>
           {tab === 'current' && (
             <div className="adm-two">
-              {[week.monday, week.tuesday].map((item, i) => item
-                ? <DayColumn key={item.id} item={item} onChanged={load} />
-                : <div key={i} className="adm-card"><h1>{i ? 'wtorek' : 'poniedziałek'}</h1><p className="adm-muted">Brak terminu. Dodaj go w zakładce „Zarządzaj treningami”.</p></div>)}
+              {[week.monday, week.tuesday].map((item, i) => (
+                <div key={item?.id || i} className={`adm-col ${day === i ? '' : 'adm-day-off'}`}>
+                  {item
+                    ? <DayColumn item={item} onChanged={load} />
+                    : <div className="adm-card"><h1>{i ? 'wtorek' : 'poniedziałek'}</h1><p className="adm-muted">Brak terminu. Dodaj go w zakładce „Zarządzaj treningami”.</p></div>}
+                </div>
+              ))}
             </div>
           )}
 

@@ -88,3 +88,5 @@
 }
 .adm-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 @media(max-width:640px){.adm-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}}
+.adm-stack{display:grid;gap:16px;align-content:start}
+.adm-pause{display:grid;gap:12px}

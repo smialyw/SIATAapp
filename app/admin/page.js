@@ -95,49 +95,6 @@ function useRoster(item) {
   };
 }
 
-/* ---------- dodawanie treningów ---------- */
-
-function AddTrainings({ onAdded }) {
-  const [weeks, setWeeks] = useState(4);
-  const [mon, setMon] = useState(true);
-  const [tue, setTue] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState('');
-  const [error, setError] = useState('');
-
-  async function add(event) {
-    event.preventDefault();
-    const days = [mon && 1, tue && 2].filter(Boolean);
-    if (!days.length) { setError('Zaznacz poniedziałek, wtorek albo oba dni.'); return; }
-    setBusy(true); setError(''); setMsg('');
-    const { data, error: rpcError } = await supabase.rpc('admin_generate_sessions', { p_weeks: weeks, p_days: days });
-    setBusy(false);
-    if (rpcError) { setError(rpcError.message); return; }
-    const n = Number(data) || 0;
-    setMsg(n ? `Dodano ${n} ${plural(n)}.` : 'Brak nowych terminów, wszystkie już istnieją.');
-    onAdded();
-  }
-
-  return (
-    <form className="adm-card adm-add" onSubmit={add}>
-      <h2>Dodaj treningi</h2>
-      <p className="adm-muted">Terminy z najbliższych tygodni. Istniejące zostają bez zmian.</p>
-      <div className="adm-checks">
-        <label><input type="checkbox" checked={mon} onChange={(e) => setMon(e.target.checked)} /> Poniedziałki</label>
-        <label><input type="checkbox" checked={tue} onChange={(e) => setTue(e.target.checked)} /> Wtorki</label>
-        <label className="adm-weeks">Tygodnie
-          <select className="adm-input" value={weeks} onChange={(e) => setWeeks(Number(e.target.value))}>
-            {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
-        </label>
-      </div>
-      {error && <div className="adm-msg" role="alert">{error}</div>}
-      {msg && <div className="adm-msg" role="status">{msg}</div>}
-      <button className="adm-btn adm-btn-primary" type="submit" disabled={busy}>{busy ? 'Dodawanie…' : 'Dodaj treningi'}</button>
-    </form>
-  );
-}
-
 /* ---------- karta treningu (nagłówek, notatka, koszt, podsumowanie) ---------- */
 
 function SessionCard({ item, roster, onChanged }) {
@@ -391,6 +348,68 @@ function ArchiveItem({ item }) {
 
 /* ---------- strona ---------- */
 
+
+/* ---------- zarządzanie: dzień cykliczny + wstrzymanie następnego treningu ---------- */
+
+function PauseNext({ item, onChanged }) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const paused = item.status === 'cancelled';
+  const p = parts(item.starts_at);
+  const label = `${p.weekday} ${p.date}`;
+
+  async function run(values) {
+    setBusy(true); setError('');
+    const { error: e } = await supabase.from('sessions').update(values).eq('id', item.id);
+    setBusy(false);
+    if (e) { setError(e.message); return; }
+    setOpen(false); setReason(''); onChanged();
+  }
+
+  return (
+    <div className="adm-card adm-pause">
+      {paused ? (
+        <>
+          <div className="adm-banner"><strong>Wstrzymany: {label}</strong><span>{item.cancel_reason}</span></div>
+          <button className="adm-btn" type="button" disabled={busy} onClick={() => run({ status: 'open', cancel_reason: null })}>Wznów trening {p.date}</button>
+        </>
+      ) : (
+        <button className="adm-btn" type="button" disabled={busy} onClick={() => setOpen(true)}>Wstrzymaj następny trening {p.date}</button>
+      )}
+      {error && <div className="adm-msg" role="alert">{error}</div>}
+      {open && (
+        <div className="adm-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
+          <section className="adm-modal" role="dialog" aria-modal="true" aria-labelledby={`pause-${item.id}`}>
+            <h2 id={`pause-${item.id}`}>Wstrzymać trening {label}?</h2>
+            <p className="adm-muted">Powód jest wymagany i zobaczą go gracze.</p>
+            <div className="adm-between"><label htmlFor={`pr-${item.id}`} className="adm-label">Powód (min. 3 znaki)</label><span className="adm-muted adm-tab">{reason.trim().length}/200</span></div>
+            <textarea id={`pr-${item.id}`} className="adm-input" rows={3} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Np. sala zajęta, przerwa świąteczna" />
+            <div className="adm-end">
+              <button className="adm-btn" type="button" onClick={() => setOpen(false)}>Wróć</button>
+              <button className="adm-btn adm-btn-primary" type="button" disabled={busy || reason.trim().length < 3} onClick={() => run({ status: 'cancelled', cancel_reason: reason.trim() })}>Potwierdź wstrzymanie</button>
+            </div>
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ManageDay({ title, current, next, onChanged }) {
+  return (
+    <div className="adm-stack">
+      {current
+        ? <SessionCard key={`${current.id}-${current.status}`} item={current} roster={null} onChanged={onChanged} />
+        : <div className="adm-card"><h1>{title}</h1><p className="adm-muted">Brak zaplanowanego terminu.</p></div>}
+      {next
+        ? <PauseNext key={`${next.id}-${next.status}`} item={next} onChanged={onChanged} />
+        : <div className="adm-card adm-pause"><p className="adm-muted">Następny trening ({title.toLowerCase()}) nie jest jeszcze utworzony, więc nie można go wstrzymać.</p></div>}
+    </div>
+  );
+}
+
 const TAB_ICON = { current: <IconCalendar />, manage: <IconPlus />, archive: <IconHistory /> };
 const TABS = [
   ['current', 'Aktualny tydzień'],
@@ -433,6 +452,7 @@ export default function AdminPage() {
     monday: upcoming.find((s) => weekdayKey(s.starts_at) === 'monday'),
     tuesday: upcoming.find((s) => weekdayKey(s.starts_at) === 'tuesday'),
   }), [upcoming]);
+  const nextOf = (key) => upcoming.filter((s) => weekdayKey(s.starts_at) === key)[1];
 
   if (!session || !isAdmin) return null;
 
@@ -458,12 +478,9 @@ export default function AdminPage() {
           )}
 
           {tab === 'manage' && (
-            <div className="adm-manage">
-              <AddTrainings onAdded={load} />
-              <div className="adm-grid">
-                {upcoming.map((item) => <SessionCard key={`${item.id}-${item.status}`} item={item} roster={null} onChanged={load} />)}
-                {!upcoming.length && <p className="adm-muted">Brak nadchodzących treningów. Dodaj je powyżej.</p>}
-              </div>
+            <div className="adm-two">
+              <ManageDay title="Poniedziałek" current={week.monday} next={nextOf('monday')} onChanged={load} />
+              <ManageDay title="Wtorek" current={week.tuesday} next={nextOf('tuesday')} onChanged={load} />
             </div>
           )}
 

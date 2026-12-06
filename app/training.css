@@ -111,7 +111,9 @@
   .capacity-number{font-size:48px;line-height:52px;letter-spacing:-1.2px}
   .capacity-row .badge{padding:4px 12px}
   .roster-list{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:4px}
-  .roster-list.is-main{grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto)}
+  /* Numeracja z góry na dół: najpierw lewa kolumna, potem prawa. Liczba wierszy wynika z limitu
+     miejsc (nie z liczby zapisanych), więc w każdy dzień układ jest taki sam i nikt nie przeskakuje. */
+  .roster-list{grid-auto-flow:column;grid-template-rows:repeat(var(--rows,1),auto)}
   .signup-row{gap:10px}
 }
 

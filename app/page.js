@@ -176,7 +176,7 @@ function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, bus
           <span className="num">{main.length} z {training.max_spots} miejsc</span>
         </div>
         {main.length ? (
-          <ul className="roster-list is-main" style={{ '--rows': Math.ceil(main.length / 2) }}>
+          <ul className="roster-list is-main" style={{ '--rows': Math.ceil(training.max_spots / 2) }}>
             {main.map((signup, index) => (
               <SignupRow key={signup.id} signup={signup} index={index} mine={signup.user_id === currentUserId} />
             ))}
@@ -190,7 +190,7 @@ function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, bus
             <h3>lista rezerwowa</h3>
             <span className="num">{reserve.length} {plural(reserve.length, 'osoba', 'osoby', 'osób')}</span>
           </div>
-          <ul className="roster-list">
+          <ul className="roster-list" style={{ '--rows': Math.ceil(RESERVE_LIMIT / 2) }}>
             {reserve.map((signup, index) => (
               <SignupRow key={signup.id} signup={signup} index={index} mine={signup.user_id === currentUserId} reserve />
             ))}
@@ -209,7 +209,7 @@ function SignupRow({ signup, index, mine, reserve = false }) {
       {reserve
         ? <span className="reserve-badge num">#{index + 1}</span>
         : <span className="signup-number num">{index + 1}</span>}
-      <span className="signup-avatar" aria-hidden="true">{signup.profile?.avatar_url ? <img src={signup.profile.avatar_url} alt="" width="32" height="32" loading="lazy" referrerPolicy="no-referrer" /> : initials(name)}</span>
+      <span className={`signup-avatar ${signup.profile?.avatar_url ? 'has-img' : ''}`} aria-hidden="true">{signup.profile?.avatar_url ? <img src={signup.profile.avatar_url} alt="" width="32" height="32" loading="lazy" referrerPolicy="no-referrer" /> : initials(name)}</span>
       <span className="signup-body">
         <span className="signup-line">
           <span className="signup-name">{name}{mine ? ' (Ty)' : ''}</span>

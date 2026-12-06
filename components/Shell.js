@@ -81,7 +81,7 @@ export default function Shell({ children }) {
           {profile && (
             <div className="row">
               {profile.role === 'admin' && !profile.blocked && <span className="chip mode">TRYB: ADMIN</span>}
-              <Link href="/profil" className="avt" aria-label={`Profil: ${profile.nick}`} title="Profil">{profile.avatar_url ? <img src={profile.avatar_url} alt="" width="40" height="40" referrerPolicy="no-referrer" /> : ini}</Link>
+              <Link href="/profil" className={`avt ${profile.avatar_url ? 'has-img' : ''}`} aria-label={`Profil: ${profile.nick}`} title="Profil">{profile.avatar_url ? <img src={profile.avatar_url} alt="" width="40" height="40" referrerPolicy="no-referrer" /> : ini}</Link>
             </div>
           )}
         </header>

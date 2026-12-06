@@ -65,7 +65,7 @@ export default function Profil() {
       <article className="profil-card profil-id" aria-label="Dane zawodnika">
         <div className="profil-who">
           <div className="profil-avatar-wrap">
-            <span className="profil-avatar" aria-hidden="true">{profile.avatar_url ? <img src={profile.avatar_url} alt="" width="64" height="64" referrerPolicy="no-referrer" /> : ini}</span>
+            <span className={`profil-avatar ${profile.avatar_url ? 'has-img' : ''}`} aria-hidden="true">{profile.avatar_url ? <img src={profile.avatar_url} alt="" width="64" height="64" referrerPolicy="no-referrer" /> : ini}</span>
             <button type="button" className="profil-edit" onClick={() => fileInput.current?.click()} disabled={avatarBusy} aria-label="Zmień zdjęcie profilowe" title="Zmień zdjęcie profilowe"><IconPencil /></button>
             <input ref={fileInput} type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onChange={onFile} hidden />
           </div>

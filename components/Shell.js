@@ -23,6 +23,12 @@ export default function Shell({ children }) {
       .then(({ data }) => setProfile(data));
   }, [session]);
 
+  // Zapamiętany motyw (jasny/ciemny)
+  useEffect(() => {
+    const t = localStorage.getItem('siata-theme');
+    if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+  }, []);
+
   // Tło: powolne, rozmyte plamy kolorów (szanuje prefers-reduced-motion)
   useEffect(() => {
     const c = canvas.current, x = c.getContext('2d');
@@ -46,7 +52,9 @@ export default function Shell({ children }) {
       if (!rm) raf = requestAnimationFrame(draw);
     };
     draw();
-    return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
+    const redraw = () => { if (rm) draw(); };
+    addEventListener('siata-theme', redraw);
+    return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); removeEventListener('siata-theme', redraw); };
   }, []);
 
   const ini = (profile?.nick || '?').split(/\s+/).map((s) => s[0]).slice(0, 2).join('').toUpperCase();
@@ -62,7 +70,7 @@ export default function Shell({ children }) {
             <div className="row">
               {profile.role === 'admin' && !profile.blocked && <Link href="/admin" className="chip">panel admina</Link>}
               <button className="chip" onClick={() => supabase.auth.signOut()}>wyloguj się</button>
-              <span className="avt" role="img" aria-label={`Konto: ${profile.nick}`} title={profile.nick}>{ini}</span>
+              <Link href="/profil" className="avt" aria-label={`Profil: ${profile.nick}`} title="Profil">{ini}</Link>
             </div>
           )}
         </header>

@@ -1,0 +1,8 @@
+.profil{display:grid;gap:16px;max-width:520px;margin:0 auto}
+.profil .chip{justify-self:start}
+.profil-card{padding:22px;display:grid;gap:10px}
+.profil-card h2{margin:0;font-family:var(--f-unb)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border:1px solid var(--line);border-radius:999px}
+.seg button{border:0;border-radius:999px;padding:12px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.seg button.on{background:var(--cta);color:var(--cb)}
+.seg button:focus-visible{outline:2px solid var(--cta);outline-offset:2px}

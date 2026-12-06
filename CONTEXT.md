@@ -1,0 +1,25 @@
+# SIATA – słownik domeny (glossary)
+
+Living glossary for the SIATA app. Terms are added and sharpened during design
+interviews; decisions with lasting consequences go to `docs/adr/`.
+Status: **seeded from the code**, not yet confirmed with the owner.
+
+| Termin (PL, w UI) | Term (code) | Meaning | Status |
+|---|---|---|---|
+| Trening | `sessions` row | One scheduled volleyball training (Mon/Tue 20:00–21:30, Europe/Warsaw). | seeded |
+| Zapis | `signups` row | A person's place on a training's list. Active while `left_at IS NULL`. | seeded |
+| Okno zapisów | `signup_opens_at` … `signup_closes_at` | Time range in which signing up is allowed (and `status = open`). | seeded |
+| Lista główna | derived | First `max_spots` active signups by `signed_at`. | seeded |
+| Lista rezerwowa | derived | Active signups beyond `max_spots`, in `signed_at` order. | seeded |
+| Gość | `guest_name` + `added_by_nick` | Person without an account, added by a member. | seeded |
+| Odwołany | `status = cancelled` | Training will not happen; `cancel_reason` explains why. | seeded |
+| Zamknięty | `status = closed` | Signups closed by status, independent of the window. | seeded |
+| Koszt | `cost` | Price of a training. Fetched but not shown; meaning unknown. | open |
+
+## Known ambiguities
+
+- **"session"** means both a Supabase auth session (`useAuth().session`) and a
+  training (`sessions` table). Candidate fix: call trainings "training" in code.
+- **Zamknięty vs. poza oknem**: two different "closed" states shown to users.
+- **Wypisanie**: does leaving set `left_at` (soft delete), and does a reserve
+  person auto-promote? Promotion is implied by the derived lists, but unconfirmed.

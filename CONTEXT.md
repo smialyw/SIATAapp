@@ -12,11 +12,11 @@ Status: **seeded from the code**, not yet confirmed with the owner.
 | Lista główna | derived | First 12 active signups by `signed_at` (`max_spots` is always 12, ADR 0005). | confirmed |
 | Lista rezerwowa | derived | Active signups beyond the main list, in `signed_at` order. At most 5; further signups are refused (ADR 0005). | confirmed |
 | Awans z rezerwy | derived | When a main-list person leaves, the first reserve person moves up automatically. No email yet (planned). See ADR 0001. | confirmed |
-| Gość | `guest_name` + `added_by_nick` | Person without an account, added by a member. Pays like everyone else (ADR 0006). | partly confirmed |
+| Gość | `guest_name` + `added_by_nick` | Person without an account, added only by an administrator (no per-admin limit). Takes the first free place, main list or reserve. Pays like everyone else (ADR 0006, 0007). | confirmed |
 | Odwołany | `status = cancelled` | Training will not happen; `cancel_reason` explains why. | seeded |
 | Zamknięty | `status = closed` | Signups closed by status, independent of the window. | seeded |
 | Wypisanie | sets `left_at` | A player leaves a training. Allowed until the window closes (30 min before start). See ADR 0002. | confirmed |
-| Administrator | unknown | Adds trainings (ADR 0004) and can manually edit main and reserve lists, including when the training is closed. Storage of the role is unknown. | confirmed, storage open |
+| Administrator | unknown | Adds trainings (ADR 0004), adds guests (ADR 0007), marks absences (ADR 0006) and can manually edit main and reserve lists, including when the training is closed. Storage of the role is unknown. | confirmed, storage open |
 | Koszt | `cost` | Total cost of one training (e.g. 100 zł), set per training. Split among players present (ADR 0005). | confirmed |
 | Obecny | `absent` flag (planned) | A main-list player (incl. guests and promoted reserves) not marked absent after the training. Only they pay (ADR 0006). | confirmed |
 | Kwota na osobę | derived | `cost` / number of present main-list players, recalculated live (ADR 0006). | confirmed |

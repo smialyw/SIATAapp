@@ -209,7 +209,7 @@ function SignupRow({ signup, index, mine, reserve = false }) {
       {reserve
         ? <span className="reserve-badge num">#{index + 1}</span>
         : <span className="signup-number num">{index + 1}</span>}
-      <span className="signup-avatar" aria-hidden="true">{initials(name)}</span>
+      <span className="signup-avatar" aria-hidden="true">{signup.profile?.avatar_url ? <img src={signup.profile.avatar_url} alt="" width="32" height="32" loading="lazy" referrerPolicy="no-referrer" /> : initials(name)}</span>
       <span className="signup-body">
         <span className="signup-line">
           <span className="signup-name">{name}{mine ? ' (Ty)' : ''}</span>
@@ -283,7 +283,7 @@ export default function Home() {
     const userIds = [...new Set((signupRows || []).map((row) => row.user_id).filter(Boolean))];
     let profilesById = {};
     if (userIds.length) {
-      const { data: people } = await supabase.from('profiles').select('id, nick').in('id', userIds);
+      const { data: people } = await supabase.from('profiles').select('id, nick, avatar_url').in('id', userIds);
       profilesById = Object.fromEntries((people || []).map((person) => [person.id, person]));
     }
 

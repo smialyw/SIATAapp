@@ -1,11 +1,11 @@
 'use client';
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { IconCalendar, IconUser, IconShield } from './Icons';
 import { supabase } from '../lib/supabase';
 
-const Ctx = createContext({ session: undefined, profile: null });
+const Ctx = createContext({ session: undefined, profile: null, reloadProfile: () => {} });
 export const useAuth = () => useContext(Ctx);
 
 export default function Shell({ children }) {
@@ -20,11 +20,13 @@ export default function Shell({ children }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  useEffect(() => {
+  const reloadProfile = useCallback(async () => {
     if (!session) return setProfile(null);
-    supabase.from('profiles').select('*').eq('id', session.user.id).single()
-      .then(({ data }) => setProfile(data));
+    const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
+    setProfile(data);
   }, [session]);
+
+  useEffect(() => { reloadProfile(); }, [reloadProfile]);
 
   // Zapamiętany motyw (jasny/ciemny)
   useEffect(() => {
@@ -63,7 +65,7 @@ export default function Shell({ children }) {
   const ini = (profile?.nick || '?').split(/\s+/).map((s) => s[0]).slice(0, 2).join('').toUpperCase();
 
   return (
-    <Ctx.Provider value={{ session, profile }}>
+    <Ctx.Provider value={{ session, profile, reloadProfile }}>
       <canvas id="bg" ref={canvas} aria-hidden="true" />
       <div id="grain" aria-hidden="true" />
       <div className="wrap">
@@ -79,7 +81,7 @@ export default function Shell({ children }) {
           {profile && (
             <div className="row">
               {profile.role === 'admin' && !profile.blocked && <span className="chip mode">TRYB: ADMIN</span>}
-              <Link href="/profil" className="avt" aria-label={`Profil: ${profile.nick}`} title="Profil">{ini}</Link>
+              <Link href="/profil" className="avt" aria-label={`Profil: ${profile.nick}`} title="Profil">{profile.avatar_url ? <img src={profile.avatar_url} alt="" width="40" height="40" referrerPolicy="no-referrer" /> : ini}</Link>
             </div>
           )}
         </header>

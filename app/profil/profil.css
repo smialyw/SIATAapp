@@ -32,3 +32,13 @@
   .profil-names h1{font-size:22px;line-height:28px}
   .profil-pref{padding:24px}
 }
+
+.profil-avatar{overflow:hidden}
+.profil-avatar img,.avt img,.signup-avatar img{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.avt,.signup-avatar{overflow:hidden}
+.profil-avatar-wrap{position:relative;flex:0 0 auto}
+.profil-edit{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;background:var(--sec);color:var(--onsec);border:2px solid var(--bg)}
+.profil-edit svg{width:13px;height:13px}
+.profil-edit:disabled{opacity:.6;cursor:progress}
+.profil-avatar-msg{font-size:12px;line-height:16px;color:var(--tv)}
+.profil-link{font-size:12px;line-height:16px;text-decoration:underline;color:var(--tv)}

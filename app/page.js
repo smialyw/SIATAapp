@@ -100,7 +100,7 @@ function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, bus
           <div className="training-head-text">
             <div className="training-topline">
               <span className={`status-dot ${cancelled ? 'is-cancelled' : open ? 'is-open' : ''}`} aria-hidden="true" />
-              <span className="num">{parts.weekday}, {parts.date} · {formatTime(training.starts_at)}–{endTime(training.starts_at)}</span>
+              <span className="num">{parts.date} · {formatTime(training.starts_at)}–{endTime(training.starts_at)}</span>
             </div>
             {training.location && <span className="training-place">{training.location}</span>}
             <h2>{parts.weekday}</h2>

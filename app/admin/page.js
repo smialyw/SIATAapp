@@ -31,6 +31,13 @@ function money(value) {
   return `${(Math.round(value * 100) / 100).toFixed(2).replace('.', ',')} zł`;
 }
 
+/* Kwota na osobę = koszt treningu / obecni z listy głównej, zaokrąglona do grosza.
+   Rezerwa nie płaci. Kwoty nie da się ręcznie zmienić. */
+function perPersonOf(cost, presentCount) {
+  if (!presentCount || cost == null) return 0;
+  return Math.round((Number(cost) / presentCount) * 100) / 100;
+}
+
 const SESSION_FIELDS = 'id, starts_at, status, max_spots, cost, location, note, cancel_reason';
 
 /* ---------- dane listy graczy jednego treningu ---------- */
@@ -44,7 +51,7 @@ function useRoster(item) {
   const load = useCallback(async () => {
     const { data, error: loadError } = await supabase
       .from('signups')
-      .select('id, user_id, guest_name, signed_at, absent, paid, amount')
+      .select('id, user_id, guest_name, signed_at, absent, paid')
       .eq('session_id', item.id)
       .is('left_at', null)
       .order('signed_at', { ascending: true });
@@ -66,10 +73,9 @@ function useRoster(item) {
   const main = rows.slice(0, limit);
   const reserve = rows.slice(limit);
   const present = main.filter((r) => !r.absent);
-  const perPerson = present.length && item.cost != null ? Number(item.cost) / present.length : 0;
-  const amountOf = (r) => (r.amount != null ? Number(r.amount) : perPerson);
+  const perPerson = perPersonOf(item.cost, present.length);
   const paid = present.filter((r) => r.paid);
-  const collected = paid.reduce((sum, r) => sum + amountOf(r), 0);
+  const collected = paid.length * perPerson;
 
   async function run(action) {
     setBusy(true); setError('');
@@ -80,7 +86,7 @@ function useRoster(item) {
   }
 
   return {
-    loading, error, busy, main, reserve, limit, present, paid, perPerson, collected, amountOf,
+    loading, error, busy, main, reserve, limit, present, paid, perPerson, collected,
     full: rows.length >= limit + RESERVE,
     patch: (id, values) => run(() => supabase.from('signups').update(values).eq('id', id)),
     remove: (r) => run(() => supabase.rpc('admin_remove_signup', { p_signup: r.id })),
@@ -217,20 +223,14 @@ function TrashIcon() {
 }
 
 function PlayerRow({ r, index, roster }) {
-  const { busy, patch, remove, amountOf, perPerson } = roster;
-  const amount = amountOf(r).toFixed(2);
+  const { busy, patch, remove, perPerson } = roster;
   return (
     <div className={`adm-row ${r.absent ? 'is-absent' : ''}`}>
       <span className="adm-num">{index + 1}</span>
       <div className="adm-who">
         <div className="adm-name"><span>{r.name}</span>{r.guest_name && <em className="adm-guest">Gość</em>}</div>
         {r.absent ? <span className="adm-muted">Nieobecny</span> : (
-          <label className={`adm-amount ${r.paid ? 'is-paid' : ''}`}>
-            <input type="number" min="0" step="0.01" key={`${r.id}-${r.amount}-${perPerson.toFixed(2)}`} defaultValue={amount}
-              onBlur={(e) => { const v = Number(e.target.value); if (e.target.value !== '' && !Number.isNaN(v) && v >= 0 && v.toFixed(2) !== amount) patch(r.id, { amount: v }); }}
-              aria-label={`Kwota dla ${r.name}`} />
-            <span>zł</span>
-          </label>
+          <span className={`adm-amount ${r.paid ? 'is-paid' : ''}`} aria-label={`Kwota dla ${r.name}: ${money(perPerson)}`}>{money(perPerson)}</span>
         )}
       </div>
       <div className="adm-actions">
@@ -239,7 +239,7 @@ function PlayerRow({ r, index, roster }) {
             <span aria-hidden="true">{r.paid ? '✓' : '○'}</span> Zapł.
           </button>
         )}
-        <button type="button" className={`adm-chip ${r.absent ? 'is-back' : ''}`} disabled={busy} onClick={() => patch(r.id, r.absent ? { absent: false } : { absent: true, paid: false, amount: null })}>
+        <button type="button" className={`adm-chip ${r.absent ? 'is-back' : ''}`} disabled={busy} onClick={() => patch(r.id, r.absent ? { absent: false } : { absent: true, paid: false })}>
           {r.absent ? 'Obecny' : 'Nieob.'}
         </button>
         <button type="button" className="adm-chip adm-icon" disabled={busy} onClick={() => remove(r)} aria-label={`Usuń ${r.name}`}><TrashIcon /></button>
@@ -315,7 +315,7 @@ function ArchiveItem({ item }) {
 
   async function open(event) {
     if (!event.currentTarget.open || rows || cancelled) return;
-    const { data } = await supabase.from('signups').select('id, user_id, guest_name, absent, paid, amount')
+    const { data } = await supabase.from('signups').select('id, user_id, guest_name, absent, paid')
       .eq('session_id', item.id).is('left_at', null).order('signed_at', { ascending: true });
     const ids = [...new Set((data || []).map((r) => r.user_id).filter(Boolean))];
     let nicks = {};
@@ -327,7 +327,7 @@ function ArchiveItem({ item }) {
   }
 
   const present = (rows || []).filter((r) => !r.absent);
-  const per = present.length && item.cost != null ? Number(item.cost) / present.length : 0;
+  const per = perPersonOf(item.cost, present.length);
 
   return (
     <details className="adm-card adm-archive" onToggle={open}>
@@ -342,7 +342,7 @@ function ArchiveItem({ item }) {
         {cancelled && <p>Powód: {item.cancel_reason}</p>}
         {!cancelled && !rows && <p className="adm-muted">Ładowanie…</p>}
         {!cancelled && rows && rows.map((r) => {
-          const amount = r.absent ? 0 : (r.amount != null ? Number(r.amount) : per);
+          const amount = r.absent ? 0 : per;
           return (
             <div key={r.id} className="adm-between">
               <span className={r.absent ? 'adm-struck' : ''}>{r.name}{r.guest_name && <em className="adm-guest">Gość</em>}{r.absent && <em className="adm-guest adm-guest-muted">Nieob.</em>}</span>

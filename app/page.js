@@ -224,96 +224,6 @@ function SignupRow({ signup, index, mine, reserve = false }) {
   );
 }
 
-// ADR 0015: reakcje emoji na informacji o treningu. Reakcja należy do terminu
-// (session_id); jeden emoji danego rodzaju na osobę, ponowne kliknięcie cofa.
-const REACTIONS = ['👍', '❤️', '😂', '😮', '🔥', '🏐'];
-
-function NoteReactions({ sessionId, userId }) {
-  const [rows, setRows] = useState([]);
-  const [nicks, setNicks] = useState({});
-  const [ready, setReady] = useState(false);
-  const [pending, setPending] = useState('');
-  const [error, setError] = useState('');
-
-  const fetchRows = useCallback(async () => {
-    const { data, error: loadError } = await supabase
-      .from('note_reactions')
-      .select('emoji, user_id, created_at')
-      .eq('session_id', sessionId)
-      .order('created_at', { ascending: true });
-    if (loadError) { setError('Nie udało się pobrać reakcji.'); setReady(true); return; }
-    const list = data || [];
-    const missing = [...new Set(list.map((r) => r.user_id))];
-    if (missing.length) {
-      const { data: people } = await supabase.from('profiles').select('id, nick').in('id', missing);
-      setNicks(Object.fromEntries((people || []).map((p) => [p.id, p.nick])));
-    }
-    setRows(list);
-    setReady(true);
-  }, [sessionId]);
-
-  useEffect(() => { fetchRows(); }, [fetchRows]);
-
-  const toggle = async (emoji) => {
-    if (pending) return;
-    setPending(emoji);
-    setError('');
-    const mine = rows.some((r) => r.emoji === emoji && r.user_id === userId);
-    const previous = rows;
-    setRows(mine
-      ? rows.filter((r) => !(r.emoji === emoji && r.user_id === userId))
-      : [...rows, { emoji, user_id: userId, created_at: new Date().toISOString() }]);
-    const { error: saveError } = mine
-      ? await supabase.from('note_reactions').delete().match({ session_id: sessionId, user_id: userId, emoji })
-      : await supabase.from('note_reactions').insert({ session_id: sessionId, user_id: userId, emoji });
-    if (saveError && saveError.code !== '23505') {
-      setRows(previous);
-      setError(/failed to fetch|network|load failed/i.test(saveError.message || '')
-        ? 'Brak połączenia. Spróbuj ponownie.'
-        : 'Nie udało się zapisać reakcji.');
-    }
-    await fetchRows();
-    setPending('');
-  };
-
-  const nameOf = (id) => (id === userId ? 'Ty' : nicks[id] || 'Użytkownik');
-  const groups = REACTIONS.map((emoji) => {
-    const who = rows.filter((r) => r.emoji === emoji);
-    return { emoji, who, mine: who.some((r) => r.user_id === userId) };
-  });
-  const used = groups.filter((g) => g.who.length);
-
-  return (
-    <div className="reactions">
-      <div className="reaction-bar" role="group" aria-label="Reakcje na informację">
-        {groups.map(({ emoji, who, mine }) => (
-          <button
-            key={emoji}
-            type="button"
-            className={`reaction-chip ${mine ? 'is-mine' : ''}`}
-            aria-pressed={mine}
-            aria-label={`${emoji}: ${who.length} ${plural(who.length, 'reakcja', 'reakcje', 'reakcji')}${mine ? ', w tym Twoja. Kliknij, aby cofnąć' : ''}`}
-            title={who.length ? who.map((r) => nameOf(r.user_id)).join(', ') : 'Zareaguj'}
-            disabled={!ready || pending === emoji}
-            onClick={() => toggle(emoji)}
-          >
-            <span className="reaction-emoji" aria-hidden="true">{emoji}</span>
-            {who.length > 0 && <span className="reaction-count num">{who.length}</span>}
-          </button>
-        ))}
-      </div>
-      {used.length > 0 && (
-        <ul className="reaction-who" aria-label="Kto zareagował">
-          {used.map(({ emoji, who }) => (
-            <li key={emoji}><span aria-hidden="true">{emoji}</span> {who.map((r) => nameOf(r.user_id)).join(', ')}</li>
-          ))}
-        </ul>
-      )}
-      {error && <p className="reaction-error" role="alert">{error}</p>}
-    </div>
-  );
-}
-
 export default function Home() {
   const { session, profile } = useAuth();
   const router = useRouter();
@@ -495,7 +405,6 @@ export default function Home() {
             <p className="modal-sub num">{dateParts(infoSession.starts_at).weekday}, {dateParts(infoSession.starts_at).date} · {formatTime(infoSession.starts_at)}–{endTime(infoSession.starts_at)}</p>
             {infoSession.location && <p className="modal-note"><strong>Miejsce:</strong> {infoSession.location}</p>}
             <p className="modal-note">{infoSession.cancel_reason || infoSession.note || (infoSession.location ? '' : 'Brak dodatkowych informacji od administratora.')}</p>
-            {(infoSession.cancel_reason || infoSession.note) && <NoteReactions sessionId={infoSession.id} userId={session.user.id} />}
             <button className="btn t" type="button" onClick={() => setInfoSession(null)}>zamknij</button>
           </section>
         </div>

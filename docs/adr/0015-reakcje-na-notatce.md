@@ -1,6 +1,6 @@
 # 0015. Reakcje emoji na informacji o treningu
 
-Status: proponowana (2026-12-06), zmiana w bazie NIE zastosowana
+Status: wstrzymana (2026-12-06). Interfejs wycofany; tabela `note_reactions` jest w bazie, pusta i nieużywana
 
 ## Context
 Administrator zostawia notatkę do treningu (np. „proszę zabrać głośnik”), widoczną

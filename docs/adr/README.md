@@ -2,3 +2,4 @@
 
 One file per decision: `NNNN-short-title.md` with Context, Decision, Consequences.
 - [0014 Awatary użytkowników](0014-awatary.md)
+- [0015 Reakcje emoji na informacji o treningu](0015-reakcje-na-notatce.md)

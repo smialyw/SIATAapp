@@ -26,9 +26,7 @@ i funkcje SQL są poza tym repo, więc ten ADR jest ich opisem.
 2. **Limit rezerwy (ADR 0005):** poprawione 2026-12-06 (`supabase/migrations/20261206_sign_up_reserve_limit.sql`): przy 17 zapisach `sign_up` odpowiada „Brak miejsc - lista rezerwowych jest pełna.”
 3. **Goście (ADR 0007):** poprawione 2026-12-06 (`supabase/migrations/20261206_admin_add_guest_reserve.sql`): gość może trafić na rezerwę do limitu 12 + 5. Gdy obie listy są pełne, administrator najpierw usuwa gracza przez `admin_remove_signup`, które działa na dowolnym zapisie z listy głównej lub rezerwowej. Brakuje jeszcze przycisku „Usuń” w aplikacji.
    pełna, więc nie da się dopisać gościa na rezerwę.
-4. **Otwarcie zapisów (ADR 0003):** `generate_sessions` liczy otwarcie jako
-   dzień treningu − (dzień tygodnia + 4). Dla poniedziałku to środa 00:00 (dobrze),
-   ale dla wtorku też środa 00:00, a ma być czwartek.
+4. **Otwarcie zapisów (ADR 0003):** poprawione 2026-12-06 (`supabase/migrations/20261206_tuesday_signup_opens_thursday.sql`): `generate_sessions` liczy otwarcie jako dzień treningu − 5 dni (poniedziałek → środa, wtorek → czwartek), a 3 istniejące wtorkowe terminy zostały przestawione.
 5. **Dodawanie treningów (ADR 0004):** istnieje `generate_sessions(p_weeks default 3)`,
    które tworzy poniedziałki i wtorki automatycznie. Nie jest dostępne dla
    `authenticated`, więc nikt nie wybiera terminów z aplikacji.

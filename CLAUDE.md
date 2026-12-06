@@ -36,5 +36,5 @@ The database schema, RLS policies, and SQL functions live outside this repo (cop
 ### Conventions
 
 - All dates are displayed in `Europe/Warsaw` via `Intl.DateTimeFormat` (see helpers at the top of `app/page.js`); training duration is hard-coded as 90 minutes.
-- Styling is plain global CSS (no Tailwind/CSS modules): design tokens as CSS variables in `app/globals.css`, with a dark theme by default (`data-theme="dark"` on `<html>`) and a `[data-theme=light]` override. Page-specific styles are in `app/training.css` and `app/login/login.css`. Fonts (Unbounded, Lexend, Faster One) come from `next/font/google` as CSS variables `--f-unb`, `--f-lex`, `--f-fast`.
+- Styling is plain global CSS (no Tailwind/CSS modules): design tokens as CSS variables in `app/globals.css`, with a dark theme by default (`data-theme="dark"` on `<html>`) and a `[data-theme=light]` override. Page-specific styles are in `app/training.css` and `app/login/login.css`. Fonts (Unbounded, Lexend, Faster One) are self-hosted TTF files in `app/fonts/` loaded via `next/font/local` (so builds do not need Google Fonts), exposed as CSS variables `--f-unb`, `--f-lex`, `--f-fast`.
 - Supabase auth error messages are mapped to Polish in the `MAP` object in `app/login/page.js`.

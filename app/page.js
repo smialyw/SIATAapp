@@ -34,7 +34,32 @@ function isOpen(session, now) {
     && new Date(session.signup_closes_at) > now;
 }
 
-function TrainingCard({ training, signups, currentUserId, onInfo }) {
+function shortWeekday(iso) {
+  return new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, weekday: 'short' })
+    .format(new Date(iso)).replace('.', '');
+}
+
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+function endTime(iso) {
+  return formatTime(new Date(new Date(iso).getTime() + 90 * 60000).toISOString());
+}
+
+function plural(n, one, few, many) {
+  if (n === 1) return one;
+  const d = n % 10, t = n % 100;
+  return d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many;
+}
+
+function InfoIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.6v.1" />
+    </svg>
+  );
+}
+
+function TrainingBlock({ training, signups, currentUserId, onInfo }) {
   const main = signups.slice(0, training.max_spots);
   const reserve = signups.slice(training.max_spots);
   const mine = signups.find((signup) => signup.user_id === currentUserId);
@@ -43,98 +68,132 @@ function TrainingCard({ training, signups, currentUserId, onInfo }) {
   const open = isOpen(training, now);
   const cancelled = training.status === 'cancelled';
   const full = main.length >= training.max_spots;
+  const free = Math.max(0, training.max_spots - main.length);
   const percent = training.max_spots > 0
     ? Math.min(100, Math.round((main.length / training.max_spots) * 100))
     : 0;
+  const notYet = training.status === 'open' && new Date(training.signup_opens_at) > now;
+  const start = `start ${shortWeekday(training.signup_opens_at)} ${formatTime(training.signup_opens_at)}`;
+  const statusLine = open ? `zapisy otwarte · ${start}`
+    : notYet ? `zapisy wkrótce · ${start}`
+    : 'zapisy zamknięte';
 
   return (
-    <article className="training-card">
-      <div className="training-topline">
-        <span className={`status-dot ${cancelled ? 'is-cancelled' : open ? 'is-open' : ''}`} />
-        <span>{parts.weekday}, {parts.date}</span>
-        <span className="training-hours">{formatTime(training.starts_at)}–{formatTime(new Date(new Date(training.starts_at).getTime() + 90 * 60000).toISOString())}</span>
-        <button className="info-button" type="button" onClick={() => onInfo(training)} aria-label="Informacje o treningu">i</button>
-      </div>
-
-      <div className="training-heading">
-        <h2>{parts.weekday}</h2>
-        <span className={`status-pill ${cancelled ? 'status-cancelled' : open ? 'status-open' : ''}`}>
-          {cancelled ? 'Odwołany' : open ? 'Zapisy otwarte' : training.status === 'closed' ? 'Zapisy zamknięte' : 'Poza oknem zapisów'}
-        </span>
-      </div>
-
-      {cancelled ? (
-        <div className="training-cancelled">
-          Trening został odwołany.
-          {training.cancel_reason && <p>{training.cancel_reason}</p>}
-        </div>
-      ) : (
-        <>
-          <div className="capacity-row">
-            <div>
-              <strong className="capacity-number">{main.length}<span>/{training.max_spots}</span></strong>
-              <span className="capacity-caption">{full ? 'komplet' : 'zapisanych'}</span>
+    <div className="training-block">
+      <article className="training-card">
+        <header className="training-head">
+          <div className="training-head-text">
+            <div className="training-topline">
+              <span className={`status-dot ${cancelled ? 'is-cancelled' : open ? 'is-open' : ''}`} aria-hidden="true" />
+              <span className="num">{parts.weekday}, {parts.date} · {formatTime(training.starts_at)}–{endTime(training.starts_at)}</span>
             </div>
-            <span className="queue-count">
-              {reserve.length ? `+${reserve.length} na rezerwie` : `${Math.max(0, training.max_spots - main.length)} wolnych miejsc`}
-            </span>
+            <h2>{parts.weekday}</h2>
           </div>
-          <div className="progress-track" role="progressbar" aria-valuenow={percent} aria-valuemin="0" aria-valuemax="100">
-            <span style={{ width: `${percent}%` }} />
-          </div>
-          <div className="signup-meta">
-            <span>{open ? 'Zapisy otwarte' : 'Zapisy poza oknem'}</span>
-            <span>Zamknięcie {formatTime(training.signup_closes_at)}</span>
-          </div>
-        </>
-      )}
+          <button className="info-button" type="button" onClick={() => onInfo(training)} aria-label={`Informacja o treningu: ${parts.weekday}`}>
+            <InfoIcon />
+          </button>
+        </header>
 
-      <div className="roster-section">
-        <div className="roster-title"><span>Lista główna</span><span>{main.length}</span></div>
-        {main.length ? main.map((signup, index) => (
-          <SignupRow key={signup.id} signup={signup} index={index} mine={signup.user_id === currentUserId} />
-        )) : <p className="empty-roster">Jeszcze nikt się nie zapisał.</p>}
-      </div>
+        {cancelled ? (
+          <div className="training-cancelled">
+            <span className="badge badge-strong">ODWOŁANY</span>
+            {training.cancel_reason && <p>{training.cancel_reason}</p>}
+          </div>
+        ) : (
+          <div className="capacity">
+            <div className="capacity-row">
+              <div className="capacity-main">
+                <strong className="capacity-number num">{main.length}/{training.max_spots}</strong>
+                <span className="capacity-caption">{full ? 'komplet' : 'zapisanych'}</span>
+              </div>
+              <span className="badge num" role="status">
+                {reserve.length
+                  ? `+${reserve.length} na rezerwie`
+                  : `${free} ${plural(free, 'wolne miejsce', 'wolne miejsca', 'wolnych miejsc')}`}
+              </span>
+            </div>
+            <div className="progress-track" role="progressbar" aria-valuenow={percent} aria-valuemin="0" aria-valuemax="100" aria-label="Zapełnienie listy głównej">
+              <span className={full ? 'is-full' : ''} style={{ width: `${percent}%` }} />
+            </div>
+            <div className="signup-meta">
+              <span>{statusLine}</span>
+              <span className="num">zamknięcie {formatTime(training.signup_closes_at)}</span>
+            </div>
+          </div>
+        )}
+
+        <div className={`training-actions ${mine ? '' : 'is-cta'}`}>
+          {mine ? (
+            <>
+              <span className="saved-badge">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8.5 12.2 2.4 2.4 4.6-4.9" /></svg>
+                Zapisany{reserve.includes(mine) ? ' · rezerwa' : ''}
+              </span>
+              <button className="btn g btn-leave" type="button" disabled title="Podłączenie wypisywania wymaga potwierdzenia sygnatury funkcji SQL">
+                <span>wypisz się</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4" /><path d="M3 20a7 7 0 0 1 14 0M16 11h6" /></svg>
+              </button>
+            </>
+          ) : (
+            <button className="btn s btn-join" type="button" disabled={!open || cancelled} title="Podłączenie zapisów wymaga potwierdzenia sygnatury funkcji SQL">
+              <span>{full ? 'dołącz do rezerwy' : 'zapisz się'}</span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4" /><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6" /></svg>
+            </button>
+          )}
+        </div>
+      </article>
+
+      <section className="roster" aria-label={`Lista główna: ${parts.weekday}`}>
+        <div className="roster-title">
+          <h3>lista główna</h3>
+          <span className="num">{main.length} z {training.max_spots} miejsc</span>
+        </div>
+        {main.length ? (
+          <ul className="roster-list is-main" style={{ '--rows': Math.ceil(main.length / 2) }}>
+            {main.map((signup, index) => (
+              <SignupRow key={signup.id} signup={signup} index={index} mine={signup.user_id === currentUserId} />
+            ))}
+          </ul>
+        ) : <p className="empty-roster">Jeszcze nikt się nie zapisał.</p>}
+      </section>
 
       {!!reserve.length && (
-        <div className="roster-section reserve-section">
-          <div className="roster-title"><span>Lista rezerwowa</span><span>{reserve.length}</span></div>
-          {reserve.map((signup, index) => (
-            <SignupRow key={signup.id} signup={signup} index={index} mine={signup.user_id === currentUserId} reserve />
-          ))}
-        </div>
+        <section className="roster" aria-label={`Lista rezerwowa: ${parts.weekday}`}>
+          <div className="roster-title">
+            <h3>lista rezerwowa</h3>
+            <span className="num">{reserve.length} {plural(reserve.length, 'osoba', 'osoby', 'osób')}</span>
+          </div>
+          <ul className="roster-list">
+            {reserve.map((signup, index) => (
+              <SignupRow key={signup.id} signup={signup} index={index} mine={signup.user_id === currentUserId} reserve />
+            ))}
+          </ul>
+        </section>
       )}
-
-      <div className="training-actions">
-        {mine ? (
-          <>
-            <span className="saved-label">✓ Zapisany{reserve.includes(mine) ? ' · rezerwa' : ''}</span>
-            <button className="btn g" type="button" disabled title="Podłączenie wypisywania wymaga potwierdzenia sygnatury funkcji SQL">Wypisz się</button>
-          </>
-        ) : (
-          <button className="btn s" type="button" disabled={!open || cancelled} title="Podłączenie zapisów wymaga potwierdzenia sygnatury funkcji SQL">
-            {full ? 'Dołącz do rezerwy' : 'Zapisz się'}
-          </button>
-        )}
-      </div>
-    </article>
+    </div>
   );
 }
 
 function SignupRow({ signup, index, mine, reserve = false }) {
   const name = signup.guest_name || signup.profile?.nick || (signup.user_id ? 'Użytkownik' : 'Gość');
+  const [tip, setTip] = useState(false);
   return (
-    <div className={`signup-row ${mine ? 'is-mine' : ''}`}>
-      <span className="signup-number">{reserve ? `R${index + 1}` : `#${index + 1}`}</span>
-      <span className="signup-avatar">{initials(name)}</span>
-      <span className="signup-name">{name}{mine ? ' (Ty)' : ''}</span>
-      {signup.guest_name && (
-        <span className="guest-wrap">
-          <span className="guest-pill">Gość</span>
-          {signup.added_by_nick && <span className="guest-tooltip">Dodany przez: {signup.added_by_nick}</span>}
+    <li className={`signup-row ${mine ? 'is-mine' : ''} ${signup.guest_name ? 'is-guest' : ''}`}>
+      {reserve
+        ? <span className="reserve-badge num">#{index + 1}</span>
+        : <span className="signup-number num">{index + 1}</span>}
+      <span className="signup-avatar" aria-hidden="true">{initials(name)}</span>
+      <span className="signup-body">
+        <span className="signup-line">
+          <span className="signup-name">{name}{mine ? ' (Ty)' : ''}</span>
+          {signup.guest_name && (
+            <button type="button" className="guest-pill" aria-expanded={tip} onClick={() => setTip(!tip)} disabled={!signup.added_by_nick}>Gość</button>
+          )}
         </span>
-      )}
-    </div>
+        {signup.guest_name && tip && signup.added_by_nick && <span className="guest-note">Dodany przez: {signup.added_by_nick}</span>}
+        {reserve && <span className="signup-time num">{cap(shortWeekday(signup.signed_at))},{new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(signup.signed_at))}</span>}
+      </span>
+    </li>
   );
 }
 
@@ -227,52 +286,50 @@ export default function Home() {
 
   if (session === undefined || !session) return null;
 
-  return (
-    <section className="training-page">
-      <div className="page-intro">
-        <div>
-          <p className="eyebrow">SIATKA EKIPA</p>
-          <h1>Gramy razem.</h1>
-          <p className="intro-copy">Cześć, {profile?.nick || 'zawodniku'}. Wybierz swój trening.</p>
-        </div>
-        <button className="refresh-button" type="button" onClick={load} disabled={loading}>↻ Odśwież</button>
-      </div>
+  const tally = (items) => {
+    const taken = items.reduce((sum, item) => sum + countFor(item), 0);
+    const spots = items.reduce((sum, item) => sum + (item.max_spots || 0), 0);
+    return spots ? `${taken}/${spots}` : '—';
+  };
 
-      <div className="day-switcher" role="tablist" aria-label="Wybierz dzień treningu">
-        <button type="button" role="tab" aria-selected={selectedDay === 'monday'} className={selectedDay === 'monday' ? 'active' : ''} onClick={() => setSelectedDay('monday')}>
-          <span>Poniedziałek</span><strong>{days.monday.reduce((sum, item) => sum + countFor(item), 0)}</strong>
-        </button>
-        <button type="button" role="tab" aria-selected={selectedDay === 'tuesday'} className={selectedDay === 'tuesday' ? 'active' : ''} onClick={() => setSelectedDay('tuesday')}>
-          <span>Wtorek</span><strong>{days.tuesday.reduce((sum, item) => sum + countFor(item), 0)}</strong>
+  const block = (item) => (
+    <TrainingBlock key={item.id} training={item} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onInfo={setInfoSession} />
+  );
+
+  const emptyDay = (label) => (
+    <div className="empty-day">
+      <h2>{label}</h2>
+      <p>Brak zaplanowanego treningu. Termin pojawi się tutaj automatycznie.</p>
+      {days.other.length > 0 && <p className="sm">W bazie są też terminy w inne dni tygodnia.</p>}
+    </div>
+  );
+
+  return (
+    <section className="training-page" aria-label={`Treningi${profile?.nick ? ` — ${profile.nick}` : ''}`}>
+      <div className="training-toolbar">
+        <div className="day-switcher" role="tablist" aria-label="Wybierz dzień treningu">
+          {[['monday', 'Poniedziałek'], ['tuesday', 'Wtorek']].map(([key, label]) => (
+            <button key={key} type="button" role="tab" aria-selected={selectedDay === key} className={selectedDay === key ? 'active' : ''} onClick={() => setSelectedDay(key)}>
+              <span>{label}</span><span className="day-count num">{tally(days[key])}</span>
+            </button>
+          ))}
+        </div>
+        <button className="refresh-button" type="button" onClick={load} disabled={loading} aria-label="Odśwież listę treningów" title="Odśwież">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>
         </button>
       </div>
 
       {error && <div className="msg" role="alert">Nie udało się pobrać treningów: {error}</div>}
       {loading ? <div className="training-loading">Ładowanie treningów…</div> : (
         <>
-          <div className="training-grid mobile-training-grid">
-            {visibleSessions.map((item) => (
-              <TrainingCard key={item.id} training={item} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onInfo={setInfoSession} />
-            ))}
-            {!visibleSessions.length && (
-              <div className="empty-day">
-                <span className="empty-mark">SIATA</span>
-                <h2>Brak zaplanowanego treningu</h2>
-                <p>Terminy na ten dzień pojawią się tutaj automatycznie.</p>
-                {days.other.length > 0 && <p className="tv sm">W bazie są też terminy w inne dni tygodnia.</p>}
-              </div>
-            )}
+          <div className="mobile-training-grid">
+            {visibleSessions.map(block)}
+            {!visibleSessions.length && emptyDay(selectedDay === 'monday' ? 'poniedziałek' : 'wtorek')}
           </div>
-          <div className="training-grid desktop-training-grid">
-            {[
-              ['Poniedziałek', days.monday],
-              ['Wtorek', days.tuesday],
-            ].map(([label, items]) => (
-              <section className="desktop-day-column" key={label}>
-                <h2 className="desktop-day-title">{label}</h2>
-                {items.length ? items.map((item) => (
-                  <TrainingCard key={item.id} training={item} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onInfo={setInfoSession} />
-                )) : <div className="empty-day"><h2>Brak terminu</h2><p>Termin pojawi się tutaj automatycznie.</p></div>}
+          <div className="desktop-training-grid">
+            {[['poniedziałek', days.monday], ['wtorek', days.tuesday]].map(([label, items]) => (
+              <section className="desktop-day-column" key={label} aria-label={`Trening: ${label}`}>
+                {items.length ? items.map(block) : emptyDay(label)}
               </section>
             ))}
           </div>
@@ -282,12 +339,15 @@ export default function Home() {
       {infoSession && (
         <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setInfoSession(null); }}>
           <section className="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
-            <button className="modal-close" type="button" onClick={() => setInfoSession(null)} aria-label="Zamknij">×</button>
-            <p className="eyebrow">SZCZEGÓŁY TRENINGU</p>
-            <h2 id="info-title">{dateParts(infoSession.starts_at).weekday}</h2>
-            <p>{dateParts(infoSession.starts_at).date} · {formatTime(infoSession.starts_at)}–{formatTime(new Date(new Date(infoSession.starts_at).getTime() + 90 * 60000).toISOString())}</p>
-            <div className="modal-note">{infoSession.cancel_reason || infoSession.note || 'Brak dodatkowych informacji od administratora.'}</div>
-            <button className="btn s" type="button" onClick={() => setInfoSession(null)}>Zamknij</button>
+            <div className="modal-head">
+              <h2 id="info-title">informacja o treningu</h2>
+              <button className="modal-close" type="button" onClick={() => setInfoSession(null)} aria-label="Zamknij">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              </button>
+            </div>
+            <p className="modal-sub num">{dateParts(infoSession.starts_at).weekday}, {dateParts(infoSession.starts_at).date} · {formatTime(infoSession.starts_at)}–{endTime(infoSession.starts_at)}</p>
+            <p className="modal-note">{infoSession.cancel_reason || infoSession.note || 'Brak dodatkowych informacji od administratora.'}</p>
+            <button className="btn t" type="button" onClick={() => setInfoSession(null)}>zamknij</button>
           </section>
         </div>
       )}

@@ -10,7 +10,7 @@
 .lg-facts b{display:block;font-family:var(--f-unb),sans-serif;font-size:15px;line-height:22px;font-weight:600;letter-spacing:-.2px;margin-top:4px}
 .lg-tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:28px}
 .lg-tabs button{padding-bottom:12px;font-family:var(--f-unb),sans-serif;font-weight:600;font-size:18px;line-height:26px;letter-spacing:-.2px;color:var(--tv);border-bottom:2px solid transparent;margin-bottom:-1px}
-.lg-tabs button.on{color:var(--tx);border-bottom-color:var(--sec)}
+.lg-tabs button.on{color:var(--tx);border-bottom-color:var(--tx)}
 .lg-h2{font-size:20px;line-height:26px;margin-bottom:28px}
 .lg form{gap:28px}
 .lg-f{display:flex;flex-direction:column;gap:6px}
@@ -21,7 +21,8 @@
 .lg-f input::placeholder{color:var(--tv);opacity:.75}
 .lg-f input:focus{border-bottom-color:var(--tx);outline:none}
 .lg-f input:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
-.lg .btn{min-height:52px;padding:14px 32px}
+.lg .btn{min-height:54px;padding:14px 24px;justify-content:space-between}
+.lg-foot{grid-column:1/-1}
 .lg-sub{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:12px}
 .lg-sub button{color:var(--tv)}.lg-sub button:hover{color:var(--tx)}
 .lg-foot{margin-top:32px;font-size:11px;line-height:14px;color:var(--tv);display:flex;justify-content:space-between;gap:12px}

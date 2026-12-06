@@ -60,9 +60,8 @@ export default function Shell({ children }) {
           <Link href="/" className="logo">SIATA</Link>
           {profile && (
             <div className="row">
-              <span className="avt" aria-hidden="true">{ini}</span>
-              <span className="sm">{profile.nick}</span>
               <button className="chip" onClick={() => supabase.auth.signOut()}>wyloguj się</button>
+              <span className="avt" role="img" aria-label={`Konto: ${profile.nick}`} title={profile.nick}>{ini}</span>
             </div>
           )}
         </header>

@@ -1,6 +1,6 @@
 # 0015. Reakcje emoji na informacji o treningu
 
-Status: proponowana (2026-12-06), zmiana w bazie NIE zastosowana
+Status: przyjęta (2026-12-06), zmiana w bazie zastosowana
 
 ## Context
 Administrator zostawia notatkę do treningu (np. „proszę zabrać głośnik”), widoczną

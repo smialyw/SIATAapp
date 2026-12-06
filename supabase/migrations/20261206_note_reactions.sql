@@ -1,5 +1,5 @@
 -- ADR 0015: reakcje emoji na informacji o treningu (notatce administratora).
--- NIE ZASTOSOWANE w bazie: czeka na wyraźne „zastosuj” właściciela.
+-- ZASTOSOWANE w bazie 2026-12-06 (za zgodą właściciela).
 --
 -- Reakcja jest przypięta do konkretnego terminu (sessions.id). Notatka jest
 -- kopiowana do każdego terminu przy tworzeniu treningów, więc każdy termin ma
@@ -19,8 +19,9 @@ create index if not exists note_reactions_session_idx on public.note_reactions (
 
 alter table public.note_reactions enable row level security;
 
-revoke all on public.note_reactions from anon, public;
+revoke all on public.note_reactions from anon, authenticated, public;
 grant select, insert, delete on public.note_reactions to authenticated;
+grant all on public.note_reactions to service_role;
 
 -- Odczyt: każdy zalogowany, niezablokowany użytkownik (jak sessions / signups).
 create policy note_reactions_read on public.note_reactions

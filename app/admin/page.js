@@ -1,18 +1,22 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../components/Shell';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
 
 const WARSAW = 'Europe/Warsaw';
+const RESERVE = 5;
 
-function label(iso) {
+function parts(iso) {
   const d = new Date(iso);
-  const weekday = new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, weekday: 'long' }).format(d);
-  const date = new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, day: 'numeric', month: 'long' }).format(d);
-  return { weekday, date };
+  const f = (opts) => new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, ...opts }).format(d);
+  return { weekday: f({ weekday: 'long' }), date: f({ day: 'numeric', month: 'long' }) };
+}
+
+function weekdayKey(iso) {
+  return new Intl.DateTimeFormat('en-US', { timeZone: WARSAW, weekday: 'long' }).format(new Date(iso)).toLowerCase();
 }
 
 function plural(n) {
@@ -22,64 +26,24 @@ function plural(n) {
   return 'treningów';
 }
 
-function AddTrainings({ onAdded }) {
-  const [weeks, setWeeks] = useState(4);
-  const [mon, setMon] = useState(true);
-  const [tue, setTue] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState('');
-  const [error, setError] = useState('');
-
-  async function add(event) {
-    event.preventDefault();
-    const days = [mon && 1, tue && 2].filter(Boolean);
-    if (!days.length) { setError('Zaznacz poniedziałek, wtorek albo oba dni.'); return; }
-    setBusy(true); setError(''); setMsg('');
-    const { data, error: rpcError } = await supabase.rpc('admin_generate_sessions', { p_weeks: weeks, p_days: days });
-    setBusy(false);
-    if (rpcError) { setError(rpcError.message); return; }
-    const n = Number(data) || 0;
-    setMsg(n ? `Dodano ${n} ${plural(n)}.` : 'Brak nowych terminów, wszystkie już istnieją.');
-    onAdded();
-  }
-
-  return (
-    <form className="card admin-add" onSubmit={add}>
-      <h2>Dodaj treningi</h2>
-      <p className="tv sm">Terminy z najbliższych tygodni. Istniejące zostają bez zmian.</p>
-      <div className="admin-checks">
-        <label><input type="checkbox" checked={mon} onChange={(e) => setMon(e.target.checked)} /> Poniedziałki</label>
-        <label><input type="checkbox" checked={tue} onChange={(e) => setTue(e.target.checked)} /> Wtorki</label>
-      </div>
-      <label className="admin-field">
-        <span>Liczba tygodni</span>
-        <select className="field" value={weeks} onChange={(e) => setWeeks(Number(e.target.value))}>
-          {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
-      </label>
-      {error && <div className="msg" role="alert">{error}</div>}
-      {msg && <div className="msg" role="status">{msg}</div>}
-      <button className="btn s" type="submit" disabled={busy}>{busy ? 'Dodawanie…' : 'Dodaj treningi'}</button>
-    </form>
-  );
-}
-
-
 function money(value) {
   return `${(Math.round(value * 100) / 100).toFixed(2).replace('.', ',')} zł`;
 }
 
-function Roster({ item }) {
+const SESSION_FIELDS = 'id, starts_at, status, max_spots, cost, location, note, cancel_reason';
+
+/* ---------- dane listy graczy jednego treningu ---------- */
+
+function useRoster(item) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [guest, setGuest] = useState('');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
     const { data, error: loadError } = await supabase
       .from('signups')
-      .select('id, user_id, guest_name, added_by_nick, signed_at, absent, paid, amount')
+      .select('id, user_id, guest_name, signed_at, absent, paid, amount')
       .eq('session_id', item.id)
       .is('left_at', null)
       .order('signed_at', { ascending: true });
@@ -114,86 +78,68 @@ function Roster({ item }) {
     await load();
   }
 
-  const patch = (id, values) => run(() => supabase.from('signups').update(values).eq('id', id));
-  const remove = (r) => run(() => supabase.rpc('admin_remove_signup', { p_signup: r.id }));
-  const toggleAbsent = (r) => patch(r.id, r.absent ? { absent: false } : { absent: true, paid: false, amount: null });
-  const togglePaid = (r) => patch(r.id, { paid: !r.paid });
-  const setAmount = (r, value) => {
-    const num = Number(value);
-    if (value === '' || Number.isNaN(num) || num < 0) return;
-    patch(r.id, { amount: num });
+  return {
+    loading, error, busy, main, reserve, limit, present, paid, perPerson, collected, amountOf,
+    full: rows.length >= limit + RESERVE,
+    patch: (id, values) => run(() => supabase.from('signups').update(values).eq('id', id)),
+    remove: (r) => run(() => supabase.rpc('admin_remove_signup', { p_signup: r.id })),
+    addGuest: async (name) => {
+      setBusy(true); setError('');
+      const { error: rpcError } = await supabase.rpc('admin_add_guest', { p_session: item.id, p_name: name });
+      setBusy(false);
+      if (rpcError) { setError(rpcError.message); return false; }
+      await load();
+      return true;
+    },
   };
+}
 
-  async function addGuest(event) {
+/* ---------- dodawanie treningów ---------- */
+
+function AddTrainings({ onAdded }) {
+  const [weeks, setWeeks] = useState(4);
+  const [mon, setMon] = useState(true);
+  const [tue, setTue] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [error, setError] = useState('');
+
+  async function add(event) {
     event.preventDefault();
-    const name = guest.trim();
-    if (name.length < 2) { setError('Ksywka gościa musi mieć od 2 do 30 znaków.'); return; }
-    setBusy(true); setError('');
-    const { error: rpcError } = await supabase.rpc('admin_add_guest', { p_session: item.id, p_name: name });
+    const days = [mon && 1, tue && 2].filter(Boolean);
+    if (!days.length) { setError('Zaznacz poniedziałek, wtorek albo oba dni.'); return; }
+    setBusy(true); setError(''); setMsg('');
+    const { data, error: rpcError } = await supabase.rpc('admin_generate_sessions', { p_weeks: weeks, p_days: days });
     setBusy(false);
     if (rpcError) { setError(rpcError.message); return; }
-    setGuest('');
-    load();
+    const n = Number(data) || 0;
+    setMsg(n ? `Dodano ${n} ${plural(n)}.` : 'Brak nowych terminów, wszystkie już istnieją.');
+    onAdded();
   }
 
-  if (loading) return <p className="tv sm">Ładowanie listy…</p>;
-
   return (
-    <div className="admin-roster">
-      <div className="admin-summary" aria-label="Podsumowanie rozliczenia">
-        <div><span className="tv sm">Obecni</span><strong>{present.length}</strong></div>
-        <div><span className="tv sm">Kwota / os.</span><strong>{money(perPerson)}</strong></div>
-        <div><span className="tv sm">Zapłacono ({paid.length}/{present.length})</span><strong>{money(collected)}</strong></div>
+    <form className="adm-card adm-add" onSubmit={add}>
+      <h2>Dodaj treningi</h2>
+      <p className="adm-muted">Terminy z najbliższych tygodni. Istniejące zostają bez zmian.</p>
+      <div className="adm-checks">
+        <label><input type="checkbox" checked={mon} onChange={(e) => setMon(e.target.checked)} /> Poniedziałki</label>
+        <label><input type="checkbox" checked={tue} onChange={(e) => setTue(e.target.checked)} /> Wtorki</label>
+        <label className="adm-weeks">Tygodnie
+          <select className="adm-input" value={weeks} onChange={(e) => setWeeks(Number(e.target.value))}>
+            {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+        </label>
       </div>
-
-      {error && <div className="msg" role="alert">{error}</div>}
-
-      <div className="admin-roster-title"><span>Lista główna</span><span>{main.length} z {limit}</span></div>
-      {main.length ? main.map((r, index) => (
-        <div key={r.id} className={`admin-row ${r.absent ? 'is-absent' : ''}`}>
-          <span className="admin-num">{index + 1}</span>
-          <div className="admin-who">
-            <span className="admin-name">{r.name}{r.guest_name && <em className="admin-guest">Gość</em>}</span>
-            {r.absent ? <span className="tv sm">Nieobecny</span> : (
-              <label className="admin-amount">
-                <input type="number" min="0" step="0.01" key={`${r.id}-${r.amount}-${perPerson.toFixed(2)}`} defaultValue={amountOf(r).toFixed(2)} onBlur={(e) => { if (Number(e.target.value) !== Number(amountOf(r).toFixed(2))) setAmount(r, e.target.value); }} aria-label={`Kwota dla ${r.name}`} />
-                <span>zł</span>
-              </label>
-            )}
-          </div>
-          <div className="admin-row-actions">
-            {!r.absent && <button type="button" className={`admin-mini ${r.paid ? 'is-on' : ''}`} disabled={busy} onClick={() => togglePaid(r)}>Zapł.</button>}
-            <button type="button" className="admin-mini" disabled={busy} onClick={() => toggleAbsent(r)}>{r.absent ? 'Obecny' : 'Nieob.'}</button>
-            <button type="button" className="admin-mini" disabled={busy} onClick={() => remove(r)} aria-label={`Usuń ${r.name}`}>Usuń</button>
-          </div>
-        </div>
-      )) : <p className="tv sm">Nikt się jeszcze nie zapisał.</p>}
-
-      {!!reserve.length && (
-        <>
-          <div className="admin-roster-title"><span>Lista rezerwowa</span><span>{reserve.length}</span></div>
-          <p className="tv sm">Rezerwa nie płaci. Po usunięciu kogoś z listy głównej pierwsza osoba awansuje.</p>
-          {reserve.map((r, index) => (
-            <div key={r.id} className="admin-row">
-              <span className="admin-num">R{index + 1}</span>
-              <div className="admin-who"><span className="admin-name">{r.name}{r.guest_name && <em className="admin-guest">Gość</em>}</span></div>
-              <div className="admin-row-actions">
-                <button type="button" className="admin-mini" disabled={busy} onClick={() => remove(r)} aria-label={`Usuń ${r.name}`}>Usuń</button>
-              </div>
-            </div>
-          ))}
-        </>
-      )}
-
-      <form className="admin-guest-form" onSubmit={addGuest}>
-        <input className="field" type="text" maxLength={30} value={guest} onChange={(e) => setGuest(e.target.value)} placeholder="Ksywka gościa bez konta…" aria-label="Ksywka gościa" />
-        <button className="btn s" type="submit" disabled={busy}>Dodaj gościa</button>
-      </form>
-    </div>
+      {error && <div className="adm-msg" role="alert">{error}</div>}
+      {msg && <div className="adm-msg" role="status">{msg}</div>}
+      <button className="adm-btn adm-btn-primary" type="submit" disabled={busy}>{busy ? 'Dodawanie…' : 'Dodaj treningi'}</button>
+    </form>
   );
 }
 
-function TrainingEditor({ item, onChanged }) {
+/* ---------- karta treningu (nagłówek, notatka, koszt, podsumowanie) ---------- */
+
+function SessionCard({ item, roster, onChanged }) {
   const [cost, setCost] = useState(item.cost ?? '');
   const [location, setLocation] = useState(item.location ?? '');
   const [note, setNote] = useState(item.note ?? '');
@@ -202,16 +148,15 @@ function TrainingEditor({ item, onChanged }) {
   const [saved, setSaved] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState('');
-  const [rosterOpen, setRosterOpen] = useState(false);
   const cancelled = item.status === 'cancelled';
-  const parts = label(item.starts_at);
+  const p = parts(item.starts_at);
 
-  async function update(values, okText) {
+  async function update(values, markSaved) {
     setBusy(true); setError(''); setSaved(false);
     const { error: updateError } = await supabase.from('sessions').update(values).eq('id', item.id);
     setBusy(false);
     if (updateError) { setError(updateError.message); return false; }
-    if (okText) setSaved(true);
+    if (markSaved) setSaved(true);
     onChanged();
     return true;
   }
@@ -229,59 +174,63 @@ function TrainingEditor({ item, onChanged }) {
   }
 
   return (
-    <article className="card admin-training">
-      <div className="admin-training-head">
+    <article className="adm-card">
+      <div className="adm-head">
         <div>
-          <h3>{parts.weekday}</h3>
-          <span className="tv sm">{parts.date} · 20:00–21:30</span>
+          <h1>{p.weekday}</h1>
+          <span className="adm-muted adm-tab">{p.date} · 20:00–21:30 · zamknięcie 19:30</span>
         </div>
-        <span className={`admin-pill ${cancelled ? "is-cancelled" : ""}`}>{cancelled ? 'Odwołany' : 'Aktywny'}</span>
+        <span className={`adm-pill ${cancelled ? 'is-cancelled' : ''}`}>{cancelled ? 'Odwołany' : 'Zapisy otwarte'}</span>
       </div>
 
-      {cancelled && <div className="msg">Powód odwołania: {item.cancel_reason}</div>}
-
-      <label className="admin-field">
-        <span>Koszt całego treningu (zł)</span>
-        <input className="field" type="number" min="0" step="1" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
-      </label>
-      <label className="admin-field">
-        <span>Lokalizacja (adres sali)</span>
-        <input className="field" type="text" maxLength={120} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Np. ul. Sportowa 1, sala B" />
-      </label>
-      <label className="admin-field">
-        <span>Notatka (pod ikonką „i”)</span>
-        <textarea className="field" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
-
-      {error && <div className="msg" role="alert">{error}</div>}
-      {saved && <div className="msg" role="status">Zapisano.</div>}
-
-      <div className="admin-actions">
-        {cancelled ? (
-          <button className="btn g" type="button" disabled={busy} onClick={() => update({ status: 'open', cancel_reason: null })}>Przywróć trening</button>
-        ) : (
-          <button className="btn g" type="button" disabled={busy} onClick={() => setCancelOpen(true)}>Odwołaj trening</button>
-        )}
-        <button className="btn s" type="button" disabled={busy} onClick={save}>Zapisz</button>
-      </div>
-
-      {!cancelled && (
-        <details className="admin-details" onToggle={(e) => { if (e.currentTarget.open) setRosterOpen(true); }}>
-          <summary>Lista graczy i rozliczenie</summary>
-          {rosterOpen && <Roster item={item} />}
-        </details>
+      {cancelled && (
+        <div className="adm-banner">
+          <strong>Trening został odwołany przez administratora</strong>
+          <span>{item.cancel_reason}</span>
+        </div>
       )}
 
+      <div className="adm-section">
+        <label className="adm-label" htmlFor={`note-${item.id}`}>
+          <span className="adm-i" aria-hidden="true">i</span> Notatka pod ikonką „i” (niezależna od odwołania)
+        </label>
+        <textarea id={`note-${item.id}`} className="adm-input" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+        <label className="adm-label" htmlFor={`loc-${item.id}`}>Lokalizacja (adres sali)</label>
+        <input id={`loc-${item.id}`} className="adm-input" type="text" maxLength={120} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Np. ul. Sportowa 1, sala B" />
+        {error && <div className="adm-msg" role="alert">{error}</div>}
+        {saved && <div className="adm-msg" role="status">Zapisano.</div>}
+        <div className="adm-between">
+          {cancelled
+            ? <button className="adm-btn" type="button" disabled={busy} onClick={() => update({ status: 'open', cancel_reason: null })}>Przywróć trening</button>
+            : <button className="adm-btn" type="button" disabled={busy} onClick={() => setCancelOpen(true)}>Odwołaj trening</button>}
+          <button className="adm-btn adm-btn-primary" type="button" disabled={busy} onClick={save}>Zapisz</button>
+        </div>
+      </div>
+
+      <div className="adm-section">
+        <div className="adm-between">
+          <label htmlFor={`cost-${item.id}`}>Koszt całego treningu (zł)</label>
+          <input id={`cost-${item.id}`} className="adm-input adm-cost" type="number" min="0" step="1" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} onBlur={save} />
+        </div>
+        {roster && !roster.loading && (
+          <div className="adm-summary" aria-label="Podsumowanie rozliczenia">
+            <div><span>Obecni</span><strong>{roster.present.length}</strong></div>
+            <div><span>Kwota / os.</span><strong>{money(roster.perPerson)}</strong></div>
+            <div><span>Zapłacono ({roster.paid.length}/{roster.present.length})</span><strong className="adm-accent">{money(roster.collected)}</strong></div>
+          </div>
+        )}
+      </div>
+
       {cancelOpen && (
-        <div className="modal-backdrop-admin" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setCancelOpen(false); }}>
-          <section className="card admin-modal" role="dialog" aria-modal="true" aria-labelledby={`cancel-${item.id}`}>
+        <div className="adm-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setCancelOpen(false); }}>
+          <section className="adm-modal" role="dialog" aria-modal="true" aria-labelledby={`cancel-${item.id}`}>
             <h2 id={`cancel-${item.id}`}>Odwołać trening?</h2>
-            <p className="tv sm">Powód jest wymagany i zobaczą go gracze.</p>
-            <textarea className="field" rows={3} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Np. awaria ogrzewania na sali" aria-label="Powód odwołania" />
-            <span className="tv sm">{reason.trim().length}/200 (min. 3 znaki)</span>
-            <div className="admin-actions">
-              <button className="btn g" type="button" onClick={() => setCancelOpen(false)}>Wróć</button>
-              <button className="btn s" type="button" disabled={busy || reason.trim().length < 3} onClick={confirmCancel}>Potwierdź odwołanie</button>
+            <p className="adm-muted">Powód odwołania jest wymagany i zobaczą go gracze.</p>
+            <div className="adm-between"><label htmlFor={`reason-${item.id}`} className="adm-label">Powód odwołania (min. 3 znaki)</label><span className="adm-muted adm-tab">{reason.trim().length}/200</span></div>
+            <textarea id={`reason-${item.id}`} className="adm-input" rows={3} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Np. awaria ogrzewania na sali" />
+            <div className="adm-end">
+              <button className="adm-btn" type="button" onClick={() => setCancelOpen(false)}>Wróć</button>
+              <button className="adm-btn adm-btn-primary" type="button" disabled={busy || reason.trim().length < 3} onClick={confirmCancel}>Potwierdź odwołanie</button>
             </div>
           </section>
         </div>
@@ -290,10 +239,169 @@ function TrainingEditor({ item, onChanged }) {
   );
 }
 
+/* ---------- lista główna i rezerwowa ---------- */
+
+function TrashIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" />
+    </svg>
+  );
+}
+
+function PlayerRow({ r, index, roster }) {
+  const { busy, patch, remove, amountOf, perPerson } = roster;
+  const amount = amountOf(r).toFixed(2);
+  return (
+    <div className={`adm-row ${r.absent ? 'is-absent' : ''}`}>
+      <span className="adm-num">{index + 1}</span>
+      <div className="adm-who">
+        <div className="adm-name"><span>{r.name}</span>{r.guest_name && <em className="adm-guest">Gość</em>}</div>
+        {r.absent ? <span className="adm-muted">Nieobecny</span> : (
+          <label className={`adm-amount ${r.paid ? 'is-paid' : ''}`}>
+            <input type="number" min="0" step="0.01" key={`${r.id}-${r.amount}-${perPerson.toFixed(2)}`} defaultValue={amount}
+              onBlur={(e) => { const v = Number(e.target.value); if (e.target.value !== '' && !Number.isNaN(v) && v >= 0 && v.toFixed(2) !== amount) patch(r.id, { amount: v }); }}
+              aria-label={`Kwota dla ${r.name}`} />
+            <span>zł</span>
+          </label>
+        )}
+      </div>
+      <div className="adm-actions">
+        {!r.absent && (
+          <button type="button" className={`adm-chip ${r.paid ? 'is-on' : ''}`} disabled={busy} onClick={() => patch(r.id, { paid: !r.paid })} aria-pressed={r.paid}>
+            <span aria-hidden="true">{r.paid ? '✓' : '○'}</span> Zapł.
+          </button>
+        )}
+        <button type="button" className="adm-chip" disabled={busy} onClick={() => patch(r.id, r.absent ? { absent: false } : { absent: true, paid: false, amount: null })}>
+          {r.absent ? 'Obecny' : 'Nieob.'}
+        </button>
+        <button type="button" className="adm-chip adm-icon" disabled={busy} onClick={() => remove(r)} aria-label={`Usuń ${r.name}`}><TrashIcon /></button>
+      </div>
+    </div>
+  );
+}
+
+function Roster({ roster, itemId }) {
+  const [guest, setGuest] = useState('');
+  const { loading, error, busy, main, reserve, limit, full } = roster;
+
+  async function submit(event) {
+    event.preventDefault();
+    const name = guest.trim();
+    if (name.length < 2) return;
+    if (await roster.addGuest(name)) setGuest('');
+  }
+
+  if (loading) return <p className="adm-muted">Ładowanie listy…</p>;
+
+  return (
+    <div className="adm-roster">
+      <div className="adm-list-head"><h2>lista główna</h2><span className="adm-muted adm-tab">{main.length} z {limit} miejsc</span></div>
+      {error && <div className="adm-msg" role="alert">{error}</div>}
+      <div className="adm-card adm-rows">
+        {main.map((r, index) => <PlayerRow key={r.id} r={r} index={index} roster={roster} />)}
+        {!main.length && <p className="adm-muted adm-pad">Nikt się jeszcze nie zapisał.</p>}
+        <form className="adm-guest-form" onSubmit={submit}>
+          <input className="adm-input" type="text" maxLength={30} value={guest} onChange={(e) => setGuest(e.target.value)}
+            placeholder={full ? 'Brak miejsc (lista rezerwowa pełna)' : 'Ksywka gościa bez konta…'} disabled={full} aria-label="Ksywka gościa" id={`guest-${itemId}`} />
+          <button className="adm-btn adm-btn-primary" type="submit" disabled={busy || full}>+ Dodaj gracza</button>
+        </form>
+      </div>
+
+      {!!reserve.length && (
+        <>
+          <div className="adm-list-head"><h2>lista rezerwowa</h2><span className="adm-muted">Nie płacą · 1. osoba awansuje po usunięciu</span></div>
+          <div className="adm-card adm-rows">
+            {reserve.map((r, index) => (
+              <div key={r.id} className="adm-row">
+                <span className="adm-num">{index + 1}</span>
+                <div className="adm-who"><div className="adm-name"><span>{r.name}</span>{r.guest_name && <em className="adm-guest">Gość</em>}</div></div>
+                <div className="adm-actions">
+                  <button type="button" className="adm-chip adm-icon" disabled={busy} onClick={() => roster.remove(r)} aria-label={`Usuń ${r.name}`}><TrashIcon /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function DayColumn({ item, onChanged }) {
+  const roster = useRoster(item);
+  const cancelled = item.status === 'cancelled';
+  return (
+    <div className="adm-col">
+      <SessionCard item={item} roster={cancelled ? null : roster} onChanged={onChanged} />
+      {!cancelled && <Roster roster={roster} itemId={item.id} />}
+    </div>
+  );
+}
+
+/* ---------- poprzednie tygodnie ---------- */
+
+function ArchiveItem({ item }) {
+  const [rows, setRows] = useState(null);
+  const p = parts(item.starts_at);
+  const cancelled = item.status === 'cancelled';
+
+  async function open(event) {
+    if (!event.currentTarget.open || rows || cancelled) return;
+    const { data } = await supabase.from('signups').select('id, user_id, guest_name, absent, paid, amount')
+      .eq('session_id', item.id).is('left_at', null).order('signed_at', { ascending: true });
+    const ids = [...new Set((data || []).map((r) => r.user_id).filter(Boolean))];
+    let nicks = {};
+    if (ids.length) {
+      const { data: people } = await supabase.from('profiles').select('id, nick').in('id', ids);
+      nicks = Object.fromEntries((people || []).map((x) => [x.id, x.nick]));
+    }
+    setRows((data || []).slice(0, item.max_spots ?? 12).map((r) => ({ ...r, name: r.guest_name || nicks[r.user_id] || 'Użytkownik' })));
+  }
+
+  const present = (rows || []).filter((r) => !r.absent);
+  const per = present.length && item.cost != null ? Number(item.cost) / present.length : 0;
+
+  return (
+    <details className="adm-card adm-archive" onToggle={open}>
+      <summary>
+        <div>
+          <h3>{p.weekday} · {p.date}</h3>
+          <span className="adm-muted">{cancelled ? 'Odwołany' : `Koszt: ${item.cost ?? 0} zł${rows ? ` · ${money(per)}/os.` : ''}`}</span>
+        </div>
+        <span className={`adm-pill ${cancelled ? 'is-cancelled' : ''}`}>{cancelled ? 'Odwołany' : 'Zakończony'}</span>
+      </summary>
+      <div className="adm-archive-body">
+        {cancelled && <p>Powód: {item.cancel_reason}</p>}
+        {!cancelled && !rows && <p className="adm-muted">Ładowanie…</p>}
+        {!cancelled && rows && rows.map((r) => {
+          const amount = r.absent ? 0 : (r.amount != null ? Number(r.amount) : per);
+          return (
+            <div key={r.id} className="adm-between">
+              <span className={r.absent ? 'adm-struck' : ''}>{r.name}{r.guest_name && <em className="adm-guest">Gość</em>}{r.absent && <em className="adm-guest adm-guest-muted">Nieob.</em>}</span>
+              <span className={`adm-tab ${!r.absent && !r.paid ? 'adm-accent' : ''}`}>{r.absent ? money(0) : `${money(amount)}${r.paid ? '' : ' · Nie zapł.'}`}</span>
+            </div>
+          );
+        })}
+      </div>
+    </details>
+  );
+}
+
+/* ---------- strona ---------- */
+
+const TABS = [
+  ['current', 'Aktualny tydzień'],
+  ['manage', 'Zarządzaj treningami'],
+  ['archive', 'Poprzednie tygodnie'],
+];
+
 export default function AdminPage() {
   const { session, profile } = useAuth();
   const router = useRouter();
-  const [items, setItems] = useState([]);
+  const [tab, setTab] = useState('current');
+  const [upcoming, setUpcoming] = useState([]);
+  const [past, setPast] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -306,34 +414,68 @@ export default function AdminPage() {
 
   const load = useCallback(async () => {
     setError('');
-    const { data, error: loadError } = await supabase
-      .from('sessions')
-      .select('id, starts_at, status, max_spots, cost, location, note, cancel_reason')
-      .gte('starts_at', new Date().toISOString())
-      .order('starts_at', { ascending: true })
-      .limit(20);
-    if (loadError) setError(loadError.message);
-    else setItems(data || []);
+    const nowIso = new Date().toISOString();
+    const [next, prev] = await Promise.all([
+      supabase.from('sessions').select(SESSION_FIELDS).gte('starts_at', nowIso).order('starts_at', { ascending: true }).limit(20),
+      supabase.from('sessions').select(SESSION_FIELDS).lt('starts_at', nowIso).order('starts_at', { ascending: false }).limit(12),
+    ]);
+    const failure = next.error || prev.error;
+    if (failure) setError(failure.message);
+    else { setUpcoming(next.data || []); setPast(prev.data || []); }
     setLoading(false);
   }, []);
 
   useEffect(() => { if (isAdmin) load(); }, [isAdmin, load]);
 
+  const week = useMemo(() => ({
+    monday: upcoming.find((s) => weekdayKey(s.starts_at) === 'monday'),
+    tuesday: upcoming.find((s) => weekdayKey(s.starts_at) === 'tuesday'),
+  }), [upcoming]);
+
   if (!session || !isAdmin) return null;
 
   return (
-    <section className="admin-page">
-      <div>
-        <h1>Zarządzaj treningami</h1>
-        <p className="tv">Dodawaj terminy, ustalaj koszt i lokalizację, odwołuj treningi.</p>
-      </div>
-      <AddTrainings onAdded={load} />
-      {error && <div className="msg" role="alert">Nie udało się pobrać treningów: {error}</div>}
-      {loading ? <p className="tv">Ładowanie treningów…</p> : (
-        <div className="admin-list">
-          {items.map((item) => <TrainingEditor key={`${item.id}-${item.status}`} item={item} onChanged={load} />)}
-          {!items.length && <p className="tv">Brak nadchodzących treningów. Dodaj je powyżej.</p>}
+    <section className="adm-page">
+      <div className="adm-topbar">
+        <div className="adm-tabs" role="tablist" aria-label="Sekcje panelu admina">
+          {TABS.map(([key, text]) => (
+            <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>{text}</button>
+          ))}
         </div>
+        <span className="adm-badge" role="status">TRYB: ADMIN</span>
+      </div>
+
+      {error && <div className="adm-msg" role="alert">Nie udało się pobrać treningów: {error}</div>}
+      {loading ? <p className="adm-muted">Ładowanie treningów…</p> : (
+        <>
+          {tab === 'current' && (
+            <div className="adm-two">
+              {[week.monday, week.tuesday].map((item, i) => item
+                ? <DayColumn key={item.id} item={item} onChanged={load} />
+                : <div key={i} className="adm-card"><h1>{i ? 'wtorek' : 'poniedziałek'}</h1><p className="adm-muted">Brak terminu. Dodaj go w zakładce „Zarządzaj treningami”.</p></div>)}
+            </div>
+          )}
+
+          {tab === 'manage' && (
+            <div className="adm-manage">
+              <AddTrainings onAdded={load} />
+              <div className="adm-grid">
+                {upcoming.map((item) => <SessionCard key={`${item.id}-${item.status}`} item={item} roster={null} onChanged={load} />)}
+                {!upcoming.length && <p className="adm-muted">Brak nadchodzących treningów. Dodaj je powyżej.</p>}
+              </div>
+            </div>
+          )}
+
+          {tab === 'archive' && (
+            <div className="adm-manage">
+              <div className="adm-between"><h1>poprzednie tygodnie</h1><span className="adm-muted">Kliknij trening, aby rozwinąć skład i rozliczenie</span></div>
+              <div className="adm-grid">
+                {past.map((item) => <ArchiveItem key={item.id} item={item} />)}
+                {!past.length && <p className="adm-muted">Brak zakończonych treningów.</p>}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </section>
   );

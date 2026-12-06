@@ -21,4 +21,4 @@ ustalić, kto jest obecny i kto płaci.
 - Odhaczanie nieobecnych to akcja administratora (ADR 0002: po zamknięciu listę
   zmienia tylko administrator).
 - Karta treningu może pokazywać kwotę na osobę, np. 100 zł / 12 = 8,33 zł.
-  Zaokrąglanie (do grosza czy do złotówki w górę) nie jest jeszcze ustalone.
+  Kwota jest zaokrąglana do grosza (ADR 0011).

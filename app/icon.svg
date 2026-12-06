@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SIATA Favicon S">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E3639"/>
+      <stop offset="100%" stop-color="#162A2C"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="14.25" fill="none" stroke="#D6E0E2" stroke-opacity="0.16" stroke-width="1.5"/>
+  <g fill="#FEFCF6">
+    <polygon points="8,16.2 26,15 25.5,18.4"/>
+    <polygon points="6,23.6 24,22.4 23.5,25.8"/>
+    <polygon points="8,31.0 25,29.8 24.5,33.2"/>
+    <polygon points="6,38.4 24,37.2 23.5,40.6"/>
+    <polygon points="9,45.8 26,44.6 25.5,48.0"/>
+  </g>
+  <path fill="#FEFCF6" d="M 49.5 15.0 L 32.8 15.0 C 26.8 15.0, 23.2 18.4, 22.4 23.6 C 21.7 28.1, 24.4 31.6, 29.8 32.8 L 36.2 34.2 C 38.6 34.8, 39.4 36.0, 39.1 37.8 C 38.8 39.8, 37.2 40.9, 34.2 40.9 L 21.0 40.9 L 19.6 49.0 L 35.8 49.0 C 42.6 49.0, 46.6 45.4, 47.5 39.8 C 48.3 35.0, 45.4 31.4, 39.6 30.0 L 33.4 28.6 C 31.0 28.0, 30.2 26.9, 30.5 25.2 C 30.8 23.4, 32.3 22.5, 35.0 22.5 L 48.1 22.5 Z"/>
+  <rect x="44" y="45" width="7" height="4" rx="2" fill="#5E6C58"/>
+</svg>

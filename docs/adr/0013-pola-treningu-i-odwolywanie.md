@@ -16,8 +16,8 @@ Widok „Zarządzaj treningami” (administrator) obejmuje:
   także przywracanie odwołanego treningu.
 
 Godzina 20:00 i liczba miejsc 12 + 5 zostają stałe (ADR 0002, 0005).
-Zablokowanie osoby zapisanej na trening wypisuje ją automatycznie z przyszłych
-treningów (zmienione 2026-12-07, ADR 0012).
+Zablokowanie osoby zapisanej na trening **nie wypisuje jej automatycznie**;
+administrator usuwa ją ręcznie (ADR 0012).
 
 ## Consequences
 - `sessions` potrzebuje nowej kolumny na lokalizację, np. `location text`,

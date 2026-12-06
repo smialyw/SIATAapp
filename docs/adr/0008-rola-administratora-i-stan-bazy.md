@@ -23,7 +23,7 @@ i funkcje SQL są poza tym repo, więc ten ADR jest ich opisem.
 ## Rozbieżności względem ADR 0001–0007 (do poprawienia w bazie)
 1. **Wypisanie (ADR 0002)** (poprawione 2026-12-06, migracja `supabase/migrations/20261206_leave_session_deadline.sql`): `leave_session` nie ma terminu 30 minut. Pozwala
    wypisać się zawsze i tylko oznacza „późne” wypisanie poniżej 6 h przed startem.
-2. **Limit rezerwy (ADR 0005):** `sign_up` nie ogranicza rezerwy do 5 osób.
+2. **Limit rezerwy (ADR 0005):** poprawione 2026-12-06 (`supabase/migrations/20261206_sign_up_reserve_limit.sql`): przy 17 zapisach `sign_up` odpowiada „Brak miejsc - lista rezerwowych jest pełna.”
 3. **Goście (ADR 0007):** `admin_add_guest` odrzuca gościa, gdy lista główna jest
    pełna, więc nie da się dopisać gościa na rezerwę.
 4. **Otwarcie zapisów (ADR 0003):** `generate_sessions` liczy otwarcie jako

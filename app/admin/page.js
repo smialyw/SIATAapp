@@ -397,12 +397,55 @@ function PauseNext({ item, onChanged }) {
   );
 }
 
-function ManageDay({ title, current, next, onChanged }) {
+function WeeklyCard({ title, day, current, onChanged }) {
+  const [cost, setCost] = useState(current?.cost ?? '');
+  const [location, setLocation] = useState(current?.location ?? '');
+  const [note, setNote] = useState(current?.note ?? '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+
+  async function save() {
+    const numeric = cost === '' ? null : Number(cost);
+    if (numeric !== null && (Number.isNaN(numeric) || numeric < 0)) { setError('Koszt musi być liczbą od zera.'); return; }
+    setBusy(true); setError(''); setSaved(false);
+    const { error: e } = await supabase.rpc('admin_save_weekly', { p_day: day, p_cost: numeric, p_location: location, p_note: note });
+    setBusy(false);
+    if (e) { setError(e.message); return; }
+    setSaved(true); onChanged();
+  }
+
+  return (
+    <article className="adm-card">
+      <div className="adm-head">
+        <div>
+          <h1>{title}</h1>
+          <span className="adm-muted">co tydzień · 20:00–21:30 · zamknięcie 19:30</span>
+        </div>
+        <span className="adm-pill">Cykliczny</span>
+      </div>
+      <div className="adm-section">
+        <p className="adm-muted">Te ustawienia obowiązują wszystkie nadchodzące {title === 'Poniedziałek' ? 'poniedziałki' : 'wtorki'} i nowe terminy.</p>
+        <label className="adm-label" htmlFor={`w-note-${day}`}><span className="adm-i" aria-hidden="true">i</span> Notatka pod ikonką „i”</label>
+        <textarea id={`w-note-${day}`} className="adm-input" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+        <label className="adm-label" htmlFor={`w-loc-${day}`}>Lokalizacja (adres sali)</label>
+        <input id={`w-loc-${day}`} className="adm-input" type="text" maxLength={120} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Np. ul. Sportowa 1, sala B" />
+        <div className="adm-between">
+          <label htmlFor={`w-cost-${day}`}>Koszt całego treningu (zł)</label>
+          <input id={`w-cost-${day}`} className="adm-input adm-cost" type="number" min="0" step="1" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} />
+        </div>
+        {error && <div className="adm-msg" role="alert">{error}</div>}
+        {saved && <div className="adm-msg" role="status">Zapisano.</div>}
+        <div className="adm-end"><button className="adm-btn adm-btn-primary" type="button" disabled={busy} onClick={save}>Zapisz</button></div>
+      </div>
+    </article>
+  );
+}
+
+function ManageDay({ title, day, current, next, onChanged }) {
   return (
     <div className="adm-stack">
-      {current
-        ? <SessionCard key={`${current.id}-${current.status}`} item={current} roster={null} onChanged={onChanged} />
-        : <div className="adm-card"><h1>{title}</h1><p className="adm-muted">Brak zaplanowanego terminu.</p></div>}
+      <WeeklyCard key={`${current?.id}-${current?.cost}-${current?.location}-${current?.note}`} title={title} day={day} current={current} onChanged={onChanged} />
       {next
         ? <PauseNext key={`${next.id}-${next.status}`} item={next} onChanged={onChanged} />
         : <div className="adm-card adm-pause"><p className="adm-muted">Następny trening ({title.toLowerCase()}) nie jest jeszcze utworzony, więc nie można go wstrzymać.</p></div>}
@@ -479,8 +522,8 @@ export default function AdminPage() {
 
           {tab === 'manage' && (
             <div className="adm-two">
-              <ManageDay title="Poniedziałek" current={week.monday} next={nextOf('monday')} onChanged={load} />
-              <ManageDay title="Wtorek" current={week.tuesday} next={nextOf('tuesday')} onChanged={load} />
+              <ManageDay title="Poniedziałek" day={1} current={week.monday} next={nextOf('monday')} onChanged={load} />
+              <ManageDay title="Wtorek" day={2} current={week.tuesday} next={nextOf('tuesday')} onChanged={load} />
             </div>
           )}
 

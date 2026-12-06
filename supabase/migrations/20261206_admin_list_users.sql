@@ -1,0 +1,2 @@
+-- Zastosowane przez konektor Supabase (admin_list_users).
+-- admin_list_users(): tylko dla administratora; zwraca id, nick, e-mail (z auth.users), rolę, blocked, created_at.

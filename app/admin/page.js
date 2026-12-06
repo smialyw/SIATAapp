@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../components/Shell';
-import { IconCalendar, IconHistory, IconPlus } from '../../components/Icons';
+import { IconCalendar, IconHistory, IconPlus, IconUsers } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
 
@@ -453,11 +453,60 @@ function ManageDay({ title, day, current, next, onChanged }) {
   );
 }
 
-const TAB_ICON = { current: <IconCalendar />, manage: <IconPlus />, archive: <IconHistory /> };
+function UsersTab({ meId }) {
+  const [users, setUsers] = useState(null);
+  const [query, setQuery] = useState('');
+  const [error, setError] = useState('');
+  const [busyId, setBusyId] = useState('');
+
+  const load = useCallback(async () => {
+    const { data, error: e } = await supabase.rpc('admin_list_users');
+    if (e) setError(e.message); else { setError(''); setUsers(data || []); }
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function toggle(u) {
+    setBusyId(u.id); setError('');
+    const { error: e } = await supabase.rpc('admin_set_blocked', { p_user: u.id, p_blocked: !u.blocked });
+    setBusyId('');
+    if (e) setError(e.message); else load();
+  }
+
+  const q = query.trim().toLowerCase();
+  const shown = (users || []).filter((u) => !q || `${u.nick} ${u.email}`.toLowerCase().includes(q));
+
+  return (
+    <div className="adm-manage">
+      <div className="adm-between"><h1>użytkownicy</h1><span className="adm-muted adm-tab">{users ? `${users.length} kont` : ''}</span></div>
+      <label className="adm-label" htmlFor="users-search">Szukaj po nicku lub e-mailu</label>
+      <input id="users-search" className="adm-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+      {error && <div className="adm-msg" role="alert">{error}</div>}
+      {!users ? <p className="adm-muted">Ładowanie użytkowników…</p> : (
+        <div className="adm-card adm-users">
+          {shown.map((u) => (
+            <div key={u.id} className={`adm-row ${u.blocked ? 'is-absent' : ''}`}>
+              <div className="adm-who">
+                <div className="adm-name"><span>{u.nick}</span>{u.role === 'admin' && <em className="adm-guest">Admin</em>}{u.blocked && <em className="adm-guest">Zablokowany</em>}</div>
+                <span className="adm-muted">{u.email}</span>
+              </div>
+              {u.id !== meId && (
+                <button className="adm-btn" type="button" disabled={busyId === u.id} onClick={() => toggle(u)}>{u.blocked ? 'Odblokuj' : 'Zablokuj'}</button>
+              )}
+            </div>
+          ))}
+          {!shown.length && <p className="adm-muted">Brak wyników.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const TAB_ICON = { current: <IconCalendar />, manage: <IconPlus />, archive: <IconHistory />, users: <IconUsers /> };
 const TABS = [
   ['current', 'Aktualny tydzień'],
   ['manage', 'Zarządzaj treningami'],
   ['archive', 'Poprzednie tygodnie'],
+  ['users', 'Użytkownicy'],
 ];
 
 export default function AdminPage() {
@@ -526,6 +575,8 @@ export default function AdminPage() {
               <ManageDay title="Wtorek" day={2} current={week.tuesday} next={nextOf('tuesday')} onChanged={load} />
             </div>
           )}
+
+          {tab === 'users' && <UsersTab meId={session.user.id} />}
 
           {tab === 'archive' && (
             <div className="adm-manage">

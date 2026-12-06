@@ -90,3 +90,5 @@
 @media(max-width:640px){.adm-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}}
 .adm-stack{display:grid;gap:16px;align-content:start}
 .adm-pause{display:grid;gap:12px}
+.adm-users{display:flex;flex-direction:column;gap:4px;padding:8px}
+.adm-users .adm-row{justify-content:space-between;gap:12px;padding:10px 12px}

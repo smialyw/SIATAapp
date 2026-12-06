@@ -112,3 +112,12 @@
   .roster-list.is-main{grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto)}
   .signup-row{gap:10px}
 }
+
+/* Pasek INFO (jak w Stitch): lokalizacja i notatka, klik otwiera szczegóły */
+.info-strip{width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--cb);border-left:2px solid var(--pr);color:var(--tx);transition:transform var(--t-state)}
+.info-strip:active{transform:scale(.99)}
+.info-tag{flex:0 0 auto;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.12em;color:var(--pr)}
+.info-sep{flex:0 0 1px;height:14px;background:var(--line)}
+.info-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;opacity:.85}
+.info-strip svg{flex:0 0 auto;color:var(--pr)}
+@media(min-width:900px){.refresh-button{display:none}.training-toolbar{display:none}}

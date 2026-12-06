@@ -88,6 +88,7 @@ function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, bus
   const start = `start ${shortWeekday(training.signup_opens_at)} ${formatTime(training.signup_opens_at)}`;
   const listsFull = signups.length >= training.max_spots + RESERVE_LIMIT;
   const canLeave = !!mine && new Date(training.signup_closes_at) > now;
+  const infoText = [training.location, training.note].filter(Boolean).join(' · ');
   const statusLine = open ? `zapisy otwarte · ${start}`
     : notYet ? `zapisy wkrótce · ${start}`
     : 'zapisy zamknięte';
@@ -103,10 +104,16 @@ function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, bus
             </div>
             <h2>{parts.weekday}</h2>
           </div>
-          <button className="info-button" type="button" onClick={() => onInfo(training)} aria-label={`Informacja o treningu: ${parts.weekday}`}>
-            <InfoIcon />
-          </button>
         </header>
+
+        {infoText && (
+          <button className="info-strip" type="button" onClick={() => onInfo(training)} aria-label={`Informacja o treningu: ${infoText}`}>
+            <span className="info-tag">INFO</span>
+            <span className="info-sep" aria-hidden="true" />
+            <span className="info-text">{infoText}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+        )}
 
         {cancelled ? (
           <div className="training-cancelled">
@@ -210,7 +217,7 @@ function SignupRow({ signup, index, mine, reserve = false }) {
           )}
         </span>
         {signup.guest_name && tip && signup.added_by_nick && <span className="guest-note">Dodany przez: {signup.added_by_nick}</span>}
-        {reserve && <span className="signup-time num">{cap(shortWeekday(signup.signed_at))},{new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(signup.signed_at))}</span>}
+        {reserve && <span className="signup-time num">{cap(shortWeekday(signup.signed_at))}, {new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(signup.signed_at))}</span>}
       </span>
     </li>
   );
@@ -227,6 +234,7 @@ export default function Home() {
   const [infoSession, setInfoSession] = useState(null);
   const [busy, setBusy] = useState({});
   const [feedback, setFeedback] = useState({});
+  const [leaving, setLeaving] = useState(null);
 
   useEffect(() => {
     if (session === null) router.replace('/login');
@@ -239,7 +247,7 @@ export default function Home() {
     const nowIso = new Date().toISOString();
     const { data: sessionRows, error: sessionError } = await supabase
       .from('sessions')
-      .select('id, starts_at, signup_opens_at, signup_closes_at, max_spots, status, note, cancel_reason, cost')
+      .select('id, starts_at, signup_opens_at, signup_closes_at, max_spots, status, note, location, cancel_reason, cost')
       .gte('starts_at', nowIso)
       .order('starts_at', { ascending: true })
       .limit(12);
@@ -341,7 +349,7 @@ export default function Home() {
   };
 
   const block = (item) => (
-    <TrainingBlock key={item.id} training={item} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onInfo={setInfoSession} onAction={act} busy={busy[item.id]} feedback={feedback[item.id]} />
+    <TrainingBlock key={item.id} training={item} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onInfo={setInfoSession} onAction={(id, kind) => (kind === 'leave' ? setLeaving(id) : act(id, kind))} busy={busy[item.id]} feedback={feedback[item.id]} />
   );
 
   const emptyDay = (label) => (
@@ -394,11 +402,29 @@ export default function Home() {
               </button>
             </div>
             <p className="modal-sub num">{dateParts(infoSession.starts_at).weekday}, {dateParts(infoSession.starts_at).date} · {formatTime(infoSession.starts_at)}–{endTime(infoSession.starts_at)}</p>
-            <p className="modal-note">{infoSession.cancel_reason || infoSession.note || 'Brak dodatkowych informacji od administratora.'}</p>
+            {infoSession.location && <p className="modal-note"><strong>Miejsce:</strong> {infoSession.location}</p>}
+            <p className="modal-note">{infoSession.cancel_reason || infoSession.note || (infoSession.location ? '' : 'Brak dodatkowych informacji od administratora.')}</p>
             <button className="btn t" type="button" onClick={() => setInfoSession(null)}>zamknij</button>
           </section>
         </div>
       )}
+      {leaving && (() => {
+        const target = sessions.find((item) => item.id === leaving);
+        const mins = target ? Math.max(0, Math.round((new Date(target.starts_at) - new Date()) / 60000)) : 0;
+        const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
+        const left = d > 0 ? `${d} ${plural(d, 'dzień', 'dni', 'dni')} i ${h} ${plural(h, 'godzina', 'godziny', 'godzin')}`
+          : h > 0 ? `${h} ${plural(h, 'godzina', 'godziny', 'godzin')} i ${m} min` : `${m} min`;
+        return (
+          <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLeaving(null); }}>
+            <section className="info-modal" role="dialog" aria-modal="true" aria-labelledby="leave-title">
+              <h2 id="leave-title">Na pewno chcesz się wypisać?</h2>
+              <p className="modal-note">Do treningu zostało {left}. Twoje miejsce trafi automatycznie do pierwszej osoby z rezerwy.</p>
+              <button className="btn g" type="button" onClick={() => { const id = leaving; setLeaving(null); act(id, 'leave'); }}>tak, wypisz mnie</button>
+              <button className="btn t" type="button" onClick={() => setLeaving(null)}>zostaję na liście</button>
+            </section>
+          </div>
+        );
+      })()}
     </section>
   );
 }

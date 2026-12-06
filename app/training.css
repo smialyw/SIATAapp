@@ -90,6 +90,18 @@
 .modal-close{width:36px;height:36px;flex:0 0 36px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-md);background:var(--chip);color:var(--tx)}
 .modal-sub{color:var(--tv);font-size:12px;line-height:16px;font-weight:500;margin-top:-8px}
 .modal-note{color:var(--tv);font-size:14px;line-height:20px;white-space:pre-line}
+/* Reakcje emoji na informacji o treningu (ADR 0015) */
+.reactions{display:flex;flex-direction:column;gap:8px;margin-top:-4px}
+.reaction-bar{display:flex;flex-wrap:wrap;gap:6px}
+.reaction-chip{min-width:44px;height:36px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--cb);color:var(--tx);transition:transform var(--t-state),background-color var(--t-state),border-color var(--t-state)}
+.reaction-chip:active{transform:scale(.94)}
+.reaction-chip:disabled{cursor:progress}
+.reaction-chip.is-mine{background:var(--hi);color:var(--onhi);border-color:var(--pr)}
+.reaction-emoji{font-size:18px;line-height:1}
+.reaction-count{font-size:12px;line-height:16px;font-weight:600}
+.reaction-who{list-style:none;display:flex;flex-direction:column;gap:2px;color:var(--tv);font-size:12px;line-height:16px;font-weight:500}
+.reaction-error{color:var(--tv);font-size:12px;line-height:16px}
+@media (prefers-reduced-motion: reduce){.reaction-chip{transition:none}.reaction-chip:active{transform:none}}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
 
 /* Układ: mobile jedna kolumna, desktop dwie kolumny pon / wt */

@@ -61,3 +61,5 @@ ul.plain{list-style:none;display:flex;flex-direction:column;gap:8px}
 ul.plain li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 @media(min-width:900px){.logo{font-size:48px}.wrap{padding:0 32px}.top{padding:24px 0 20px}.avt{width:40px;height:40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.blocked-card{max-width:420px;margin:48px auto 0}
+.blocked-card h2{font-size:22px;line-height:28px;font-weight:700}

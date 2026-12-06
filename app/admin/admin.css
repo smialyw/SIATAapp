@@ -14,3 +14,24 @@
 @media(min-width:900px){.admin-list{grid-template-columns:1fr 1fr}.admin-page h1{font-size:40px;line-height:46px}}
 .admin-pill{padding:4px 12px;border-radius:var(--r-sm);background:var(--chip);border:1px solid var(--cb);font-size:11px;line-height:14px;font-weight:600;white-space:nowrap}
 .admin-pill.is-cancelled{background:var(--sec);color:var(--onsec)}
+.admin-details{border-top:1px solid var(--line);padding-top:12px}
+.admin-details summary{cursor:pointer;font-weight:600;font-size:14px;line-height:20px}
+.admin-roster{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.admin-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--cb);text-align:center}
+.admin-summary div{display:flex;flex-direction:column;gap:2px}
+.admin-summary strong{font-family:var(--f-unb);font-size:16px;line-height:22px}
+.admin-roster-title{display:flex;justify-content:space-between;font-family:var(--f-unb);font-size:14px;line-height:20px;font-weight:600;margin-top:8px}
+.admin-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.admin-row.is-absent .admin-name{text-decoration:line-through;opacity:.6}
+.admin-num{width:24px;text-align:right;font-size:12px;color:var(--tv);flex:0 0 24px}
+.admin-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.admin-name{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px}
+.admin-guest{font-style:normal;font-size:11px;padding:1px 8px;border-radius:var(--r-sm);background:var(--cta);color:var(--oncta)}
+.admin-amount{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--tv)}
+.admin-amount input{width:72px;background:transparent;border:0;border-bottom:1px dashed var(--cb);color:inherit;font:inherit}
+.admin-row-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.admin-mini{min-height:32px;padding:4px 10px;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--cb);font-size:12px;font-weight:600;color:var(--tx)}
+.admin-mini.is-on{background:var(--cta);color:var(--oncta)}
+.admin-mini:disabled{opacity:.5}
+.admin-guest-form{flex-direction:row;gap:8px;margin-top:8px}
+.admin-guest-form .btn{width:auto;flex:0 0 auto}

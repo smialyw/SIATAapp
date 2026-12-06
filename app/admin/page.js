@@ -64,6 +64,135 @@ function AddTrainings({ onAdded }) {
   );
 }
 
+
+function money(value) {
+  return `${(Math.round(value * 100) / 100).toFixed(2).replace('.', ',')} zł`;
+}
+
+function Roster({ item }) {
+  const [rows, setRows] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [guest, setGuest] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const { data, error: loadError } = await supabase
+      .from('signups')
+      .select('id, user_id, guest_name, added_by_nick, signed_at, absent, paid, amount')
+      .eq('session_id', item.id)
+      .is('left_at', null)
+      .order('signed_at', { ascending: true });
+    if (loadError) { setError(loadError.message); setLoading(false); return; }
+    const ids = [...new Set((data || []).map((r) => r.user_id).filter(Boolean))];
+    let nicks = {};
+    if (ids.length) {
+      const { data: people } = await supabase.from('profiles').select('id, nick').in('id', ids);
+      nicks = Object.fromEntries((people || []).map((p) => [p.id, p.nick]));
+    }
+    setRows((data || []).map((r) => ({ ...r, name: r.guest_name || nicks[r.user_id] || 'Użytkownik' })));
+    setError('');
+    setLoading(false);
+  }, [item.id]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const limit = item.max_spots ?? 12;
+  const main = rows.slice(0, limit);
+  const reserve = rows.slice(limit);
+  const present = main.filter((r) => !r.absent);
+  const perPerson = present.length && item.cost != null ? Number(item.cost) / present.length : 0;
+  const amountOf = (r) => (r.amount != null ? Number(r.amount) : perPerson);
+  const paid = present.filter((r) => r.paid);
+  const collected = paid.reduce((sum, r) => sum + amountOf(r), 0);
+
+  async function run(action) {
+    setBusy(true); setError('');
+    const { error: actionError } = await action();
+    setBusy(false);
+    if (actionError) setError(actionError.message);
+    await load();
+  }
+
+  const patch = (id, values) => run(() => supabase.from('signups').update(values).eq('id', id));
+  const remove = (r) => run(() => supabase.rpc('admin_remove_signup', { p_signup: r.id }));
+  const toggleAbsent = (r) => patch(r.id, r.absent ? { absent: false } : { absent: true, paid: false, amount: null });
+  const togglePaid = (r) => patch(r.id, { paid: !r.paid });
+  const setAmount = (r, value) => {
+    const num = Number(value);
+    if (value === '' || Number.isNaN(num) || num < 0) return;
+    patch(r.id, { amount: num });
+  };
+
+  async function addGuest(event) {
+    event.preventDefault();
+    const name = guest.trim();
+    if (name.length < 2) { setError('Ksywka gościa musi mieć od 2 do 30 znaków.'); return; }
+    setBusy(true); setError('');
+    const { error: rpcError } = await supabase.rpc('admin_add_guest', { p_session: item.id, p_name: name });
+    setBusy(false);
+    if (rpcError) { setError(rpcError.message); return; }
+    setGuest('');
+    load();
+  }
+
+  if (loading) return <p className="tv sm">Ładowanie listy…</p>;
+
+  return (
+    <div className="admin-roster">
+      <div className="admin-summary" aria-label="Podsumowanie rozliczenia">
+        <div><span className="tv sm">Obecni</span><strong>{present.length}</strong></div>
+        <div><span className="tv sm">Kwota / os.</span><strong>{money(perPerson)}</strong></div>
+        <div><span className="tv sm">Zapłacono ({paid.length}/{present.length})</span><strong>{money(collected)}</strong></div>
+      </div>
+
+      {error && <div className="msg" role="alert">{error}</div>}
+
+      <div className="admin-roster-title"><span>Lista główna</span><span>{main.length} z {limit}</span></div>
+      {main.length ? main.map((r, index) => (
+        <div key={r.id} className={`admin-row ${r.absent ? 'is-absent' : ''}`}>
+          <span className="admin-num">{index + 1}</span>
+          <div className="admin-who">
+            <span className="admin-name">{r.name}{r.guest_name && <em className="admin-guest">Gość</em>}</span>
+            {r.absent ? <span className="tv sm">Nieobecny</span> : (
+              <label className="admin-amount">
+                <input type="number" min="0" step="0.01" key={`${r.id}-${r.amount}-${perPerson.toFixed(2)}`} defaultValue={amountOf(r).toFixed(2)} onBlur={(e) => { if (Number(e.target.value) !== Number(amountOf(r).toFixed(2))) setAmount(r, e.target.value); }} aria-label={`Kwota dla ${r.name}`} />
+                <span>zł</span>
+              </label>
+            )}
+          </div>
+          <div className="admin-row-actions">
+            {!r.absent && <button type="button" className={`admin-mini ${r.paid ? 'is-on' : ''}`} disabled={busy} onClick={() => togglePaid(r)}>Zapł.</button>}
+            <button type="button" className="admin-mini" disabled={busy} onClick={() => toggleAbsent(r)}>{r.absent ? 'Obecny' : 'Nieob.'}</button>
+            <button type="button" className="admin-mini" disabled={busy} onClick={() => remove(r)} aria-label={`Usuń ${r.name}`}>Usuń</button>
+          </div>
+        </div>
+      )) : <p className="tv sm">Nikt się jeszcze nie zapisał.</p>}
+
+      {!!reserve.length && (
+        <>
+          <div className="admin-roster-title"><span>Lista rezerwowa</span><span>{reserve.length}</span></div>
+          <p className="tv sm">Rezerwa nie płaci. Po usunięciu kogoś z listy głównej pierwsza osoba awansuje.</p>
+          {reserve.map((r, index) => (
+            <div key={r.id} className="admin-row">
+              <span className="admin-num">R{index + 1}</span>
+              <div className="admin-who"><span className="admin-name">{r.name}{r.guest_name && <em className="admin-guest">Gość</em>}</span></div>
+              <div className="admin-row-actions">
+                <button type="button" className="admin-mini" disabled={busy} onClick={() => remove(r)} aria-label={`Usuń ${r.name}`}>Usuń</button>
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+
+      <form className="admin-guest-form" onSubmit={addGuest}>
+        <input className="field" type="text" maxLength={30} value={guest} onChange={(e) => setGuest(e.target.value)} placeholder="Ksywka gościa bez konta…" aria-label="Ksywka gościa" />
+        <button className="btn s" type="submit" disabled={busy}>Dodaj gościa</button>
+      </form>
+    </div>
+  );
+}
+
 function TrainingEditor({ item, onChanged }) {
   const [cost, setCost] = useState(item.cost ?? '');
   const [location, setLocation] = useState(item.location ?? '');
@@ -73,6 +202,7 @@ function TrainingEditor({ item, onChanged }) {
   const [saved, setSaved] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState('');
+  const [rosterOpen, setRosterOpen] = useState(false);
   const cancelled = item.status === 'cancelled';
   const parts = label(item.starts_at);
 
@@ -135,6 +265,13 @@ function TrainingEditor({ item, onChanged }) {
         <button className="btn s" type="button" disabled={busy} onClick={save}>Zapisz</button>
       </div>
 
+      {!cancelled && (
+        <details className="admin-details" onToggle={(e) => { if (e.currentTarget.open) setRosterOpen(true); }}>
+          <summary>Lista graczy i rozliczenie</summary>
+          {rosterOpen && <Roster item={item} />}
+        </details>
+      )}
+
       {cancelOpen && (
         <div className="modal-backdrop-admin" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setCancelOpen(false); }}>
           <section className="card admin-modal" role="dialog" aria-modal="true" aria-labelledby={`cancel-${item.id}`}>
@@ -171,7 +308,7 @@ export default function AdminPage() {
     setError('');
     const { data, error: loadError } = await supabase
       .from('sessions')
-      .select('id, starts_at, status, cost, location, note, cancel_reason')
+      .select('id, starts_at, status, max_spots, cost, location, note, cancel_reason')
       .gte('starts_at', new Date().toISOString())
       .order('starts_at', { ascending: true })
       .limit(20);

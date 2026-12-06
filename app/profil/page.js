@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../components/Shell';
 import './profil.css';
 
@@ -36,6 +37,7 @@ export default function Profil() {
           <button type="button" role="radio" aria-checked={theme === 'dark'} className={theme === 'dark' ? 'on' : ''} onClick={() => pick('dark')}>Ciemny</button>
         </div>
       </article>
+      <button type="button" className="btn g" onClick={() => supabase.auth.signOut()}>Wyloguj się</button>
     </section>
   );
 }

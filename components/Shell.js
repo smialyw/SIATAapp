@@ -1,6 +1,7 @@
 'use client';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { supabase } from '../lib/supabase';
 
 const Ctx = createContext({ session: undefined, profile: null });
@@ -10,6 +11,7 @@ export default function Shell({ children }) {
   const [session, setSession] = useState(undefined); // undefined = ładowanie, null = niezalogowany
   const [profile, setProfile] = useState(null);
   const canvas = useRef(null);
+  const path = usePathname();
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -66,10 +68,16 @@ export default function Shell({ children }) {
       <div className="wrap">
         <header className="top">
           <Link href="/" className="logo">SIATA</Link>
+          {profile && !profile.blocked && (
+            <nav className="mainnav" aria-label="Nawigacja">
+              <Link href="/" className={path === '/' ? 'on' : ''} aria-current={path === '/' ? 'page' : undefined}>Treningi</Link>
+              <Link href="/profil" className={path === '/profil' ? 'on' : ''} aria-current={path === '/profil' ? 'page' : undefined}>Profil</Link>
+              {profile.role === 'admin' && <Link href="/admin" className={path === '/admin' ? 'on' : ''} aria-current={path === '/admin' ? 'page' : undefined}>Panel Admina</Link>}
+            </nav>
+          )}
           {profile && (
             <div className="row">
-              {profile.role === 'admin' && !profile.blocked && <Link href="/admin" className="chip">panel admina</Link>}
-              <button className="chip" onClick={() => supabase.auth.signOut()}>wyloguj się</button>
+              {profile.role === 'admin' && !profile.blocked && <span className="chip mode">TRYB: ADMIN</span>}
               <Link href="/profil" className="avt" aria-label={`Profil: ${profile.nick}`} title="Profil">{ini}</Link>
             </div>
           )}

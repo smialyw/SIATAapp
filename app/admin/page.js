@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../components/Shell';
-import { IconCalendar, IconHistory, IconPlus, IconUsers } from '../../components/Icons';
+import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
 
@@ -99,12 +99,12 @@ function useRoster(item) {
 
 function SessionCard({ item, roster, onChanged }) {
   const [cost, setCost] = useState(item.cost ?? '');
-  const [location, setLocation] = useState(item.location ?? '');
   const [note, setNote] = useState(item.note ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [noteOpen, setNoteOpen] = useState(false);
   const [reason, setReason] = useState('');
   const cancelled = item.status === 'cancelled';
   const p = parts(item.starts_at);
@@ -122,7 +122,11 @@ function SessionCard({ item, roster, onChanged }) {
   function save() {
     const numeric = cost === '' ? null : Number(cost);
     if (numeric !== null && (Number.isNaN(numeric) || numeric < 0)) { setError('Koszt musi być liczbą od zera.'); return; }
-    update({ cost: numeric, location: location.trim() || null, note: note.trim() || null }, true);
+    update({ cost: numeric }, true);
+  }
+
+  async function saveNote() {
+    if (await update({ note: note.trim() || null })) setNoteOpen(false);
   }
 
   async function confirmCancel() {
@@ -148,21 +152,12 @@ function SessionCard({ item, roster, onChanged }) {
         </div>
       )}
 
-      <div className="adm-section">
-        <label className="adm-label" htmlFor={`note-${item.id}`}>
-          <span className="adm-i" aria-hidden="true">i</span> Notatka pod ikonką „i” (niezależna od odwołania)
-        </label>
-        <textarea id={`note-${item.id}`} className="adm-input" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
-        <label className="adm-label" htmlFor={`loc-${item.id}`}>Lokalizacja (adres sali)</label>
-        <input id={`loc-${item.id}`} className="adm-input" type="text" maxLength={120} value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Np. ul. Sportowa 1, sala B" />
+      <div className="adm-section adm-actions">
+        {cancelled
+          ? <button className="adm-btn adm-btn-icon" type="button" disabled={busy} onClick={() => update({ status: 'open', cancel_reason: null })}><IconCalendar />Przywróć trening</button>
+          : <button className="adm-btn adm-btn-icon" type="button" disabled={busy} onClick={() => setCancelOpen(true)}><IconCalendarX />Odwołaj trening</button>}
+        <button className="adm-btn adm-btn-icon" type="button" disabled={busy} onClick={() => setNoteOpen(true)}><IconNote />{item.note ? 'Edytuj notatkę' : 'Dodaj notatkę'}</button>
         {error && <div className="adm-msg" role="alert">{error}</div>}
-        {saved && <div className="adm-msg" role="status">Zapisano.</div>}
-        <div className="adm-between">
-          {cancelled
-            ? <button className="adm-btn" type="button" disabled={busy} onClick={() => update({ status: 'open', cancel_reason: null })}>Przywróć trening</button>
-            : <button className="adm-btn" type="button" disabled={busy} onClick={() => setCancelOpen(true)}>Odwołaj trening</button>}
-          <button className="adm-btn adm-btn-primary" type="button" disabled={busy} onClick={save}>Zapisz</button>
-        </div>
       </div>
 
       <div className="adm-section">
@@ -178,6 +173,20 @@ function SessionCard({ item, roster, onChanged }) {
           </div>
         )}
       </div>
+
+      {noteOpen && (
+        <div className="adm-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setNoteOpen(false); }}>
+          <section className="adm-modal" role="dialog" aria-modal="true" aria-labelledby={`note-t-${item.id}`}>
+            <h2 id={`note-t-${item.id}`}>Notatka do treningu</h2>
+            <p className="adm-muted">Notatka pokazuje się graczom w pasku INFO. Zostaw puste, aby ją usunąć.</p>
+            <textarea className="adm-input" rows={4} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} aria-label="Notatka do treningu" />
+            <div className="adm-end">
+              <button className="adm-btn" type="button" onClick={() => setNoteOpen(false)}>Wróć</button>
+              <button className="adm-btn adm-btn-primary" type="button" disabled={busy} onClick={saveNote}>Zapisz</button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {cancelOpen && (
         <div className="adm-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setCancelOpen(false); }}>

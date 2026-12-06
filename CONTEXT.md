@@ -11,7 +11,7 @@ Status: **seeded from the code**, not yet confirmed with the owner.
 | Okno zapisów | `signup_opens_at` … `signup_closes_at` | Time range in which signing up **and signing out** is allowed. Opens Wed 00:00 for Monday, Thu 00:00 for Tuesday (previous week, Warsaw time); closes 30 min before start. See ADR 0002, 0003. | confirmed |
 | Lista główna | derived | First 12 active signups by `signed_at` (`max_spots` is always 12, ADR 0005). | confirmed |
 | Lista rezerwowa | derived | Active signups beyond the main list, in `signed_at` order. At most 5; further signups are refused (ADR 0005). | confirmed |
-| Awans z rezerwy | derived | When a main-list person leaves, the first reserve person moves up automatically. No email yet (planned). See ADR 0001. | confirmed |
+| Awans z rezerwy | derived | When a main-list person leaves, the first reserve person moves up automatically. Player sees an in-app message; no emails (ADR 0001, 0010). | confirmed |
 | Gość | `guest_name` + `added_by_nick` | Person without an account, added only by an administrator (no per-admin limit). Takes the first free place, main list or reserve. Pays like everyone else (ADR 0006, 0007). | confirmed |
 | Odwołany | `status = cancelled` | Training will not happen; `cancel_reason` explains why. | seeded |
 | Zamknięty | `status = closed` | Signups closed by status, independent of the window. | seeded |

@@ -1,0 +1,125 @@
+# Stan prac (POSTĘP)
+
+Ostatnia aktualizacja: 6–7 grudnia 2026, po PR #30 (`main` = `66615f5`).
+
+Ten plik mówi, co już zrobiono i na czym stanęliśmy. Każda nowa sesja powinna
+go przeczytać razem z `CONTEXT.md` (słownik pojęć) i `docs/adr/` (decyzje).
+Po zakończeniu dnia pracy dopisz tu zmiany.
+
+## Czym jest aplikacja
+
+SIATA to polska aplikacja do zapisów na treningi siatkówki (poniedziałek
+i wtorek, 20:00–21:30, czas warszawski). Next.js 15 (App Router, czysty
+JavaScript, bez TypeScriptu) + Supabase (logowanie i Postgres) + Vercel.
+Style to zwykły CSS bez Tailwinda. Wygląd według projektu Stitch
+„Siatka Ekipa Manager” oraz plików `siata_design_system.md`
+i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
+
+## Zasady (ustalone w ADR 0001–0014)
+
+- Lista główna: 12 miejsc, rezerwa najwyżej 5 (razem 17). Kolejny zapis jest
+  odrzucany (ADR 0005).
+- Awans z rezerwy jest automatyczny, bez zatwierdzania (ADR 0001).
+- Zapis i wypis do 30 minut przed treningiem (19:30 dla 20:00). Potem zmiany
+  robi tylko administrator (ADR 0002).
+- Zapisy na poniedziałek otwierają się w środę 00:00, na wtorek w czwartek
+  00:00 w poprzednim tygodniu (ADR 0003).
+- Gości dodaje tylko administrator, bez limitu; gość trafia na pierwsze wolne
+  miejsce, także na rezerwę (ADR 0007, 0011).
+- Koszt treningu dzielą obecni z listy głównej (rezerwa nie płaci). Kwota na
+  osobę liczy się sama i jest zaokrąglana do grosza; nie da się jej wpisać
+  ręcznie (ADR 0005, 0006, 0011, PR #23).
+- Administrator to `profiles.role = 'admin'`, sprawdzany przez `is_admin()`
+  (ADR 0008).
+- Zablokowany gracz widzi tylko okno „Skontaktuj się z administratorem” i nie
+  czyta list w bazie (ADR 0012). Zablokowanego gracza usuwa się z treningów
+  ręcznie.
+- Nie wysyłamy maili, także przy odwołaniu treningu (ADR 0010).
+
+## Co jest zrobione
+
+### Aplikacja (PR #1–#30, wszystkie zmergowane poza #26, który zamknięto)
+
+- **Treningi** (`app/page.js`): karty wg Stitch, przyciski zapisu i wypisu
+  (RPC `sign_up` / `leave_session`) z oknem potwierdzenia wypisu, data i adres
+  nad tytułem, pasek INFO i okno informacji pokazujące tylko notatkę
+  administratora (PR #4, #15–#17, #30).
+- **Logowanie** (`/login`, `/reset`) wg Stitch (PR #2).
+- **Nagłówek i menu** wg Stitch: Treningi / Profil / Panel Admina, plakietka
+  „TRYB: ADMIN”, ikony, siatka 2×2 na telefonie, wylogowanie w Profilu
+  (PR #11, #12, #20).
+- **Profil** (`/profil`): przełącznik jasny/ciemny, awatar JPG/PNG z kontrolą
+  pliku, kadrowaniem (przeciąganie, powiększenie, klawiatura) i kompresją do
+  JPEG 256×256 (PR #11, #22, #24, ADR 0014).
+- **Okrągłe awatary** bez ramki w nagłówku i na listach, jednolita numeracja
+  list (PR #29).
+- **Panel admina** (`/admin`):
+  - *Aktualny tydzień*: lista główna i rezerwa, dodawanie gości, usuwanie
+    zapisu (`admin_remove_signup`), oznaczanie nieobecnych i zapłaconych,
+    kwota na osobę tylko do odczytu, podsumowanie kosztów (PR #9, #10, #18,
+    #19, #23).
+  - *Zarządzaj treningami*: dwa cykliczne treningi (poniedziałek i wtorek)
+    ze wzorem koszt / lokalizacja / notatka (`admin_save_weekly`), lokalizacja
+    jako tekst z ołówkiem, przycisk „Wstrzymaj następny trening” z powodem
+    (PR #13, #14, #21).
+  - *Poprzednie tygodnie*: rozliczenia minionych treningów.
+  - *Użytkownicy*: lista kont z e-mailami (`admin_list_users`) i
+    blokowanie/odblokowanie (w aplikacji przez `admin_set_blocked` po id
+    użytkownika z listy) (PR #15).
+- **Okno blokady konta** w `components/Shell.js` (PR #8).
+
+### Baza Supabase (kopie w `supabase/migrations/`, wszystkie oznaczone jako zastosowane)
+
+- `sign_up`: limit rezerwy 5.
+- `leave_session`: termin 30 min przed startem.
+- `admin_add_guest`: gość także na rezerwę do 12 + 5.
+- `generate_sessions`: otwarcie zapisów = dzień treningu − 5 dni.
+- `admin_generate_sessions`, `admin_set_blocked_by_email`, `admin_list_users`,
+  `admin_save_weekly` (z poprawką `WHERE` z PR #28).
+- `sessions.location`, kolumny wzoru tygodnia w `settings`
+  (`location_mon/tue`, `note_mon/tue`).
+- pg_cron `siata-generate-sessions`: codziennie 03:00 UTC
+  `generate_sessions(4)`, czyli terminy tworzą się same.
+- Zablokowani nie czytają list (`blocked_users_no_read`).
+- Bucket `avatars` i polityki (ADR 0014).
+
+## Wycofane
+
+- **Reakcje emoji** na informacji o treningu: PR #25 zmergowany, cofnięty
+  w PR #27, tabela `note_reactions` usunięta (PR #28,
+  `20261206_drop_note_reactions.sql`). ADR 0015 ma status „odrzucona”.
+
+## Do zrobienia / otwarte
+
+1. Komunikat „Awansowałeś na listę główną. Szykuj się na grę.” (ADR 0010).
+   W kodzie go jeszcze nie ma.
+2. Nowy przełącznik motywu `ThemeToggle`: czeka na kod komponentu od
+   właściciela. Aplikacja nie ma Tailwinda, więc komponent trzeba przepisać na
+   zwykły CSS.
+3. Zakładka „Statystyki”: dane się zbierają (`signed_at`, `left_at`,
+   `hours_before_left`, `absent`), decyzja o widoku czeka (ADR 0011).
+4. Zmiana nazwy „session” w kodzie: myli sesję logowania z treningiem
+   (patrz `CONTEXT.md`, „Known ambiguities”).
+5. Przetestować na prawdziwym koncie drobne rzeczy, które nie były jeszcze
+   sprawdzone (zapis/wypis, blokada, awatary, panel admina).
+6. Do sprawdzenia: aplikacja nie wywołuje `admin_generate_sessions` ani
+   `admin_set_blocked_by_email`, choć funkcje są w bazie (terminy tworzy cron,
+   blokada idzie po id z listy użytkowników).
+7. Znaczenie statusu `closed` wciąż otwarte (`CONTEXT.md`).
+8. `CLAUDE.md` opisuje tylko trasy `/`, `/login`, `/reset`; są już też
+   `/profil` i `/admin`.
+
+## Jak pracujemy (praktyczne)
+
+- Git na komputerze właściciela jest zalogowany na inne konto niż `smialyw`,
+  więc push z lokalnego komputera zwykle kończy się błędem 403. Zmiany idą
+  przez wątki w chmurze (gałąź `claude/...` i PR).
+- Konektor Stitch MCP działa tylko w wątkach uruchomionych na komputerze
+  właściciela.
+- Bazę Supabase zmieniamy tylko po wyraźnym „zastosuj”. Okno potwierdzenia
+  Supabase u właściciela się nie wyświetla, więc zmiany robi się skryptem SQL
+  wklejanym w SQL Editor. Kopię każdej zmiany zapisujemy w
+  `supabase/migrations/`.
+- Przed każdym nowym elementem sprawdzamy zgodność z design systemem
+  (`siata_design_system.md`, `instructions.md_siata_design_system.md`).
+- Nie wpisujemy do repo kluczy API ani haseł (`.env.local` jest poza gitem).

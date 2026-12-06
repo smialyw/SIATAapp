@@ -1,6 +1,6 @@
 # 0012. Zablokowane konto
 
-Status: przyjęta (2026-12-06), zmiana w bazie czeka na akceptację
+Status: przyjęta (2026-12-06), zmiana w bazie zastosowana
 
 ## Context
 ADR 0010: administrator blokuje gracza po adresie e-mail. Dziś blokada

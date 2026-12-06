@@ -16,9 +16,9 @@ Status: **seeded from the code**, not yet confirmed with the owner.
 | Odwołany | `status = cancelled` | Training will not happen; `cancel_reason` explains why. | seeded |
 | Zamknięty | `status = closed` | Signups closed by status, independent of the window. | seeded |
 | Wypisanie | sets `left_at` | A player leaves a training. Allowed until the window closes (30 min before start). See ADR 0002. | confirmed |
-| Administrator | unknown | Adds trainings (ADR 0004), adds guests (ADR 0007), marks absences (ADR 0006) and can manually edit main and reserve lists, including when the training is closed. Storage of the role is unknown. | confirmed, storage open |
+| Administrator | unknown | Adds trainings (ADR 0004), adds guests (ADR 0007), marks absences (ADR 0006) and can manually edit main and reserve lists, including when the training is closed. Stored as `profiles.role = 'admin'`, checked by `is_admin()` (ADR 0008). | confirmed |
 | Koszt | `cost` | Total cost of one training (e.g. 100 zł), set per training. Split among players present (ADR 0005). | confirmed |
-| Obecny | `absent` flag (planned) | A main-list player (incl. guests and promoted reserves) not marked absent after the training. Only they pay (ADR 0006). | confirmed |
+| Obecny | `signups.absent` | A main-list player (incl. guests and promoted reserves) not marked absent after the training. Only they pay (ADR 0006). | confirmed |
 | Kwota na osobę | derived | `cost` / number of present main-list players, recalculated live (ADR 0006). | confirmed |
 
 ## Known ambiguities

@@ -16,8 +16,8 @@ ustalić, kto jest obecny i kto płaci.
   głównej bez odhaczonych nieobecnych.
 
 ## Consequences
-- Zapis potrzebuje nowego pola, np. `absent boolean default false` w `signups`.
-  Kolumny trzeba dodać w bazie (poza tym repo).
+- Pole `signups.absent` już istnieje w bazie (ADR 0008). Brakuje tylko
+  widoku administratora i wyliczenia kwoty na osobę.
 - Odhaczanie nieobecnych to akcja administratora (ADR 0002: po zamknięciu listę
   zmienia tylko administrator).
 - Karta treningu może pokazywać kwotę na osobę, np. 100 zł / 12 = 8,33 zł.

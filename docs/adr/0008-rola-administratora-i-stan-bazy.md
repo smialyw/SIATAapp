@@ -1,0 +1,38 @@
+# 0008. Rola administratora i stan bazy (odczyt 2026-12-06)
+
+Status: przyjęta (opis stanu faktycznego) + lista rozbieżności do poprawienia
+
+## Context
+Baza Supabase (projekt SIATA) została odczytana przez konektor. Schemat, RLS
+i funkcje SQL są poza tym repo, więc ten ADR jest ich opisem.
+
+## Decision (stan faktyczny, który przyjmujemy)
+- Administrator: `profiles.role = 'admin'` (domyślnie `'user'`), plus
+  `profiles.blocked`. Funkcja `is_admin()` sprawdza rolę i brak blokady.
+  Role zmienia się przez `admin_set_role(p_user, p_role)`.
+- Zapisy i wypisy idą wyłącznie przez funkcje (brak polityk INSERT na `signups`):
+  `sign_up(p_session)` i `leave_session(p_session)`, obie zwracają `jsonb`.
+- Akcje administratora: `admin_add_guest(p_session, p_name)`,
+  `admin_remove_signup(p_signup)`, `admin_set_blocked`, `admin_set_role`.
+  Administrator może też aktualizować `sessions`, `settings`, `signups`
+  (kolumny m.in. `absent`, `paid`, `amount`, `status`, `cost`, `cancel_reason`).
+- `settings` (jeden wiersz): `max_spots = 12`, `cost_mon = 100`, `cost_tue = 90`.
+- `signups` ma już `absent`, `paid`, `amount`, `removed_by_admin`,
+  `left_from_main`, `hours_before_left`.
+
+## Rozbieżności względem ADR 0001–0007 (do poprawienia w bazie)
+1. **Wypisanie (ADR 0002):** `leave_session` nie ma terminu 30 minut. Pozwala
+   wypisać się zawsze i tylko oznacza „późne” wypisanie poniżej 6 h przed startem.
+2. **Limit rezerwy (ADR 0005):** `sign_up` nie ogranicza rezerwy do 5 osób.
+3. **Goście (ADR 0007):** `admin_add_guest` odrzuca gościa, gdy lista główna jest
+   pełna, więc nie da się dopisać gościa na rezerwę.
+4. **Otwarcie zapisów (ADR 0003):** `generate_sessions` liczy otwarcie jako
+   dzień treningu − (dzień tygodnia + 4). Dla poniedziałku to środa 00:00 (dobrze),
+   ale dla wtorku też środa 00:00, a ma być czwartek.
+5. **Dodawanie treningów (ADR 0004):** istnieje `generate_sessions(p_weeks default 3)`,
+   które tworzy poniedziałki i wtorki automatycznie. Nie jest dostępne dla
+   `authenticated`, więc nikt nie wybiera terminów z aplikacji.
+6. **Obecność (ADR 0006):** kolumna `absent` już istnieje, nie trzeba jej dodawać.
+   Nie ma jeszcze funkcji ani widoku liczącego kwotę na osobę.
+7. **Status `closed`:** `sign_up` blokuje zapis przy statusie innym niż `open`,
+   więc działa jako ręczne wstrzymanie zapisów (zgodnie z założeniem w ADR 0003).

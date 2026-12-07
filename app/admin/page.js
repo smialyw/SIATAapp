@@ -421,6 +421,9 @@ function WeeklyCard({ title, day, current, onChanged }) {
   const toastTimer = useRef(null);
   const [toastShown, toastClosing] = usePresence(toast);
   const [note, setNote] = useState(current?.note ?? '');
+  const [editingNote, setEditingNote] = useState(false);
+  const [noteDraft, setNoteDraft] = useState('');
+  const [noteBusy, setNoteBusy] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
@@ -429,9 +432,10 @@ function WeeklyCard({ title, day, current, onChanged }) {
     const numeric = cost === '' ? null : Number(cost);
     if (numeric !== null && (Number.isNaN(numeric) || numeric < 0)) { setError('Koszt musi być liczbą od zera.'); return; }
     setBusy(true); setError(''); setSaved(false);
-    const { error: e } = await supabase.rpc('admin_save_weekly', { p_day: day, p_cost: numeric, p_location: location, p_note: note });
+    const { error: e } = await supabase.rpc('admin_save_weekly', { p_day: day, p_cost: numeric, p_location: location, p_note: editingNote ? noteDraft : note });
     setBusy(false);
     if (e) { setError(e.message); return; }
+    if (editingNote) { setNote(noteDraft); setEditingNote(false); }
     setSaved(true); onChanged();
   }
 
@@ -461,6 +465,22 @@ function WeeklyCard({ title, day, current, onChanged }) {
     onChanged();
   }
 
+  function editNote() { setNoteDraft(note); setError(''); setEditingNote(true); }
+  function cancelNote() { setEditingNote(false); }
+
+  // Zapisuje tylko notatkę (tak jak lokalizację): koszt i lokalizacja idą w wersji zapisanej.
+  async function saveNote() {
+    const val = noteDraft.trim();
+    if (val === note.trim()) { setEditingNote(false); return; }
+    setNoteBusy(true); setError('');
+    const { error: e } = await supabase.rpc('admin_save_weekly', { p_day: day, p_cost: current?.cost ?? null, p_location: location, p_note: val });
+    setNoteBusy(false);
+    if (e) { setError(e.message); return; }
+    setNote(val); setEditingNote(false);
+    showToast(val ? `Zapisano notatkę (${title}).` : `Usunięto notatkę (${title}).`);
+    onChanged();
+  }
+
   return (
     <article className="adm-card">
       <div className="adm-head">
@@ -472,8 +492,30 @@ function WeeklyCard({ title, day, current, onChanged }) {
       </div>
       <div className="adm-section">
         <p className="adm-muted">Te ustawienia obowiązują wszystkie nadchodzące {title === 'Poniedziałek' ? 'poniedziałki' : 'wtorki'} i nowe terminy.</p>
-        <label className="adm-label" htmlFor={`w-note-${day}`}><span className="adm-i" aria-hidden="true">i</span> Notatka pod ikonką „i”</label>
-        <textarea id={`w-note-${day}`} className="adm-input" rows={2} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} />
+        <div className="adm-loc">
+          {editingNote
+            ? <label className="adm-label" htmlFor={`w-note-${day}`}><span className="adm-i" aria-hidden="true">i</span> Notatka pod ikonką „i”</label>
+            : <span className="adm-label"><span className="adm-i" aria-hidden="true">i</span> Notatka pod ikonką „i”</span>}
+          {editingNote ? (
+            <div className="adm-note-edit">
+              <textarea
+                id={`w-note-${day}`} className="adm-input adm-note-input" rows={2} maxLength={300} autoFocus
+                value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} onFocus={(e) => e.target.select()}
+                onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); cancelNote(); } }}
+                placeholder="Np. Proszę zabrać głośnik..." disabled={noteBusy}
+              />
+              <div className="adm-end">
+                <button type="button" className="adm-loc-btn adm-loc-cancel" onClick={cancelNote} disabled={noteBusy} aria-label="Anuluj zmianę notatki"><IconClose /></button>
+                <button type="button" className="adm-loc-btn adm-loc-ok" onClick={saveNote} disabled={noteBusy} aria-label="Zapisz notatkę"><IconCheck /></button>
+              </div>
+            </div>
+          ) : (
+            <div className="adm-note-row">
+              <span className={note ? 'adm-note-text' : 'adm-note-text is-empty'}>{note || 'Brak notatki'}</span>
+              <button type="button" className="adm-loc-edit" onClick={editNote} aria-label={`Edytuj notatkę dla: ${title}`} title="Edytuj notatkę"><IconPencil /></button>
+            </div>
+          )}
+        </div>
         <div className="adm-loc">
           {editingLoc
             ? <label className="adm-label" htmlFor={`w-loc-${day}`}>Lokalizacja (adres sali)</label>
@@ -512,7 +554,7 @@ function WeeklyCard({ title, day, current, onChanged }) {
 function ManageDay({ title, day, current, next, onChanged }) {
   return (
     <div className="adm-stack">
-      <WeeklyCard key={`${current?.id}-${current?.cost}-${current?.note}`} title={title} day={day} current={current} onChanged={onChanged} />
+      <WeeklyCard key={`${current?.id}-${current?.cost}`} title={title} day={day} current={current} onChanged={onChanged} />
       {next
         ? <PauseNext key={`${next.id}-${next.status}`} item={next} onChanged={onChanged} />
         : <div className="adm-card adm-pause"><p className="adm-muted">Następny trening ({title.toLowerCase()}) nie jest jeszcze utworzony, więc nie można go wstrzymać.</p></div>}

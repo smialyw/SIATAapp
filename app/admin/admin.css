@@ -175,6 +175,12 @@
 .adm-loc-cancel{background:var(--bg);color:var(--tv);border:1px solid var(--cb)}
 [data-theme=light] .adm-loc-cancel{background:rgba(254,252,246,.85);border-color:var(--btnb)}
 .adm-loc-btn:disabled{opacity:.5;cursor:default}
+/* Notatka pod ikonką „i”: tekst + ołówek, edycja w polu z przyciskami (wg Stitch „Zarządzaj treningami”) */
+.adm-note-row{display:flex;align-items:flex-start;gap:8px;min-height:36px}
+.adm-note-text{padding-top:4px;font-size:15px;line-height:22px;font-weight:600;color:var(--tx);overflow-wrap:anywhere;white-space:pre-line}
+.adm-note-text.is-empty{font-size:14px;line-height:20px;font-weight:400;font-style:italic;color:var(--tv);opacity:.75}
+.adm-note-edit{display:flex;flex-direction:column;gap:8px}
+.adm-note-input{padding:10px 14px;font-weight:500;line-height:1.6;resize:vertical}
 .adm-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:var(--r);background:var(--sec);color:var(--onsec);font-size:12px;line-height:16px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 
 /* ---- Poprawki wyglądu (przegląd 2026-12-07) ---- */

@@ -101,7 +101,11 @@ export default function Profil() {
               <span>Wygląd aplikacji</span>
               <small>{theme === 'light' ? 'Jasny — Szałwia' : 'Ciemny — Szałwia'}</small>
             </div>
-            <button type="button" className="profil-theme" onClick={() => pick(theme === 'light' ? 'dark' : 'light')} aria-label={`Przełącz motyw na ${theme === 'light' ? 'ciemny' : 'jasny'}`}>Ciemny / Jasny</button>
+            <div className="profil-seg" role="group" aria-label="Motyw aplikacji" data-on={theme}>
+              <span className="profil-seg-thumb" aria-hidden="true" />
+              <button type="button" aria-pressed={theme === 'dark'} onClick={() => pick('dark')}>Ciemny</button>
+              <button type="button" aria-pressed={theme === 'light'} onClick={() => pick('light')}>Jasny</button>
+            </div>
           </div>
         </div>
       </div>

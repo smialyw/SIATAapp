@@ -4,7 +4,7 @@
 .adm-tab{font-variant-numeric:tabular-nums}
 .adm-page h1{font-family:var(--f-unb);font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.4px}
 .adm-page h2{font-family:var(--f-unb);font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.2px}
-.adm-page h3{font-family:var(--f-unb);font-size:16px;line-height:22px;font-weight:600;text-transform:capitalize}
+.adm-page h3{font-family:var(--f-unb);font-size:16px;line-height:22px;font-weight:600}
 
 .adm-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .adm-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:var(--r-lg);background:var(--chip);border:1px solid var(--cb);overflow-x:auto;max-width:100%}
@@ -25,16 +25,16 @@
 .adm-banner{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:var(--r-md);background:var(--sec);color:var(--onsec);font-size:14px;line-height:20px}
 .adm-section{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
 .adm-label{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:500;color:var(--tv)}
-.adm-i{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--cta);color:var(--cta);font-size:10px;font-weight:700}
+.adm-i{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--cta);color:var(--cta);font-size:11px;font-weight:700}
 .adm-input{font-family:inherit;width:100%;min-height:40px;padding:8px 14px;border-radius:var(--r);background:var(--field);border:1px solid var(--cb);color:var(--tx);font-size:14px;line-height:20px}
-.adm-input:focus-visible{outline:2px solid var(--cta);outline-offset:1px}
+.adm-input:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
 .adm-cost{width:112px;text-align:right;font-family:var(--f-unb);font-weight:600;font-variant-numeric:tabular-nums}
 .adm-between{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .adm-end{display:flex;justify-content:flex-end;gap:8px}
 .adm-btn{min-height:40px;padding:8px 18px;border-radius:var(--r-xl);background:var(--chip);border:1px solid var(--cb);color:var(--tx);font-size:12px;line-height:16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .adm-btn-primary{background:var(--cta);border-color:transparent;color:var(--oncta)}
 .adm-btn:disabled{opacity:.45;cursor:default}
-.adm-msg{padding:8px 12px;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--cb);font-size:13px;line-height:18px}
+.adm-msg{padding:8px 12px;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--cb);font-size:12px;line-height:16px}
 
 .adm-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 0 0;background:none;border:0;text-align:center}
 .adm-summary div{display:flex;flex-direction:column;gap:2px}
@@ -132,8 +132,6 @@
 .adm-guest-form{padding:12px}
 .adm-overlay{background:rgba(22,42,44,.85)}
 [data-theme=light] .adm-overlay{background:rgba(22,42,44,.4);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-.adm-modal{background:#1F373A;border:1px solid rgba(214,224,226,.15)}
-[data-theme=light] .adm-modal{background:#FEFCF6;border-color:var(--btnb);box-shadow:0 20px 25px -5px rgba(22,42,44,.12)}
 
 /* Telefon: jeden dzień naraz, pływający przełącznik nad dolną nawigacją */
 .adm-dayswitch{position:fixed;z-index:30;left:16px;right:16px;bottom:72px;display:flex;justify-content:center;pointer-events:none}
@@ -168,9 +166,9 @@
 .adm-loc{display:flex;flex-direction:column;gap:4px}
 .adm-loc-row{display:flex;align-items:center;gap:8px;min-height:36px}
 .adm-loc-text{font-size:14px;line-height:20px;font-weight:500;color:var(--tx);overflow-wrap:anywhere}
-.adm-loc-edit{width:28px;height:28px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-sm);background:transparent;color:var(--tv);opacity:.75;cursor:pointer;transition:opacity .15s,background-color .15s}
+.adm-loc-edit{width:28px;height:28px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-sm);background:transparent;color:var(--tv);opacity:.75;cursor:pointer;transition:opacity var(--t-state),background-color var(--t-state)}
 .adm-loc-edit:hover{opacity:1;background:var(--field)}
-.adm-loc-edit:focus-visible,.adm-loc-btn:focus-visible{outline:2px solid var(--cta);outline-offset:1px}
+.adm-loc-edit:focus-visible,.adm-loc-btn:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
 .adm-loc-input{flex:1;min-height:36px;padding:6px 12px}
 .adm-loc-btn{width:36px;height:36px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r);cursor:pointer}
 .adm-loc-ok{background:var(--sec);color:var(--onsec);border:0}
@@ -178,3 +176,38 @@
 [data-theme=light] .adm-loc-cancel{background:rgba(254,252,246,.85);border-color:var(--btnb)}
 .adm-loc-btn:disabled{opacity:.5;cursor:default}
 .adm-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 32px);padding:12px 20px;border-radius:var(--r);background:var(--sec);color:var(--onsec);font-size:12px;line-height:16px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+
+/* ---- Poprawki wyglądu (przegląd 2026-12-07) ---- */
+/* 7: obszar klikania co najmniej 44 px bez zmiany wyglądu */
+.adm-chip,.adm-loc-edit{position:relative}
+.adm-chip::after{content:"";position:absolute;inset:-6px -2px}
+.adm-loc-edit::after{content:"";position:absolute;inset:-8px}
+/* 12: „zamknięcie 19:30” nie łamie się */
+.adm-nowrap{white-space:nowrap}
+/* 13: telefon: notka listy rezerwowej pod nagłówkiem */
+@media(max-width:899px){.adm-list-head.is-stacked{flex-direction:column;align-items:flex-start;gap:2px}}
+/* 15: ikony w „Zapł.” */
+.adm-chip svg{width:14px;height:14px;flex:0 0 auto}
+/* 10: wejście okien i toastu */
+@keyframes adm-toast-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+.adm-overlay{animation:fade-in var(--t-enter)}
+.adm-modal{animation:surface-in var(--t-enter)}
+.adm-toast{animation:adm-toast-in var(--t-enter)}
+/* 20, 21: najechanie i wciśnięcie */
+.adm-btn,.adm-chip,.adm-tabs button,.adm-dayswitch button,.adm-loc-btn,.adm-row{transition:transform var(--t-state),background-color var(--t-state),border-color var(--t-state),color var(--t-state)}
+.adm-btn:not(:disabled):active,.adm-loc-btn:not(:disabled):active{transform:scale(.98)}
+.adm-chip:not(:disabled):active{transform:scale(.96)}
+@media (hover:hover) and (pointer:fine){
+  .adm-btn:not(:disabled):hover,.adm-chip:not(:disabled):not(.is-on):not(.is-back):hover,.adm-loc-cancel:not(:disabled):hover{border-color:color-mix(in srgb,var(--tx) 40%,transparent);color:var(--tx)}
+  .adm-btn-primary:not(:disabled):hover,[data-theme=light] .adm-btn-primary:not(:disabled):hover{background:color-mix(in srgb,var(--cta) 90%,var(--oncta));color:var(--oncta)}
+  .adm-btn-save:not(:disabled):hover,[data-theme=light] .adm-btn-save:not(:disabled):hover,.adm-loc-ok:not(:disabled):hover,.adm-chip.is-back:not(:disabled):hover{background:color-mix(in srgb,var(--sec) 90%,var(--onsec));color:var(--onsec)}
+  .adm-btn-add:not(:disabled):hover,[data-theme=light] .adm-btn-add:not(:disabled):hover,.adm-chip.is-on:not(:disabled):hover{background:color-mix(in srgb,var(--pr) 90%,var(--onpr));color:var(--onpr)}
+  .adm-btn-back:not(:disabled):hover{background:color-mix(in srgb,var(--sec) 90%,var(--onsec));color:var(--onsec)}
+  [data-theme=light] .adm-btn-back:not(:disabled):hover{background:#F4EFE6;color:var(--tx)}
+  .adm-tabs button:not(.active):hover,.adm-dayswitch button:not(.active):hover{color:var(--tx);background:color-mix(in srgb,var(--tx) 6%,transparent)}
+  .adm-rows>.adm-row:hover,.adm-users>.adm-row:hover{background:color-mix(in srgb,var(--tx) 4%,transparent)}
+  .adm-archive summary:hover h3{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+  .adm-btn:not(:disabled):hover:not(:active){transform:translateY(-1px)}
+}
+/* Okna renderowane do <body> (poza .adm-page), więc nagłówek ma własny styl */
+.adm-modal h2{font-family:var(--f-unb);font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.2px}

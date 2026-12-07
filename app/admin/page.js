@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { createPortal } from 'react-dom';
 import { useAuth } from '../../components/Shell';
-import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose } from '../../components/Icons';
+import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose, IconCircle } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
 
@@ -146,7 +147,7 @@ function SessionCard({ item, roster, onChanged }) {
       <div className="adm-head">
         <div>
           <h1>{p.weekday}</h1>
-          <span className="adm-muted adm-tab">{p.date} · 20:00–21:30 · zamknięcie 19:30</span>
+          <span className="adm-muted adm-tab">{p.date} · 20:00–21:30 · <span className="adm-nowrap">zamknięcie 19:30</span></span>
         </div>
         <span className={`adm-pill ${cancelled ? 'is-cancelled' : ''}`}>{cancelled ? 'Odwołany' : 'Zapisy otwarte'}</span>
       </div>
@@ -180,7 +181,7 @@ function SessionCard({ item, roster, onChanged }) {
         )}
       </div>
 
-      {noteOpen && (
+      {noteOpen && createPortal((
         <div className="adm-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setNoteOpen(false); }}>
           <section className="adm-modal" role="dialog" aria-modal="true" aria-labelledby={`note-t-${item.id}`}>
             <h2 id={`note-t-${item.id}`}>Notatka do treningu</h2>
@@ -192,9 +193,9 @@ function SessionCard({ item, roster, onChanged }) {
             </div>
           </section>
         </div>
-      )}
+      ), document.body)}
 
-      {cancelOpen && (
+      {cancelOpen && createPortal((
         <div className="adm-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setCancelOpen(false); }}>
           <section className="adm-modal" role="dialog" aria-modal="true" aria-labelledby={`cancel-${item.id}`}>
             <h2 id={`cancel-${item.id}`}>Odwołać trening?</h2>
@@ -207,7 +208,7 @@ function SessionCard({ item, roster, onChanged }) {
             </div>
           </section>
         </div>
-      )}
+      ), document.body)}
     </article>
   );
 }
@@ -236,7 +237,7 @@ function PlayerRow({ r, index, roster }) {
       <div className="adm-actions">
         {!r.absent && (
           <button type="button" className={`adm-chip ${r.paid ? 'is-on' : ''}`} disabled={busy} onClick={() => patch(r.id, { paid: !r.paid })} aria-pressed={r.paid}>
-            <span aria-hidden="true">{r.paid ? '✓' : '○'}</span> Zapł.
+            {r.paid ? <IconCheck /> : <IconCircle />} Zapł.
           </button>
         )}
         <button type="button" className={`adm-chip ${r.absent ? 'is-back' : ''}`} disabled={busy} onClick={() => patch(r.id, r.absent ? { absent: false } : { absent: true, paid: false })}>
@@ -270,14 +271,14 @@ function Roster({ roster, itemId }) {
         {!main.length && <p className="adm-muted adm-pad">Nikt się jeszcze nie zapisał.</p>}
         <form className="adm-guest-form" onSubmit={submit}>
           <input className="adm-input" type="text" maxLength={30} value={guest} onChange={(e) => setGuest(e.target.value)}
-            placeholder={full ? 'Brak miejsc (lista rezerwowa pełna)' : 'Ksywka gościa bez konta…'} disabled={full} aria-label="Ksywka gościa" id={`guest-${itemId}`} />
+            placeholder={full ? 'Brak miejsc (lista rezerwowa pełna)' : 'Nazwa gościa'} disabled={full} aria-label="Nazwa gościa" id={`guest-${itemId}`} />
           <button className="adm-btn adm-btn-add adm-btn-icon" type="submit" disabled={busy || full}><IconUserPlus />+ Dodaj gracza</button>
         </form>
       </div>
 
       {!!reserve.length && (
         <>
-          <div className="adm-list-head"><h2>lista rezerwowa</h2><span className="adm-muted">Nie płacą · 1. osoba awansuje po usunięciu</span></div>
+          <div className="adm-list-head is-stacked"><h2>lista rezerwowa</h2><span className="adm-muted">Nie płacą · 1. osoba awansuje po usunięciu</span></div>
           <div className="adm-card adm-rows">
             {reserve.map((r, index) => (
               <div key={r.id} className="adm-row">
@@ -388,7 +389,7 @@ function PauseNext({ item, onChanged }) {
         <button className="adm-btn" type="button" disabled={busy} onClick={() => setOpen(true)}>Wstrzymaj następny trening {p.date}</button>
       )}
       {error && <div className="adm-msg" role="alert">{error}</div>}
-      {open && (
+      {open && createPortal((
         <div className="adm-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
           <section className="adm-modal" role="dialog" aria-modal="true" aria-labelledby={`pause-${item.id}`}>
             <h2 id={`pause-${item.id}`}>Wstrzymać trening {label}?</h2>
@@ -401,7 +402,7 @@ function PauseNext({ item, onChanged }) {
             </div>
           </section>
         </div>
-      )}
+      ), document.body)}
     </div>
   );
 }

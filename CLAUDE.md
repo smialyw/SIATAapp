@@ -24,8 +24,8 @@ Required env vars (in `.env.local`, git-ignored): `NEXT_PUBLIC_SUPABASE_URL` and
 ## Architecture
 
 - **Everything is client-side.** Every page and `components/Shell.js` start with `'use client'`. There are no API routes, server actions, or middleware; data access goes through the single browser client in `lib/supabase.js`. Authorization therefore depends on Supabase row-level security, not on app code.
-- **`components/Shell.js`** wraps every page (mounted in `app/layout.js`). It owns auth state and exposes it via `useAuth()` → `{ session, profile }`. `session` is `undefined` while loading, `null` when signed out; pages rely on this distinction (e.g. `app/page.js` redirects to `/login` only when `session === null`). `profile` is the row from `profiles` for the signed-in user. Shell also renders the header and the animated canvas background.
-- **Routes:** `/` (training list, `app/page.js`), `/login` (login / register / forgot-password modes in one form), `/reset` (set new password after the Supabase recovery email redirect).
+- **`components/Shell.js`** wraps every page (mounted in `app/layout.js`). It owns auth state and exposes it via `useAuth()` → `{ session, profile }`. `session` is `undefined` while loading, `null` when signed out; pages rely on this distinction (e.g. `app/page.js` redirects to `/login` only when `session === null`). `profile` is the row from `profiles` for the signed-in user. Shell also renders the header and the animated background (`components/Background.js`: `GrainGradient` from `@paper-design/shaders-react`, separate palettes for dark and light theme, stopped when `prefers-reduced-motion` is set).
+- **Routes:** `/` (training list, `app/page.js`), `/login` (login / register / forgot-password modes in one form), `/reset` (set new password after the Supabase recovery email redirect), `/profil` (theme toggle, avatar), `/admin` (admin panel).
 
 ### Supabase data model (as used by the frontend)
 

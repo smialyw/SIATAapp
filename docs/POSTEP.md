@@ -1,6 +1,6 @@
 # Stan prac (POSTĘP)
 
-Ostatnia aktualizacja: 6–7 grudnia 2026, po PR #30 (`main` = `66615f5`).
+Ostatnia aktualizacja: 7 grudnia 2026, po PR #41 (`main` = `76e3cfd`).
 
 Ten plik mówi, co już zrobiono i na czym stanęliśmy. Każda nowa sesja powinna
 go przeczytać razem z `CONTEXT.md` (słownik pojęć) i `docs/adr/` (decyzje).
@@ -38,7 +38,7 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
 
 ## Co jest zrobione
 
-### Aplikacja (PR #1–#30, wszystkie zmergowane poza #26, który zamknięto)
+### Aplikacja (PR #1–#41, zmergowane poza #26 (zamknięty) i #37 (otwarty))
 
 - **Treningi** (`app/page.js`): karty wg Stitch, przyciski zapisu i wypisu
   (RPC `sign_up` / `leave_session`) z oknem potwierdzenia wypisu, data i adres
@@ -69,12 +69,24 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
     Kliknięcie wiersza gracza otwiera okno statystyk: zakończone treningi, na
     których był obecny na liście głównej, kwota i status płatności
     („Nieopłacony” ↔ „Opłacony”, zmienia `signups.paid`), na dole „Treningów
-    łącznie” i podział na opłacone / nieopłacone. Bez zmian w bazie.
+    łącznie” i podział na opłacone / nieopłacone, różowa plakietka
+    „Nieopłacony” jak w Stitch. Bez zmian w bazie (PR #40).
+- **Notatka admina** (panel admina, ikonka „i”) wg Stitch: tekst z ołówkiem,
+  edycja z przyciskami ✕ (anuluj) i ✓ (✓ od razu zapisuje) (PR #39).
+- **Lista graczy w panelu admina**: równe podświetlenie całego wiersza po
+  najechaniu (PR #38).
 - **Okno blokady konta** w `components/Shell.js` (PR #8).
 - **Animacje okien**: wejście 240 ms i wyjście 150 ms (tokeny `--t-enter`,
   `--t-exit`) dla wszystkich okien, toastu, notki „Dodany przez” i rozliczeń
   poprzednich tygodni. Wspólny hook `usePresence` w `lib/usePresence.js`
-  trzyma element w DOM do końca animacji (klasa `.is-closing`).
+  trzyma element w DOM do końca animacji (klasa `.is-closing`) (PR #33).
+- **Drobne poprawki wyglądu** wg przeglądu (PR #32).
+- **Tło** (`components/Background.js`): `GrainGradient` z Paper Shaders
+  (`@paper-design/shaders-react`) zamiast dawnego canvasu, osobne palety dla
+  trybu jasnego i ciemnego w kolorach SIATA (PR #34). Ustawienia: shape
+  `corners`, scale 1.17, rotation −296, speed 0.6, softness 0.56, intensity
+  0.14, noise 0; „Ogranicz ruch” (`prefers-reduced-motion`) zatrzymuje animację
+  (PR #35, #36).
 
 ### Baza Supabase (kopie w `supabase/migrations/`, wszystkie oznaczone jako zastosowane)
 
@@ -91,17 +103,43 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
 - Zablokowani nie czytają list (`blocked_users_no_read`).
 - Bucket `avatars` i polityki (ADR 0014).
 
-## Log wypisów (PR w toku, migracja NIE zastosowana)
+## Log wypisów (PR #41 zmergowany, migracja NIE zastosowana)
 
 - Tabela `signup_leaves` (zapis, trening, gracz/gość, `left_at`, `was_main`,
   `minutes_before`, `removed_by_admin`), wypełniana triggerem na `signups`
   przy ustawieniu `left_at`, czyli przez `leave_session` i `admin_remove_signup`.
   Czyta tylko administrator. Migracja: `supabase/migrations/20261207_signup_leaves.sql`
-  (z uzupełnieniem starszych wypisów). Czeka na „zastosuj” właściciela.
+  (z uzupełnieniem starszych wypisów).
+- **Stan bazy (sprawdzone 7 grudnia 2026 ok. 03:15):** tabeli `signup_leaves`
+  ani triggera na `signups` w bazie jeszcze nie ma. Skrypt został wysłany
+  właścicielowi do wklejenia w SQL Editor. Dopóki go nie uruchomi, sekcja
+  „Ostatnio wypisani” się nie pokazuje, a licznik wypisów nie działa.
 - Panel admina, *Aktualny tydzień*: sekcja „Ostatnio wypisani” pod listą główną
   (bez usunięć przez admina; kto zapisał się ponownie, znika z sekcji),
-  plakietka „Wypis <6h” (na telefonie „<6h”).
+  plakietka „Wypis <6h” (na telefonie „<6h”). Próg 6 h zatwierdzony przez
+  właściciela.
 - Okno statystyk gracza: „Wypisał się: N razy” obok „Treningów łącznie”.
+
+## Decyzje właściciela z 7 grudnia 2026
+
+- Brak alertu, gdy na trening zapisało się za mało graczy.
+- Brak dodatkowego limitu czasu na wypis (obowiązuje tylko termin 30 min
+  z ADR 0002).
+- Brak kary za późny wypis; plakietka „Wypis <6h” jest tylko informacją dla
+  administratora.
+
+## Otwarte (stan na 7 grudnia 2026)
+
+- **Produkcja na Vercelu nie ma PR #39–#41.** Vercel zablokował wdrożenia
+  limitem (rate limited, ok. 100 wdrożeń na dobę). Po odnowieniu limitu trzeba
+  ręcznie utworzyć wdrożenie produkcyjne z `main` (Vercel → Deployments →
+  Create Deployment). Do tego czasu ograniczamy pushe.
+- **Migracja `signup_leaves`** do uruchomienia w SQL Editor (patrz wyżej).
+- **PR #37 (otwarty):** eksperymentalne kolory tła w trybie ciemnym (bordo
+  `#8F003E`, liliowy `#EBA8FF`, softness 0.7). Kolory są spoza palety design
+  systemu; czeka na ocenę właściciela, nie jest zmergowany.
+- Ewentualne ograniczenie podglądów Vercel (Ignored Build Step), żeby gałęzie
+  `claude/...` nie zjadały limitu wdrożeń.
 
 ## Wycofane
 
@@ -116,8 +154,10 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
 2. Nowy przełącznik motywu `ThemeToggle`: czeka na kod komponentu od
    właściciela. Aplikacja nie ma Tailwinda, więc komponent trzeba przepisać na
    zwykły CSS.
-3. Zakładka „Statystyki”: dane się zbierają (`signed_at`, `left_at`,
-   `hours_before_left`, `absent`), decyzja o widoku czeka (ADR 0011).
+3. Ogólna zakładka „Statystyki”: dane się zbierają (`signed_at`, `left_at`,
+   `hours_before_left`, `absent`, od PR #41 też `signup_leaves`), decyzja
+   o widoku wciąż niezapadła (ADR 0011). Statystyki pojedynczego gracza są już
+   w zakładce Użytkownicy.
 4. Zmiana nazwy „session” w kodzie: myli sesję logowania z treningiem
    (patrz `CONTEXT.md`, „Known ambiguities”).
 5. Przetestować na prawdziwym koncie drobne rzeczy, które nie były jeszcze
@@ -126,8 +166,6 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
    `admin_set_blocked_by_email`, choć funkcje są w bazie (terminy tworzy cron,
    blokada idzie po id z listy użytkowników).
 7. Znaczenie statusu `closed` wciąż otwarte (`CONTEXT.md`).
-8. `CLAUDE.md` opisuje tylko trasy `/`, `/login`, `/reset`; są już też
-   `/profil` i `/admin`.
 
 ## Jak pracujemy (praktyczne)
 
@@ -136,6 +174,8 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
   przez wątki w chmurze (gałąź `claude/...` i PR).
 - Konektor Stitch MCP działa tylko w wątkach uruchomionych na komputerze
   właściciela.
+- Vercel ma limit wdrożeń (ok. 100 na dobę), a każdy push do gałęzi z PR
+  buduje podgląd. Grupujemy zmiany w jednym PR i nie robimy zbędnych pushy.
 - Bazę Supabase zmieniamy tylko po wyraźnym „zastosuj”. Okno potwierdzenia
   Supabase u właściciela się nie wyświetla, więc zmiany robi się skryptem SQL
   wklejanym w SQL Editor. Kopię każdej zmiany zapisujemy w

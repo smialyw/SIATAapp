@@ -47,7 +47,7 @@ export default function Background() {
       softness={1}
       intensity={0.2}
       noise={p.noise}
-      speed={still ? 0 : 0.25}
+      speed={still ? 0 : 0.6}
       frame={STILL_FRAME}
       minPixelRatio={1}
       maxPixelCount={MAX_PIXELS}

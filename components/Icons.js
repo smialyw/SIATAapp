@@ -13,3 +13,4 @@ export const IconPencil = () => <svg {...P}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-
 export const IconCheck = () => <svg {...P}><path d="M5 12l5 5L20 7" /></svg>;
 export const IconCircle = () => <svg {...P}><circle cx="12" cy="12" r="7" /></svg>;
 export const IconClose = () => <svg {...P}><path d="M6 6l12 12M18 6L6 18" /></svg>;
+export const IconClock = () => <svg {...P}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>;

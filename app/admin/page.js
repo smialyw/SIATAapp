@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../../components/Shell';
-import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose, IconCircle } from '../../components/Icons';
+import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose, IconCircle, IconClock } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
 import { closeDetailsSmoothly, usePresence } from '../../lib/usePresence';
@@ -562,17 +562,166 @@ function ManageDay({ title, day, current, next, onChanged }) {
   );
 }
 
+/* ---------- użytkownicy: statystyki obecności i płatności ---------- */
+
+function shortDate(iso) {
+  return new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, day: 'numeric', month: 'short' }).format(new Date(iso)).replace('.', '');
+}
+
+function initialsOf(value = '?') {
+  return value.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase() || '?';
+}
+
+/* Liczy treningi, na których gracz był obecny: trening już się odbył i nie został
+   odwołany, gracz był na liście głównej (pierwsze max_spots zapisów) i nie oznaczono
+   go jako nieobecnego. Kwota = koszt / obecni z listy głównej (rezerwa nie płaci). */
+async function loadAttendance() {
+  const { data: sessions, error } = await supabase.from('sessions')
+    .select('id, starts_at, max_spots, cost, location, status')
+    .lt('starts_at', new Date().toISOString()).neq('status', 'cancelled')
+    .order('starts_at', { ascending: false });
+  if (error) throw error;
+  if (!sessions?.length) return {};
+
+  const signups = [];
+  const ids = sessions.map((s) => s.id);
+  for (let i = 0; i < ids.length; i += 100) {
+    for (let from = 0; ; from += 1000) {
+      const { data, error: e } = await supabase.from('signups')
+        .select('id, session_id, user_id, signed_at, absent, paid')
+        .in('session_id', ids.slice(i, i + 100)).is('left_at', null)
+        .order('signed_at', { ascending: true }).order('id', { ascending: true })
+        .range(from, from + 999);
+      if (e) throw e;
+      signups.push(...(data || []));
+      if (!data || data.length < 1000) break;
+    }
+  }
+
+  const bySession = {};
+  for (const r of signups) (bySession[r.session_id] ||= []).push(r);
+  const byUser = {};
+  for (const s of sessions) {
+    const main = (bySession[s.id] || []).slice(0, s.max_spots ?? 12);
+    const present = main.filter((r) => !r.absent);
+    const amount = perPersonOf(s.cost, present.length);
+    for (const r of present) {
+      if (!r.user_id) continue;
+      (byUser[r.user_id] ||= []).push({ signupId: r.id, startsAt: s.starts_at, location: s.location, amount, paid: !!r.paid });
+    }
+  }
+  return byUser;
+}
+
+function UserStatsModal({ user, games, closing, onClose, onToggle, busyId }) {
+  const closeRef = useRef(null);
+  useEffect(() => {
+    if (closing) return undefined;
+    closeRef.current?.focus();
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [closing, onClose]);
+
+  const paidGames = games.filter((g) => g.paid);
+  const unpaidGames = games.filter((g) => !g.paid);
+  const unpaidSum = unpaidGames.reduce((sum, g) => sum + g.amount, 0);
+  const list = (items) => (items.length ? items.map((g) => shortDate(g.startsAt)).join(', ') : 'brak');
+
+  return createPortal((
+    <div className={`adm-overlay ${closing ? 'is-closing' : ''}`} role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <section className="adm-modal adm-stats" role="dialog" aria-modal="true" aria-labelledby="stats-name">
+        <header className="adm-stats-head">
+          <span className={`adm-stats-av ${user.avatar_url ? 'has-img' : ''}`} aria-hidden="true">
+            {user.avatar_url ? <img src={user.avatar_url} alt="" width="44" height="44" referrerPolicy="no-referrer" /> : initialsOf(user.nick)}
+          </span>
+          <div className="adm-stats-who">
+            <h2 id="stats-name">{user.nick}</h2>
+            <span className="adm-muted">{user.email}</span>
+          </div>
+          <button ref={closeRef} type="button" className="adm-loc-btn adm-loc-cancel" onClick={onClose} aria-label="Zamknij podsumowanie gracza"><IconClose /></button>
+        </header>
+
+        <div className="adm-stats-body">
+          <div className="adm-between adm-stats-cols"><span>Obecność na treningach</span><span>Status płatności</span></div>
+          {games.length ? (
+            <div className="adm-stats-list">
+              {games.map((g) => {
+                const p = parts(g.startsAt);
+                return (
+                  <div key={g.signupId} className="adm-stats-row">
+                    <div className="adm-who">
+                      <span className="adm-stats-date">{shortDate(g.startsAt)} · {p.weekday}</span>
+                      <span className="adm-muted adm-tab">20:00{g.location ? ` · ${g.location}` : ''} · {money(g.amount)}</span>
+                    </div>
+                    <button
+                      type="button" className={`adm-pay ${g.paid ? 'is-paid' : ''}`} disabled={busyId === g.signupId}
+                      onClick={() => onToggle(g)} aria-pressed={g.paid}
+                      aria-label={g.paid ? `Opłacony (${shortDate(g.startsAt)}). Kliknij, aby cofnąć.` : `Nieopłacony (${shortDate(g.startsAt)}). Kliknij, aby oznaczyć jako opłacony.`}
+                    >
+                      {g.paid ? <IconCheck /> : <IconClock />}{g.paid ? 'Opłacony' : 'Nieopłacony'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : <p className="adm-muted adm-stats-empty">Gracz nie był jeszcze obecny na żadnym zakończonym treningu.</p>}
+        </div>
+
+        <footer className="adm-stats-foot">
+          <div className="adm-between"><strong>Treningów łącznie</strong><span className="adm-stats-total">{games.length}</span></div>
+          <div className="adm-stats-split">
+            <div><span>Opłacone ({paidGames.length}):</span><span>{list(paidGames)}</span></div>
+            <div className={unpaidGames.length ? 'is-due' : ''}><span>Nieopłacone ({unpaidGames.length}):</span><span>{list(unpaidGames)}{unpaidGames.length ? ` · ${money(unpaidSum)}` : ''}</span></div>
+          </div>
+        </footer>
+      </section>
+    </div>
+  ), document.body);
+}
+
 function UsersTab({ meId }) {
   const [users, setUsers] = useState(null);
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
+  const [games, setGames] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const [payBusy, setPayBusy] = useState('');
+  const [toast, setToast] = useState('');
+  const toastTimer = useRef(null);
+  const [toastShown, toastClosing] = usePresence(toast);
 
   const load = useCallback(async () => {
     const { data, error: e } = await supabase.rpc('admin_list_users');
-    if (e) setError(e.message); else { setError(''); setUsers(data || []); }
+    if (e) { setError(e.message); return; }
+    setError('');
+    const list = data || [];
+    const ids = list.map((u) => u.id);
+    let avatars = {};
+    if (ids.length) {
+      const { data: people } = await supabase.from('profiles').select('id, avatar_url').in('id', ids);
+      avatars = Object.fromEntries((people || []).map((p) => [p.id, p.avatar_url]));
+    }
+    setUsers(list.map((u) => ({ ...u, avatar_url: avatars[u.id] || null })));
   }, []);
-  useEffect(() => { load(); }, [load]);
+
+  const loadGames = useCallback(async () => {
+    try { setGames(await loadAttendance()); } catch (e) { setError(e.message); setGames({}); }
+  }, []);
+
+  useEffect(() => { load(); loadGames(); }, [load, loadGames]);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  const selected = useMemo(() => (users || []).find((u) => u.id === selectedId) || null, [users, selectedId]);
+  const [modalUser, modalClosing] = usePresence(selected);
+  const close = useCallback(() => setSelectedId(null), []);
+
+  function showToast(text) {
+    setToast(text);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(''), 3000);
+  }
 
   async function toggle(u) {
     setBusyId(u.id); setError('');
@@ -581,31 +730,63 @@ function UsersTab({ meId }) {
     if (e) setError(e.message); else load();
   }
 
+  async function togglePaid(user, game) {
+    const paid = !game.paid;
+    setPayBusy(game.signupId);
+    const { error: e } = await supabase.from('signups').update({ paid }).eq('id', game.signupId);
+    setPayBusy('');
+    if (e) { showToast(`Nie udało się zapisać: ${e.message}`); return; }
+    setGames((all) => ({ ...all, [user.id]: (all[user.id] || []).map((g) => (g.signupId === game.signupId ? { ...g, paid } : g)) }));
+    showToast(`${user.nick} (${shortDate(game.startsAt)}): ${paid ? 'oznaczono jako opłacony' : 'oznaczono jako nieopłacony'}.`);
+  }
+
   const q = query.trim().toLowerCase();
   const shown = (users || []).filter((u) => !q || `${u.nick} ${u.email}`.toLowerCase().includes(q));
 
   return (
     <div className="adm-manage">
-      <div className="adm-between"><h1>użytkownicy</h1><span className="adm-muted adm-tab">{users ? `${users.length} kont` : ''}</span></div>
+      <div className="adm-between">
+        <div>
+          <h1>użytkownicy</h1>
+          <p className="adm-muted">Kliknij wiersz gracza, aby zobaczyć podsumowanie jego obecności i płatności.</p>
+        </div>
+        <span className="adm-muted adm-tab">{users ? `${users.length} kont` : ''}</span>
+      </div>
       <label className="adm-label" htmlFor="users-search">Szukaj po nicku lub e-mailu</label>
       <input id="users-search" className="adm-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
       {error && <div className="adm-msg" role="alert">{error}</div>}
       {!users ? <p className="adm-muted">Ładowanie użytkowników…</p> : (
         <div className="adm-card adm-users">
-          {shown.map((u) => (
-            <div key={u.id} className={`adm-row ${u.blocked ? 'is-absent' : ''}`}>
-              <div className="adm-who">
-                <div className="adm-name"><span>{u.nick}</span>{u.role === 'admin' && <em className="adm-guest">Admin</em>}{u.blocked && <em className="adm-guest">Zablokowany</em>}</div>
-                <span className="adm-muted">{u.email}</span>
+          {shown.map((u) => {
+            const mine = games?.[u.id] || [];
+            const unpaid = mine.filter((g) => !g.paid).length;
+            return (
+              <div key={u.id} className={`adm-row adm-user-row ${u.blocked ? 'is-absent' : ''} ${selectedId === u.id ? 'is-selected' : ''}`} onClick={() => setSelectedId(u.id)}>
+                <button type="button" className="adm-user-open" onClick={(e) => { e.stopPropagation(); setSelectedId(u.id); }} aria-haspopup="dialog" aria-label={`Pokaż podsumowanie: ${u.nick}`}>
+                  <span className="adm-who">
+                    <span className="adm-name"><span>{u.nick}</span>{u.role === 'admin' && <em className="adm-guest">Admin</em>}{u.blocked && <em className="adm-guest">Zablokowany</em>}</span>
+                    <span className="adm-muted">{u.email}</span>
+                  </span>
+                </button>
+                <div className="adm-user-side">
+                  {games && <span className="adm-user-count adm-tab">{mine.length} {plural(mine.length)}{unpaid ? ` · ${unpaid} nieopł.` : ''}</span>}
+                  {u.id !== meId && (
+                    <button className="adm-btn" type="button" disabled={busyId === u.id} onClick={(e) => { e.stopPropagation(); toggle(u); }}>{u.blocked ? 'Odblokuj' : 'Zablokuj'}</button>
+                  )}
+                </div>
               </div>
-              {u.id !== meId && (
-                <button className="adm-btn" type="button" disabled={busyId === u.id} onClick={() => toggle(u)}>{u.blocked ? 'Odblokuj' : 'Zablokuj'}</button>
-              )}
-            </div>
-          ))}
+            );
+          })}
           {!shown.length && <p className="adm-muted">Brak wyników.</p>}
         </div>
       )}
+      {modalUser && (
+        <UserStatsModal
+          user={modalUser} games={games?.[modalUser.id] || []} closing={modalClosing}
+          onClose={close} onToggle={(g) => togglePaid(modalUser, g)} busyId={payBusy}
+        />
+      )}
+      {toastShown && <div className={`adm-toast ${toastClosing ? 'is-closing' : ''}`} role="status">{toastShown}</div>}
     </div>
   );
 }

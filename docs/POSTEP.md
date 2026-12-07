@@ -66,6 +66,10 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
   - *Użytkownicy*: lista kont z e-mailami (`admin_list_users`) i
     blokowanie/odblokowanie (w aplikacji przez `admin_set_blocked` po id
     użytkownika z listy) (PR #15).
+    Kliknięcie wiersza gracza otwiera okno statystyk: zakończone treningi, na
+    których był obecny na liście głównej, kwota i status płatności
+    („Nieopłacony” ↔ „Opłacony”, zmienia `signups.paid`), na dole „Treningów
+    łącznie” i podział na opłacone / nieopłacone. Bez zmian w bazie.
 - **Okno blokady konta** w `components/Shell.js` (PR #8).
 - **Animacje okien**: wejście 240 ms i wyjście 150 ms (tokeny `--t-enter`,
   `--t-exit`) dla wszystkich okien, toastu, notki „Dodany przez” i rozliczeń

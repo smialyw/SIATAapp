@@ -280,3 +280,27 @@
   .adm-pay:not(:disabled):not(.is-paid):hover{background:color-mix(in srgb,#8F003F 88%,#FFD9DF);border-color:#FF85A4}
   [data-theme=light] .adm-pay:not(:disabled):not(.is-paid):hover{background:color-mix(in srgb,#FFD9DF 85%,#8F003F);border-color:#8F003F}
 }
+
+/* ---- Aktualny tydzień: „Ostatnio wypisani” pod listą (prototyp „Wypisani — Wariant 1”) ---- */
+.adm-left{display:flex;flex-direction:column;gap:8px;margin-top:8px;animation:reveal-in var(--t-enter)}
+.adm-left-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4px}
+.adm-page .adm-left-head h3{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-lex);font-size:11px;line-height:14px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--tv)}
+.adm-left-head h3 svg{width:14px;height:14px;flex:0 0 auto}
+.adm-left-row{justify-content:space-between;gap:12px}
+.adm-left-row .adm-name{min-width:0}
+.adm-left-row:last-child{border-bottom:0}
+.adm-left-time{flex:0 0 auto;white-space:nowrap}
+/* Plakietka „Wypis <6h”: różowy tertiary jak „Nieopłacony” w statystykach */
+.adm-late{font-style:normal;flex:0 0 auto;padding:2px 8px;border-radius:var(--r-sm);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px;background:#8F003F;color:#FFD9DF;border:1px solid rgba(255,133,164,.4);white-space:nowrap}
+[data-theme=light] .adm-late{background:#FFD9DF;color:#8F003F;border-color:rgba(143,0,63,.3)}
+@media(max-width:899px){.adm-late-long{display:none}}
+
+/* Statystyki gracza: „Treningów łącznie” i „Wypisał się” obok siebie */
+.adm-stats-totals{display:grid;grid-template-columns:1fr;gap:10px}
+.adm-stats-totals.has-two{grid-template-columns:1fr 1fr;gap:24px}
+.adm-stats-totals.has-two > div + div{padding-left:24px;border-left:1px solid var(--line)}
+@media(max-width:640px){
+  .adm-stats-totals.has-two{grid-template-columns:1fr;gap:10px}
+  .adm-stats-totals.has-two > div + div{padding-left:0;border-left:0;padding-top:10px;border-top:1px solid var(--line)}
+}
+@media (hover:hover) and (pointer:fine){.adm-rows>.adm-left-row:hover{background:transparent}}

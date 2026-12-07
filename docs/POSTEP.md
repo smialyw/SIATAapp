@@ -67,6 +67,10 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
     blokowanie/odblokowanie (w aplikacji przez `admin_set_blocked` po id
     użytkownika z listy) (PR #15).
 - **Okno blokady konta** w `components/Shell.js` (PR #8).
+- **Animacje okien**: wejście 240 ms i wyjście 150 ms (tokeny `--t-enter`,
+  `--t-exit`) dla wszystkich okien, toastu, notki „Dodany przez” i rozliczeń
+  poprzednich tygodni. Wspólny hook `usePresence` w `lib/usePresence.js`
+  trzyma element w DOM do końca animacji (klasa `.is-closing`).
 
 ### Baza Supabase (kopie w `supabase/migrations/`, wszystkie oznaczone jako zastosowane)
 

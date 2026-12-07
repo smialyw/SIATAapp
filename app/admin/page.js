@@ -7,6 +7,7 @@ import { useAuth } from '../../components/Shell';
 import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose, IconCircle } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
+import { closeDetailsSmoothly, usePresence } from '../../lib/usePresence';
 
 const WARSAW = 'Europe/Warsaw';
 const RESERVE = 5;
@@ -112,6 +113,8 @@ function SessionCard({ item, roster, onChanged }) {
   const [saved, setSaved] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [noteOpen, setNoteOpen] = useState(false);
+  const [cancelShown, cancelClosing] = usePresence(cancelOpen);
+  const [noteShown, noteClosing] = usePresence(noteOpen);
   const [reason, setReason] = useState('');
   const cancelled = item.status === 'cancelled';
   const p = parts(item.starts_at);
@@ -181,8 +184,8 @@ function SessionCard({ item, roster, onChanged }) {
         )}
       </div>
 
-      {noteOpen && createPortal((
-        <div className="adm-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setNoteOpen(false); }}>
+      {noteShown && createPortal((
+        <div className={`adm-overlay ${noteClosing ? 'is-closing' : ''}`} role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setNoteOpen(false); }}>
           <section className="adm-modal" role="dialog" aria-modal="true" aria-labelledby={`note-t-${item.id}`}>
             <h2 id={`note-t-${item.id}`}>Notatka do treningu</h2>
             <p className="adm-muted">Notatka pokazuje się graczom w pasku INFO. Zostaw puste, aby ją usunąć.</p>
@@ -195,8 +198,8 @@ function SessionCard({ item, roster, onChanged }) {
         </div>
       ), document.body)}
 
-      {cancelOpen && createPortal((
-        <div className="adm-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setCancelOpen(false); }}>
+      {cancelShown && createPortal((
+        <div className={`adm-overlay ${cancelClosing ? 'is-closing' : ''}`} role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setCancelOpen(false); }}>
           <section className="adm-modal" role="dialog" aria-modal="true" aria-labelledby={`cancel-${item.id}`}>
             <h2 id={`cancel-${item.id}`}>Odwołać trening?</h2>
             <p className="adm-muted">Powód odwołania jest wymagany i zobaczą go gracze.</p>
@@ -332,7 +335,7 @@ function ArchiveItem({ item }) {
 
   return (
     <details className="adm-card adm-archive" onToggle={open}>
-      <summary>
+      <summary onClick={closeDetailsSmoothly}>
         <div>
           <h3>{p.weekday} · {p.date}</h3>
           <span className="adm-muted">{cancelled ? 'Odwołany' : `Koszt: ${item.cost ?? 0} zł${rows ? ` · ${money(per)}/os.` : ''}`}</span>
@@ -363,6 +366,7 @@ function ArchiveItem({ item }) {
 
 function PauseNext({ item, onChanged }) {
   const [open, setOpen] = useState(false);
+  const [shown, closing] = usePresence(open);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -389,8 +393,8 @@ function PauseNext({ item, onChanged }) {
         <button className="adm-btn" type="button" disabled={busy} onClick={() => setOpen(true)}>Wstrzymaj następny trening {p.date}</button>
       )}
       {error && <div className="adm-msg" role="alert">{error}</div>}
-      {open && createPortal((
-        <div className="adm-overlay" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
+      {shown && createPortal((
+        <div className={`adm-overlay ${closing ? 'is-closing' : ''}`} role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
           <section className="adm-modal" role="dialog" aria-modal="true" aria-labelledby={`pause-${item.id}`}>
             <h2 id={`pause-${item.id}`}>Wstrzymać trening {label}?</h2>
             <p className="adm-muted">Powód jest wymagany i zobaczą go gracze.</p>
@@ -415,6 +419,7 @@ function WeeklyCard({ title, day, current, onChanged }) {
   const [locBusy, setLocBusy] = useState(false);
   const [toast, setToast] = useState('');
   const toastTimer = useRef(null);
+  const [toastShown, toastClosing] = usePresence(toast);
   const [note, setNote] = useState(current?.note ?? '');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -497,7 +502,7 @@ function WeeklyCard({ title, day, current, onChanged }) {
         </div>
         {error && <div className="adm-msg" role="alert">{error}</div>}
         {saved && <div className="adm-msg" role="status">Zapisano.</div>}
-        {toast && <div className="adm-toast" role="status">{toast}</div>}
+        {toastShown && <div className={`adm-toast ${toastClosing ? 'is-closing' : ''}`} role="status">{toastShown}</div>}
         <div className="adm-end"><button className="adm-btn adm-btn-save" type="button" disabled={busy} onClick={save}>Zapisz</button></div>
       </div>
     </article>

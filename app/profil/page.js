@@ -5,6 +5,7 @@ import { IconPencil, IconShield } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../components/Shell';
 import AvatarCropper from '../../components/AvatarCropper';
+import { usePresence } from '../../lib/usePresence';
 import { loadAvatar, removeAvatar, renderAvatar, uploadAvatarBlob } from '../../lib/avatar';
 import './profil.css';
 
@@ -14,6 +15,7 @@ export default function Profil() {
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarError, setAvatarError] = useState('');
   const [cropBitmap, setCropBitmap] = useState(null);
+  const [cropShown, cropClosing] = usePresence(cropBitmap);
   const router = useRouter();
   const [theme, setTheme] = useState('dark');
 
@@ -109,7 +111,7 @@ export default function Profil() {
           </div>
         </div>
       </div>
-      {cropBitmap && <AvatarCropper bitmap={cropBitmap} busy={avatarBusy} onCancel={closeCrop} onSave={saveCrop} />}
+      {cropShown && <AvatarCropper bitmap={cropShown} closing={cropClosing} busy={avatarBusy} onCancel={closeCrop} onSave={saveCrop} />}
     </section>
   );
 }

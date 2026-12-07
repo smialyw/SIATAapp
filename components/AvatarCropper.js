@@ -5,7 +5,7 @@ import { clampOffset, drawAvatar } from '../lib/avatar';
 const BOX = 256;
 
 // Proste kadrowanie awatara: przeciągnij zdjęcie, zmień powiększenie suwakiem lub strzałkami.
-export default function AvatarCropper({ bitmap, busy, onCancel, onSave }) {
+export default function AvatarCropper({ bitmap, busy, closing = false, onCancel, onSave }) {
   const canvas = useRef(null);
   const drag = useRef(null);
   const [zoom, setZoom] = useState(1);
@@ -21,7 +21,7 @@ export default function AvatarCropper({ bitmap, busy, onCancel, onSave }) {
   };
 
   return (
-    <div className="crop-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onCancel(); }}>
+    <div className={`crop-backdrop ${closing ? 'is-closing' : ''}`} role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onCancel(); }}>
       <section className="crop-modal" role="dialog" aria-modal="true" aria-labelledby="crop-title">
         <h2 id="crop-title">Kadruj zdjęcie</h2>
         <p className="crop-hint">Przeciągnij zdjęcie, aby ustawić kadr. Suwakiem zmienisz powiększenie.</p>

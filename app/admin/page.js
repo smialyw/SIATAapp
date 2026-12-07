@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../../components/Shell';
-import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose, IconCircle } from '../../components/Icons';
+import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose, IconCircle, IconClock, IconUserMinus } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
 import { closeDetailsSmoothly, usePresence } from '../../lib/usePresence';
@@ -29,6 +29,30 @@ function plural(n) {
   return 'treningów';
 }
 
+function people(n) {
+  if (n === 1) return 'osoba';
+  const last = n % 10;
+  if (last >= 2 && last <= 4 && !(n % 100 >= 12 && n % 100 <= 14)) return 'osoby';
+  return 'osób';
+}
+
+const LATE_MINUTES = 6 * 60; // wypis krócej niż 6 h przed treningiem
+
+function dayKey(d) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: WARSAW, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+}
+
+/* „dziś, 18:15”, „wczoraj, 21:05”, a starsze „5 gru, 9:40” (czas warszawski). */
+function whenLeft(iso) {
+  const d = new Date(iso);
+  const time = new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, hour: '2-digit', minute: '2-digit' }).format(d);
+  const now = new Date();
+  if (dayKey(d) === dayKey(now)) return `dziś, ${time}`;
+  if (dayKey(d) === dayKey(new Date(now.getTime() - 864e5))) return `wczoraj, ${time}`;
+  const date = new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, day: 'numeric', month: 'short' }).format(d).replace('.', '');
+  return `${date}, ${time}`;
+}
+
 function money(value) {
   return `${(Math.round(value * 100) / 100).toFixed(2).replace('.', ',')} zł`;
 }
@@ -46,6 +70,7 @@ const SESSION_FIELDS = 'id, starts_at, status, max_spots, cost, location, note, 
 
 function useRoster(item) {
   const [rows, setRows] = useState([]);
+  const [left, setLeft] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -58,13 +83,29 @@ function useRoster(item) {
       .is('left_at', null)
       .order('signed_at', { ascending: true });
     if (loadError) { setError(loadError.message); setLoading(false); return; }
-    const ids = [...new Set((data || []).map((r) => r.user_id).filter(Boolean))];
+    // Log wypisów czyta tylko administrator. Gdy tabeli jeszcze nie ma (migracja
+    // nie zastosowana), sekcja „Ostatnio wypisani” po prostu się nie pokazuje.
+    const { data: leftData } = await supabase.from('signup_leaves')
+      .select('id, user_id, guest_name, left_at, minutes_before')
+      .eq('session_id', item.id).eq('removed_by_admin', false)
+      .order('left_at', { ascending: false });
+    const ids = [...new Set([...(data || []), ...(leftData || [])].map((r) => r.user_id).filter(Boolean))];
     let nicks = {};
     if (ids.length) {
       const { data: people } = await supabase.from('profiles').select('id, nick').in('id', ids);
       nicks = Object.fromEntries((people || []).map((p) => [p.id, p.nick]));
     }
+    const active = new Set((data || []).map((r) => r.user_id).filter(Boolean));
+    const seen = new Set();
+    // Najnowszy wypis każdego gracza; kto zapisał się ponownie, nie jest już „wypisany”.
+    const recent = (leftData || []).filter((r) => {
+      const key = r.user_id || `g:${r.guest_name}`;
+      if (seen.has(key) || (r.user_id && active.has(r.user_id))) return false;
+      seen.add(key);
+      return true;
+    });
     setRows((data || []).map((r) => ({ ...r, name: r.guest_name || nicks[r.user_id] || 'Użytkownik' })));
+    setLeft(recent.map((r) => ({ ...r, name: r.guest_name || nicks[r.user_id] || 'Użytkownik' })));
     setError('');
     setLoading(false);
   }, [item.id]);
@@ -88,7 +129,7 @@ function useRoster(item) {
   }
 
   return {
-    loading, error, busy, main, reserve, limit, present, paid, perPerson, collected,
+    loading, error, busy, main, reserve, left, limit, present, paid, perPerson, collected,
     full: rows.length >= limit + RESERVE,
     patch: (id, values) => run(() => supabase.from('signups').update(values).eq('id', id)),
     remove: (r) => run(() => supabase.rpc('admin_remove_signup', { p_signup: r.id })),
@@ -252,6 +293,33 @@ function PlayerRow({ r, index, roster }) {
   );
 }
 
+function RecentLeaves({ left }) {
+  if (!left.length) return null;
+  return (
+    <div className="adm-left" aria-label="Ostatnio wypisani">
+      <div className="adm-left-head">
+        <h3><IconUserMinus />Ostatnio wypisani</h3>
+        <span className="adm-muted adm-tab">{left.length} {people(left.length)}</span>
+      </div>
+      <div className="adm-card adm-rows">
+        {left.map((r) => {
+          const late = r.minutes_before != null && r.minutes_before < LATE_MINUTES;
+          return (
+            <div key={r.id} className="adm-row adm-left-row">
+              <div className="adm-name">
+                <span>{r.name}</span>
+                {r.guest_name && <em className="adm-guest">Gość</em>}
+                {late && <em className="adm-late" title="Wypisał się mniej niż 6 godzin przed treningiem"><span className="adm-late-long">Wypis </span>&lt;6h</em>}
+              </div>
+              <span className="adm-muted adm-tab adm-left-time">{whenLeft(r.left_at)}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function Roster({ roster, itemId }) {
   const [guest, setGuest] = useState('');
   const { loading, error, busy, main, reserve, limit, full } = roster;
@@ -278,6 +346,8 @@ function Roster({ roster, itemId }) {
           <button className="adm-btn adm-btn-add adm-btn-icon" type="submit" disabled={busy || full}><IconUserPlus />+ Dodaj gracza</button>
         </form>
       </div>
+
+      <RecentLeaves left={roster.left} />
 
       {!!reserve.length && (
         <>
@@ -562,17 +632,191 @@ function ManageDay({ title, day, current, next, onChanged }) {
   );
 }
 
+/* ---------- użytkownicy: statystyki obecności i płatności ---------- */
+
+function shortDate(iso) {
+  return new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, day: 'numeric', month: 'short' }).format(new Date(iso)).replace('.', '');
+}
+
+function initialsOf(value = '?') {
+  return value.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase() || '?';
+}
+
+/* Liczy treningi, na których gracz był obecny: trening już się odbył i nie został
+   odwołany, gracz był na liście głównej (pierwsze max_spots zapisów) i nie oznaczono
+   go jako nieobecnego. Kwota = koszt / obecni z listy głównej (rezerwa nie płaci). */
+async function loadAttendance() {
+  const { data: sessions, error } = await supabase.from('sessions')
+    .select('id, starts_at, max_spots, cost, location, status')
+    .lt('starts_at', new Date().toISOString()).neq('status', 'cancelled')
+    .order('starts_at', { ascending: false });
+  if (error) throw error;
+  if (!sessions?.length) return {};
+
+  const signups = [];
+  const ids = sessions.map((s) => s.id);
+  for (let i = 0; i < ids.length; i += 100) {
+    for (let from = 0; ; from += 1000) {
+      const { data, error: e } = await supabase.from('signups')
+        .select('id, session_id, user_id, signed_at, absent, paid')
+        .in('session_id', ids.slice(i, i + 100)).is('left_at', null)
+        .order('signed_at', { ascending: true }).order('id', { ascending: true })
+        .range(from, from + 999);
+      if (e) throw e;
+      signups.push(...(data || []));
+      if (!data || data.length < 1000) break;
+    }
+  }
+
+  const bySession = {};
+  for (const r of signups) (bySession[r.session_id] ||= []).push(r);
+  const byUser = {};
+  for (const s of sessions) {
+    const main = (bySession[s.id] || []).slice(0, s.max_spots ?? 12);
+    const present = main.filter((r) => !r.absent);
+    const amount = perPersonOf(s.cost, present.length);
+    for (const r of present) {
+      if (!r.user_id) continue;
+      (byUser[r.user_id] ||= []).push({ signupId: r.id, startsAt: s.starts_at, location: s.location, amount, paid: !!r.paid });
+    }
+  }
+  return byUser;
+}
+
+function timesLabel(n) {
+  return `${n} ${n === 1 ? 'raz' : 'razy'}`;
+}
+
+/* Ile razy każdy gracz sam się wypisał (bez usunięć przez administratora).
+   Gdy logu jeszcze nie ma w bazie, zwraca null i licznik się nie pokazuje. */
+async function loadLeaveCounts() {
+  const counts = {};
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase.from('signup_leaves').select('user_id')
+      .eq('removed_by_admin', false).not('user_id', 'is', null)
+      .order('id', { ascending: true }).range(from, from + 999);
+    if (error) return null;
+    for (const r of data || []) counts[r.user_id] = (counts[r.user_id] || 0) + 1;
+    if (!data || data.length < 1000) break;
+  }
+  return counts;
+}
+
+function UserStatsModal({ user, games, leaves, closing, onClose, onToggle, busyId }) {
+  const closeRef = useRef(null);
+  useEffect(() => {
+    if (closing) return undefined;
+    closeRef.current?.focus();
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [closing, onClose]);
+
+  const paidGames = games.filter((g) => g.paid);
+  const unpaidGames = games.filter((g) => !g.paid);
+  const unpaidSum = unpaidGames.reduce((sum, g) => sum + g.amount, 0);
+  const list = (items) => (items.length ? items.map((g) => shortDate(g.startsAt)).join(', ') : 'brak');
+
+  return createPortal((
+    <div className={`adm-overlay ${closing ? 'is-closing' : ''}`} role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <section className="adm-modal adm-stats" role="dialog" aria-modal="true" aria-labelledby="stats-name">
+        <header className="adm-stats-head">
+          <span className={`adm-stats-av ${user.avatar_url ? 'has-img' : ''}`} aria-hidden="true">
+            {user.avatar_url ? <img src={user.avatar_url} alt="" width="44" height="44" referrerPolicy="no-referrer" /> : initialsOf(user.nick)}
+          </span>
+          <div className="adm-stats-who">
+            <h2 id="stats-name">{user.nick}</h2>
+            <span className="adm-muted">{user.email}</span>
+          </div>
+          <button ref={closeRef} type="button" className="adm-loc-btn adm-loc-cancel" onClick={onClose} aria-label="Zamknij podsumowanie gracza"><IconClose /></button>
+        </header>
+
+        <div className="adm-stats-body">
+          <div className="adm-between adm-stats-cols"><span>Obecność na treningach</span><span>Status płatności</span></div>
+          {games.length ? (
+            <div className="adm-stats-list">
+              {games.map((g) => {
+                const p = parts(g.startsAt);
+                return (
+                  <div key={g.signupId} className="adm-stats-row">
+                    <div className="adm-who">
+                      <span className="adm-stats-date">{shortDate(g.startsAt)} · {p.weekday}</span>
+                      <span className="adm-muted adm-tab">20:00{g.location ? ` · ${g.location}` : ''} · {money(g.amount)}</span>
+                    </div>
+                    <button
+                      type="button" className={`adm-pay ${g.paid ? 'is-paid' : ''}`} disabled={busyId === g.signupId}
+                      onClick={() => onToggle(g)} aria-pressed={g.paid}
+                      aria-label={g.paid ? `Opłacony (${shortDate(g.startsAt)}). Kliknij, aby cofnąć.` : `Nieopłacony (${shortDate(g.startsAt)}). Kliknij, aby oznaczyć jako opłacony.`}
+                    >
+                      {g.paid ? <IconCheck /> : <IconClock />}{g.paid ? 'Opłacony' : 'Nieopłacony'}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          ) : <p className="adm-muted adm-stats-empty">Gracz nie był jeszcze obecny na żadnym zakończonym treningu.</p>}
+        </div>
+
+        <footer className="adm-stats-foot">
+          <div className={`adm-stats-totals ${leaves == null ? '' : 'has-two'}`}>
+            <div className="adm-between"><strong>Treningów łącznie</strong><span className="adm-stats-total">{games.length}</span></div>
+            {leaves != null && (
+              <div className="adm-between"><strong>Wypisał się</strong><span className="adm-stats-total" aria-label={`Wypisał się: ${timesLabel(leaves)}`}>{timesLabel(leaves)}</span></div>
+            )}
+          </div>
+          <div className="adm-stats-split">
+            <div><span>Opłacone ({paidGames.length}):</span><span>{list(paidGames)}</span></div>
+            <div className={unpaidGames.length ? 'is-due' : ''}><span>Nieopłacone ({unpaidGames.length}):</span><span>{list(unpaidGames)}{unpaidGames.length ? ` · ${money(unpaidSum)}` : ''}</span></div>
+          </div>
+        </footer>
+      </section>
+    </div>
+  ), document.body);
+}
+
 function UsersTab({ meId }) {
   const [users, setUsers] = useState(null);
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
+  const [games, setGames] = useState(null);
+  const [leaveCounts, setLeaveCounts] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const [payBusy, setPayBusy] = useState('');
+  const [toast, setToast] = useState('');
+  const toastTimer = useRef(null);
+  const [toastShown, toastClosing] = usePresence(toast);
 
   const load = useCallback(async () => {
     const { data, error: e } = await supabase.rpc('admin_list_users');
-    if (e) setError(e.message); else { setError(''); setUsers(data || []); }
+    if (e) { setError(e.message); return; }
+    setError('');
+    const list = data || [];
+    const ids = list.map((u) => u.id);
+    let avatars = {};
+    if (ids.length) {
+      const { data: people } = await supabase.from('profiles').select('id, avatar_url').in('id', ids);
+      avatars = Object.fromEntries((people || []).map((p) => [p.id, p.avatar_url]));
+    }
+    setUsers(list.map((u) => ({ ...u, avatar_url: avatars[u.id] || null })));
   }, []);
-  useEffect(() => { load(); }, [load]);
+
+  const loadGames = useCallback(async () => {
+    try { setGames(await loadAttendance()); } catch (e) { setError(e.message); setGames({}); }
+  }, []);
+
+  useEffect(() => { load(); loadGames(); loadLeaveCounts().then(setLeaveCounts); }, [load, loadGames]);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  const selected = useMemo(() => (users || []).find((u) => u.id === selectedId) || null, [users, selectedId]);
+  const [modalUser, modalClosing] = usePresence(selected);
+  const close = useCallback(() => setSelectedId(null), []);
+
+  function showToast(text) {
+    setToast(text);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(''), 3000);
+  }
 
   async function toggle(u) {
     setBusyId(u.id); setError('');
@@ -581,31 +825,63 @@ function UsersTab({ meId }) {
     if (e) setError(e.message); else load();
   }
 
+  async function togglePaid(user, game) {
+    const paid = !game.paid;
+    setPayBusy(game.signupId);
+    const { error: e } = await supabase.from('signups').update({ paid }).eq('id', game.signupId);
+    setPayBusy('');
+    if (e) { showToast(`Nie udało się zapisać: ${e.message}`); return; }
+    setGames((all) => ({ ...all, [user.id]: (all[user.id] || []).map((g) => (g.signupId === game.signupId ? { ...g, paid } : g)) }));
+    showToast(`${user.nick} (${shortDate(game.startsAt)}): ${paid ? 'oznaczono jako opłacony' : 'oznaczono jako nieopłacony'}.`);
+  }
+
   const q = query.trim().toLowerCase();
   const shown = (users || []).filter((u) => !q || `${u.nick} ${u.email}`.toLowerCase().includes(q));
 
   return (
     <div className="adm-manage">
-      <div className="adm-between"><h1>użytkownicy</h1><span className="adm-muted adm-tab">{users ? `${users.length} kont` : ''}</span></div>
+      <div className="adm-between">
+        <div>
+          <h1>użytkownicy</h1>
+          <p className="adm-muted">Kliknij wiersz gracza, aby zobaczyć podsumowanie jego obecności i płatności.</p>
+        </div>
+        <span className="adm-muted adm-tab">{users ? `${users.length} kont` : ''}</span>
+      </div>
       <label className="adm-label" htmlFor="users-search">Szukaj po nicku lub e-mailu</label>
       <input id="users-search" className="adm-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
       {error && <div className="adm-msg" role="alert">{error}</div>}
       {!users ? <p className="adm-muted">Ładowanie użytkowników…</p> : (
         <div className="adm-card adm-users">
-          {shown.map((u) => (
-            <div key={u.id} className={`adm-row ${u.blocked ? 'is-absent' : ''}`}>
-              <div className="adm-who">
-                <div className="adm-name"><span>{u.nick}</span>{u.role === 'admin' && <em className="adm-guest">Admin</em>}{u.blocked && <em className="adm-guest">Zablokowany</em>}</div>
-                <span className="adm-muted">{u.email}</span>
+          {shown.map((u) => {
+            const mine = games?.[u.id] || [];
+            const unpaid = mine.filter((g) => !g.paid).length;
+            return (
+              <div key={u.id} className={`adm-row adm-user-row ${u.blocked ? 'is-absent' : ''} ${selectedId === u.id ? 'is-selected' : ''}`} onClick={() => setSelectedId(u.id)}>
+                <button type="button" className="adm-user-open" onClick={(e) => { e.stopPropagation(); setSelectedId(u.id); }} aria-haspopup="dialog" aria-label={`Pokaż podsumowanie: ${u.nick}`}>
+                  <span className="adm-who">
+                    <span className="adm-name"><span>{u.nick}</span>{u.role === 'admin' && <em className="adm-guest">Admin</em>}{u.blocked && <em className="adm-guest">Zablokowany</em>}</span>
+                    <span className="adm-muted">{u.email}</span>
+                  </span>
+                </button>
+                <div className="adm-user-side">
+                  {games && <span className="adm-user-count adm-tab">{mine.length} {plural(mine.length)}{unpaid ? ` · ${unpaid} nieopł.` : ''}</span>}
+                  {u.id !== meId && (
+                    <button className="adm-btn" type="button" disabled={busyId === u.id} onClick={(e) => { e.stopPropagation(); toggle(u); }}>{u.blocked ? 'Odblokuj' : 'Zablokuj'}</button>
+                  )}
+                </div>
               </div>
-              {u.id !== meId && (
-                <button className="adm-btn" type="button" disabled={busyId === u.id} onClick={() => toggle(u)}>{u.blocked ? 'Odblokuj' : 'Zablokuj'}</button>
-              )}
-            </div>
-          ))}
+            );
+          })}
           {!shown.length && <p className="adm-muted">Brak wyników.</p>}
         </div>
       )}
+      {modalUser && (
+        <UserStatsModal
+          user={modalUser} games={games?.[modalUser.id] || []} leaves={leaveCounts ? (leaveCounts[modalUser.id] || 0) : null} closing={modalClosing}
+          onClose={close} onToggle={(g) => togglePaid(modalUser, g)} busyId={payBusy}
+        />
+      )}
+      {toastShown && <div className={`adm-toast ${toastClosing ? 'is-closing' : ''}`} role="status">{toastShown}</div>}
     </div>
   );
 }

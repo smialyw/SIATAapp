@@ -9,7 +9,9 @@ export const IconUsers = () => <svg {...P}><circle cx="9" cy="8" r="4" /><path d
 export const IconCalendarX = () => <svg {...P}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M10 14l4 4M14 14l-4 4" /></svg>;
 export const IconNote = () => <svg {...P}><path d="M4 6h16M4 12h10M4 18h6M16 16l4-4 2 2-4 4h-2z" /></svg>;
 export const IconUserPlus = () => <svg {...P}><circle cx="10" cy="8" r="4" /><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6" /></svg>;
+export const IconUserMinus = () => <svg {...P}><circle cx="10" cy="8" r="4" /><path d="M3 20a7 7 0 0 1 14 0M16 11h6" /></svg>;
 export const IconPencil = () => <svg {...P}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="M13.5 6.5l4 4" /></svg>;
 export const IconCheck = () => <svg {...P}><path d="M5 12l5 5L20 7" /></svg>;
 export const IconCircle = () => <svg {...P}><circle cx="12" cy="12" r="7" /></svg>;
 export const IconClose = () => <svg {...P}><path d="M6 6l12 12M18 6L6 18" /></svg>;
+export const IconClock = () => <svg {...P}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>;

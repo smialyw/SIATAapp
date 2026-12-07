@@ -220,3 +220,87 @@
 }
 /* Okna renderowane do <body> (poza .adm-page), więc nagłówek ma własny styl */
 .adm-modal h2{font-family:var(--f-unb);font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.2px}
+
+/* ---- Użytkownicy: okno statystyk gracza (wg Stitch „Panel Admina — Użytkownicy (Statystyki gracza)”) ---- */
+.adm-user-row{cursor:pointer;gap:12px}
+.adm-user-row.is-selected{background:color-mix(in srgb,var(--tx) 6%,transparent)}
+.adm-user-open{flex:1;min-width:0;display:flex;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;border-radius:var(--r-sm)}
+.adm-user-open:focus-visible{outline:2px solid var(--tx);outline-offset:4px}
+.adm-user-side{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.adm-user-count{padding:4px 10px;border-radius:var(--r-sm);background:var(--bg);border:1px solid var(--line);color:var(--tv);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px;white-space:nowrap}
+[data-theme=light] .adm-user-count{background:rgba(254,252,246,.85)}
+@media(max-width:640px){.adm-user-row{flex-wrap:wrap}.adm-user-side{width:100%;justify-content:space-between}}
+
+.adm-modal.adm-stats{width:min(100%,576px);max-height:85vh;padding:0;gap:0;overflow:hidden}
+.adm-stats-head{display:flex;align-items:center;gap:14px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.adm-stats-av{width:44px;height:44px;flex:0 0 44px;border-radius:9999px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--pr);color:var(--onpr);font-family:var(--f-unb);font-size:14px;line-height:20px;font-weight:600}
+.adm-stats-av img{width:100%;height:100%;object-fit:cover}
+.adm-stats-who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.adm-stats-who h2,.adm-stats-who .adm-muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-stats-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:16px 24px}
+.adm-stats-cols{font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px;color:var(--tv);opacity:.75}
+.adm-stats-cols span:first-child{text-transform:uppercase;letter-spacing:.8px}
+.adm-stats-list{display:flex;flex-direction:column;border-radius:var(--r-lg);background:var(--bg);border:1px solid var(--line);overflow:hidden}
+[data-theme=light] .adm-stats-list{background:rgba(254,252,246,.85)}
+.adm-stats-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.adm-stats-row:last-child{border-bottom:0}
+.adm-stats-date{font-size:14px;line-height:20px;font-weight:500;color:var(--tx)}
+.adm-stats-empty{padding:8px 0}
+.adm-pay{position:relative;min-height:32px;padding:4px 12px;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-sm);font-family:inherit;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px;cursor:pointer;background:transparent;color:var(--tx);border:1px solid color-mix(in srgb,var(--tx) 45%,transparent);transition:transform var(--t-state),background-color var(--t-state),border-color var(--t-state),color var(--t-state)}
+.adm-pay::after{content:"";position:absolute;inset:-6px -2px}
+.adm-pay svg{width:15px;height:15px;flex:0 0 auto}
+.adm-pay.is-paid{background:var(--pr);color:var(--onpr);border-color:transparent}
+.adm-pay:not(:disabled):active{transform:scale(.96)}
+.adm-pay:disabled{opacity:.5;cursor:default}
+.adm-pay:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){
+  .adm-pay:not(:disabled):not(.is-paid):hover{background:color-mix(in srgb,var(--tx) 8%,transparent);border-color:var(--tx)}
+  .adm-pay.is-paid:not(:disabled):hover{background:color-mix(in srgb,var(--pr) 90%,var(--onpr))}
+  .adm-users>.adm-user-row.is-selected:hover{background:color-mix(in srgb,var(--tx) 6%,transparent)}
+}
+.adm-stats-foot{display:flex;flex-direction:column;gap:10px;padding:16px 24px;border-top:1px solid var(--line);background:#1B3133}
+[data-theme=light] .adm-stats-foot{background:#F4EFE6}
+.adm-stats-foot strong{font-size:14px;line-height:20px;font-weight:600}
+.adm-stats-total{font-family:var(--f-unb);font-size:18px;line-height:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.adm-stats-split{display:flex;flex-direction:column;gap:6px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;line-height:16px}
+.adm-stats-split div{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.adm-stats-split span:first-child{flex:0 0 auto;font-weight:500;color:var(--tv)}
+.adm-stats-split span:last-child{text-align:right;color:var(--tx)}
+.adm-stats-split .is-due span{color:var(--tx);font-weight:600}
+@media(max-width:640px){
+  .adm-stats-head,.adm-stats-body,.adm-stats-foot{padding-left:16px;padding-right:16px}
+  .adm-stats-row{padding:12px}
+}
+/* „Nieopłacony” na różowo jak w Stitch (kolor tertiary), w obu motywach */
+.adm-pay:not(.is-paid){background:#8F003F;color:#FFD9DF;border-color:rgba(255,133,164,.4)}
+[data-theme=light] .adm-pay:not(.is-paid){background:#FFD9DF;color:#8F003F;border-color:rgba(143,0,63,.3)}
+.adm-stats-split .is-due span{color:#FF85A4}
+[data-theme=light] .adm-stats-split .is-due span{color:#8F003F}
+@media (hover:hover) and (pointer:fine){
+  .adm-pay:not(:disabled):not(.is-paid):hover{background:color-mix(in srgb,#8F003F 88%,#FFD9DF);border-color:#FF85A4}
+  [data-theme=light] .adm-pay:not(:disabled):not(.is-paid):hover{background:color-mix(in srgb,#FFD9DF 85%,#8F003F);border-color:#8F003F}
+}
+
+/* ---- Aktualny tydzień: „Ostatnio wypisani” pod listą (prototyp „Wypisani — Wariant 1”) ---- */
+.adm-left{display:flex;flex-direction:column;gap:8px;margin-top:8px;animation:reveal-in var(--t-enter)}
+.adm-left-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4px}
+.adm-page .adm-left-head h3{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-lex);font-size:11px;line-height:14px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--tv)}
+.adm-left-head h3 svg{width:14px;height:14px;flex:0 0 auto}
+.adm-left-row{justify-content:space-between;gap:12px}
+.adm-left-row .adm-name{min-width:0}
+.adm-left-row:last-child{border-bottom:0}
+.adm-left-time{flex:0 0 auto;white-space:nowrap}
+/* Plakietka „Wypis <6h”: różowy tertiary jak „Nieopłacony” w statystykach */
+.adm-late{font-style:normal;flex:0 0 auto;padding:2px 8px;border-radius:var(--r-sm);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px;background:#8F003F;color:#FFD9DF;border:1px solid rgba(255,133,164,.4);white-space:nowrap}
+[data-theme=light] .adm-late{background:#FFD9DF;color:#8F003F;border-color:rgba(143,0,63,.3)}
+@media(max-width:899px){.adm-late-long{display:none}}
+
+/* Statystyki gracza: „Treningów łącznie” i „Wypisał się” obok siebie */
+.adm-stats-totals{display:grid;grid-template-columns:1fr;gap:10px}
+.adm-stats-totals.has-two{grid-template-columns:1fr 1fr;gap:24px}
+.adm-stats-totals.has-two > div + div{padding-left:24px;border-left:1px solid var(--line)}
+@media(max-width:640px){
+  .adm-stats-totals.has-two{grid-template-columns:1fr;gap:10px}
+  .adm-stats-totals.has-two > div + div{padding-left:0;border-left:0;padding-top:10px;border-top:1px solid var(--line)}
+}
+@media (hover:hover) and (pointer:fine){.adm-rows>.adm-left-row:hover{background:transparent}}

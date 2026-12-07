@@ -66,6 +66,10 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
   - *Użytkownicy*: lista kont z e-mailami (`admin_list_users`) i
     blokowanie/odblokowanie (w aplikacji przez `admin_set_blocked` po id
     użytkownika z listy) (PR #15).
+    Kliknięcie wiersza gracza otwiera okno statystyk: zakończone treningi, na
+    których był obecny na liście głównej, kwota i status płatności
+    („Nieopłacony” ↔ „Opłacony”, zmienia `signups.paid`), na dole „Treningów
+    łącznie” i podział na opłacone / nieopłacone. Bez zmian w bazie.
 - **Okno blokady konta** w `components/Shell.js` (PR #8).
 - **Animacje okien**: wejście 240 ms i wyjście 150 ms (tokeny `--t-enter`,
   `--t-exit`) dla wszystkich okien, toastu, notki „Dodany przez” i rozliczeń
@@ -86,6 +90,18 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
   `generate_sessions(4)`, czyli terminy tworzą się same.
 - Zablokowani nie czytają list (`blocked_users_no_read`).
 - Bucket `avatars` i polityki (ADR 0014).
+
+## Log wypisów (PR w toku, migracja NIE zastosowana)
+
+- Tabela `signup_leaves` (zapis, trening, gracz/gość, `left_at`, `was_main`,
+  `minutes_before`, `removed_by_admin`), wypełniana triggerem na `signups`
+  przy ustawieniu `left_at`, czyli przez `leave_session` i `admin_remove_signup`.
+  Czyta tylko administrator. Migracja: `supabase/migrations/20261207_signup_leaves.sql`
+  (z uzupełnieniem starszych wypisów). Czeka na „zastosuj” właściciela.
+- Panel admina, *Aktualny tydzień*: sekcja „Ostatnio wypisani” pod listą główną
+  (bez usunięć przez admina; kto zapisał się ponownie, znika z sekcji),
+  plakietka „Wypis <6h” (na telefonie „<6h”).
+- Okno statystyk gracza: „Wypisał się: N razy” obok „Treningów łącznie”.
 
 ## Wycofane
 

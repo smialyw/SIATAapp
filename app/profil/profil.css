@@ -57,8 +57,6 @@
 /* 7: edycja awatara z obszarem klikania 44 px */
 .profil-edit::after{content:"";position:absolute;inset:-9px}
 /* 10: wejście okna kadrowania */
-.crop-backdrop{animation:fade-in var(--t-enter)}
-.crop-modal{animation:surface-in var(--t-enter)}
 /* 16: przełącznik motywu Ciemny | Jasny z przesuwanym wskaźnikiem (surface-enter 240 ms) */
 .profil-seg{position:relative;flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:var(--r-lg);background:var(--nav);border:1px solid var(--navb)}
 .profil-seg-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:var(--r-md);background:var(--sec);transition:transform var(--t-enter),background-color var(--t-state)}

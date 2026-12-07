@@ -152,7 +152,7 @@
   .adm-day-off{display:flex}
   .adm-page.has-dayswitch{padding-bottom:0}
 }
-@media(min-width:900px){.adm-rows,.adm-users{padding:0}}
+@media(min-width:900px){.adm-rows,.adm-users{padding:0;gap:0}}
 @media(max-width:899px){
   .adm-tabs{gap:6px;overflow:hidden}
   .adm-tabs button{min-width:0;padding:0 10px;gap:6px;overflow:hidden;text-overflow:ellipsis}

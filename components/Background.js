@@ -3,10 +3,12 @@ import { useEffect, useState } from 'react';
 import { GrainGradient } from '@paper-design/shaders-react';
 
 // Tło aplikacji: animowany GrainGradient (Paper Shaders) w kolorach z siata_design_system.md.
-// Ciemny: #162A2C / #1F373A / #5E6C58, jasny: #FEFCF6 / #F4EFE6 / #D6E0E2.
+// Układ jak w presecie: 4 kolory (główny, jasny, akcent, głęboki) + colorBack.
+// Ciemny: baza #162A2C, szałwia #5E6C58, mgła #D6E0E2 (~16% na bazie = #354749), #2A4346, #1F373A.
+// Jasny: baza #FEFCF6, mgła #D6E0E2, kość słoniowa #FEFCF6, piasek #F4EFE6, mgła z nutą szałwii #C4CFCD.
 const THEMES = {
-  dark: { colorBack: '#162A2C', colors: ['#1F373A', '#5E6C58', '#1B3133', '#2A4346'], noise: 0.18 },
-  light: { colorBack: '#FEFCF6', colors: ['#F4EFE6', '#D6E0E2', '#FEFCF6', '#EAE6DC'], noise: 0.12 },
+  dark: { colorBack: '#162A2C', colors: ['#5E6C58', '#354749', '#2A4346', '#1F373A'] },
+  light: { colorBack: '#FEFCF6', colors: ['#D6E0E2', '#FEFCF6', '#F4EFE6', '#C4CFCD'] },
 };
 
 // Na telefonach ogranicza rozdzielczość płótna (tło i tak jest miękkie), żeby nie męczyć GPU.
@@ -44,9 +46,11 @@ export default function Background() {
       colorBack={p.colorBack}
       colors={p.colors}
       shape="corners"
-      softness={1}
-      intensity={0.2}
-      noise={p.noise}
+      softness={0.56}
+      intensity={0.14}
+      noise={0}
+      scale={1.17}
+      rotation={-296}
       speed={still ? 0 : 0.6}
       frame={STILL_FRAME}
       minPixelRatio={1}

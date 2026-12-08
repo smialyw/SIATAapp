@@ -166,7 +166,7 @@
 .adm-loc{display:flex;flex-direction:column;gap:4px}
 .adm-loc-row{display:flex;align-items:center;gap:8px;min-height:36px}
 .adm-loc-text{font-size:14px;line-height:20px;font-weight:500;color:var(--tx);overflow-wrap:anywhere}
-.adm-loc-edit{width:28px;height:28px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-sm);background:transparent;color:var(--tv);opacity:.75;cursor:pointer;transition:opacity var(--t-state),background-color var(--t-state)}
+.adm-loc-edit{width:28px;height:28px;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--r-sm);background:transparent;color:var(--tv);opacity:.75;cursor:pointer;transition:opacity var(--t-hover),background-color var(--t-hover)}
 .adm-loc-edit:hover{opacity:1;background:var(--field)}
 .adm-loc-edit:focus-visible,.adm-loc-btn:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
 .adm-loc-input{flex:1;min-height:36px;padding:6px 12px}
@@ -195,15 +195,15 @@
 /* 15: ikony w „Zapł.” */
 .adm-chip svg{width:14px;height:14px;flex:0 0 auto}
 /* 10: wejście okien i toastu */
-@keyframes adm-toast-in{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
-@keyframes adm-toast-out{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,8px)}}
+@keyframes adm-toast-in{from{opacity:0;transform:translate(-50%,calc(8px * var(--m)))}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes adm-toast-out{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,calc(8px * var(--m)))}}
 .adm-toast{animation:adm-toast-in var(--t-enter)}
 .adm-toast.is-closing{animation:adm-toast-out var(--t-exit) forwards}
 /* rozwijane rozliczenie poprzedniego tygodnia: wejście i wyjście treści */
 .adm-archive[open] .adm-archive-body{animation:reveal-in var(--t-enter)}
 .adm-archive.is-closing .adm-archive-body{animation:reveal-out var(--t-exit) forwards}
 /* 20, 21: najechanie i wciśnięcie */
-.adm-btn,.adm-chip,.adm-tabs button,.adm-dayswitch button,.adm-loc-btn,.adm-row{transition:transform var(--t-state),background-color var(--t-state),border-color var(--t-state),color var(--t-state)}
+.adm-btn,.adm-chip,.adm-tabs button,.adm-dayswitch button,.adm-loc-btn,.adm-row{transition:transform var(--t-state),background-color var(--t-hover),border-color var(--t-hover),color var(--t-hover)}
 .adm-btn:not(:disabled):active,.adm-loc-btn:not(:disabled):active{transform:scale(.98)}
 .adm-chip:not(:disabled):active{transform:scale(.96)}
 @media (hover:hover) and (pointer:fine){
@@ -246,7 +246,7 @@
 .adm-stats-row:last-child{border-bottom:0}
 .adm-stats-date{font-size:14px;line-height:20px;font-weight:500;color:var(--tx)}
 .adm-stats-empty{padding:8px 0}
-.adm-pay{position:relative;min-height:32px;padding:4px 12px;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-sm);font-family:inherit;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px;cursor:pointer;background:transparent;color:var(--tx);border:1px solid color-mix(in srgb,var(--tx) 45%,transparent);transition:transform var(--t-state),background-color var(--t-state),border-color var(--t-state),color var(--t-state)}
+.adm-pay{position:relative;min-height:32px;padding:4px 12px;flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-sm);font-family:inherit;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px;cursor:pointer;background:transparent;color:var(--tx);border:1px solid color-mix(in srgb,var(--tx) 45%,transparent);transition:transform var(--t-state),background-color var(--t-hover),border-color var(--t-hover),color var(--t-hover)}
 .adm-pay::after{content:"";position:absolute;inset:-6px -2px}
 .adm-pay svg{width:15px;height:15px;flex:0 0 auto}
 .adm-pay.is-paid{background:var(--pr);color:var(--onpr);border-color:transparent}

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import './login.css';
+import { useIndicator } from '../../lib/useIndicator';
 
 const MAP = {
   'Invalid login credentials': 'Nieprawidłowy e-mail lub hasło.',
@@ -13,6 +14,7 @@ const MAP = {
 export default function Login() {
   const router = useRouter();
   const [mode, setMode] = useState('login');
+  const tabsRef = useIndicator(mode);
   const [nick, setNick] = useState('');
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
@@ -67,12 +69,13 @@ export default function Login() {
         {mode === 'forgot' ? (
           <h2 className="lg-h2">Reset hasła</h2>
         ) : (
-          <div className="lg-tabs" role="tablist">
+          <div ref={tabsRef} className="lg-tabs" role="tablist">
+            <span className="ind" aria-hidden="true" />
             <button type="button" role="tab" aria-selected={mode === 'login'} className={mode === 'login' ? 'on' : ''} onClick={() => to('login')}>Logowanie</button>
             <button type="button" role="tab" aria-selected={mode === 'register'} className={mode === 'register' ? 'on' : ''} onClick={() => to('register')}>Rejestracja</button>
           </div>
         )}
-        <form onSubmit={submit}>
+        <form key={mode} className="lg-form" onSubmit={submit}>
           {mode === 'register' && (
             <div className="lg-f">
               <label htmlFor="nick">Nazwa użytkownika</label>

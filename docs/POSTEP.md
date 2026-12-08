@@ -78,6 +78,13 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
   `--t-exit`) dla wszystkich okien, toastu, notki „Dodany przez” i rozliczeń
   poprzednich tygodni. Wspólny hook `usePresence` w `lib/usePresence.js`
   trzyma element w DOM do końca animacji (klasa `.is-closing`).
+- **Ruch w całej aplikacji** (grudzień 2026, `app/motion.css`): token ease-in-out
+  `--e-io` (najechanie 180 ms `--t-hover`, przesunięcia 320 ms `--t-move`), wciśnięcie
+  dalej 120 ms ease-out. Przesuwany wskaźnik aktywnej zakładki (`lib/useIndicator.js`:
+  menu, przełączniki dni, zakładki panelu i logowania), przejście między ekranami,
+  zmiana dnia z kierunku dnia, wiersze list kolejno, licznik i pasek po zapisie,
+  zmiana motywu przez View Transitions, ikony reagujące na najechanie. Ograniczony
+  ruch (`--m: 0`): bez przesunięć i pętli, przenikania zostają.
 
 ### Baza Supabase (kopie w `supabase/migrations/`, wszystkie oznaczone jako zastosowane)
 

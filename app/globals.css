@@ -12,7 +12,11 @@
   --nav:#1F373A;--navb:rgba(214,224,226,.15);--navblur:none;
   --accent:#F4EFE6;--strip:rgba(22,42,44,.8);--btnb:rgba(214,224,226,.25);--paidtx:#D6E0E2;
   --r-sm:4px;--r:6px;--r-md:8px;--r-lg:10px;--r-xl:12px;
-  --t-state:120ms ease-out;--t-enter:240ms cubic-bezier(.2,0,0,1);--t-exit:150ms cubic-bezier(.3,0,1,1)
+  --t-state:120ms ease-out;--t-enter:240ms cubic-bezier(.2,0,0,1);--t-exit:150ms cubic-bezier(.3,0,1,1);
+  /* Ruch (app/motion.css): łagodne przyspieszenie i hamowanie dla rzeczy, które przechodzą między
+     dwoma stanami spoczynku (najechanie, wskaźnik zakładki, zmiana dnia, ekranu i motywu).
+     --m mnoży przesunięcia; przy ograniczonym ruchu = 0 (zostaje samo przenikanie). */
+  --e-io:cubic-bezier(.45,0,.2,1);--t-hover:180ms var(--e-io);--t-move:320ms var(--e-io);--m:1
 }
 [data-theme=light]{
   --bg:#FEFCF6;--tx:#162A2C;--tv:rgba(22,42,44,.75);
@@ -68,13 +72,13 @@ form{display:flex;flex-direction:column;gap:12px}
 ul.plain{list-style:none;display:flex;flex-direction:column;gap:8px}
 ul.plain li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 @media(min-width:900px){.logo{font-size:48px}.wrap{padding:0 32px}.top{padding:24px 0 20px}.avt{width:40px;height:40px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Ograniczony ruch: bez przesunięć i pętli, ale przenikania i zmiany koloru zostają (app/motion.css). */
 .blocked-card{max-width:420px;margin:48px auto 0}
 .blocked-card h2{font-size:22px;line-height:28px;font-weight:700}
 /* Nawigacja główna wg Stitch: desktop w nagłówku, telefon na dole ekranu */
 .chip.mode{background:var(--nav);border-color:var(--navb);color:var(--tv);backdrop-filter:var(--navblur);-webkit-backdrop-filter:var(--navblur);padding:4px 10px;letter-spacing:.025em}
 .mainnav{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:4px;position:fixed;z-index:40;left:0;right:0;bottom:0;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:var(--nav);border-top:1px solid var(--navb)}
-.mainnav a{min-height:48px;padding:6px 8px;border-radius:var(--r-md);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px;color:var(--tv);text-decoration:none;white-space:nowrap;transition:background var(--t-state),color var(--t-state)}
+.mainnav a{min-height:48px;padding:6px 8px;border-radius:var(--r-md);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px;color:var(--tv);text-decoration:none;white-space:nowrap;transition:background var(--t-hover),color var(--t-hover)}
 .mainnav a svg{width:20px;height:20px}
 .mainnav a.on{background:var(--sec);color:var(--onsec)}
 .app-main{padding-bottom:96px}
@@ -110,10 +114,10 @@ textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px so
    Zamknięcie: klasa .is-closing (lib/usePresence.js) trzyma element w DOM do końca animacji. */
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
 @keyframes fade-out{from{opacity:1}to{opacity:0}}
-@keyframes surface-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
-@keyframes surface-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px) scale(.98)}}
-@keyframes reveal-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-@keyframes reveal-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-4px)}}
+@keyframes surface-in{from{opacity:0;transform:translateY(calc(8px * var(--m))) scale(calc(1 - .02 * var(--m)))}to{opacity:1;transform:none}}
+@keyframes surface-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(calc(8px * var(--m))) scale(calc(1 - .02 * var(--m)))}}
+@keyframes reveal-in{from{opacity:0;transform:translateY(calc(-4px * var(--m)))}to{opacity:1;transform:none}}
+@keyframes reveal-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(calc(-4px * var(--m)))}}
 .modal-backdrop,.adm-overlay,.crop-backdrop{animation:fade-in var(--t-enter)}
 .info-modal,.adm-modal,.crop-modal{animation:surface-in var(--t-enter)}
 .modal-backdrop.is-closing,.adm-overlay.is-closing,.crop-backdrop.is-closing{animation:fade-out var(--t-exit) forwards;pointer-events:none}
@@ -122,8 +126,8 @@ textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px so
 .info-modal,.adm-modal,.crop-modal{background:#1F373A;border:1px solid rgba(214,224,226,.15);box-shadow:0 20px 44px -18px rgba(0,0,0,.45)}
 [data-theme=light] .info-modal,[data-theme=light] .adm-modal,[data-theme=light] .crop-modal{background:var(--card);background-color:#FEFCF6;border:1px solid rgba(22,42,44,.1);box-shadow:inset 0 1px 0 0 rgba(254,252,246,.85),0 20px 25px -5px rgba(22,42,44,.12)}
 /* 20: płynna zmiana koloru przy najechaniu (token state-change 120 ms) */
-.btn,.refresh-button,.info-strip,.modal-close,.guest-pill,.mainnav a,.day-switcher button,.link{transition:transform var(--t-state),background-color var(--t-state),border-color var(--t-state),color var(--t-state)}
-.signup-row{transition:background-color var(--t-state)}
+.btn,.refresh-button,.info-strip,.modal-close,.guest-pill,.mainnav a,.day-switcher button,.link{transition:transform var(--t-state),background-color var(--t-hover),border-color var(--t-hover),color var(--t-hover)}
+.signup-row{transition:background-color var(--t-hover)}
 @media (hover:hover) and (pointer:fine){
   .btn.s:not(:disabled):hover{background:color-mix(in srgb,var(--cta) 90%,var(--oncta))}
   .btn.t:not(:disabled):hover{background:color-mix(in srgb,var(--sec) 90%,var(--onsec))}

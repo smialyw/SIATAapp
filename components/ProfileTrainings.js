@@ -148,7 +148,7 @@ export default function ProfileTrainings({ userId }) {
       <div className="profil-group">
         <h2>zapisane treningi</h2>
         <div className="profil-card pt-card">
-          {!items && <p className="pt-empty">Ładowanie…</p>}
+          {!items && <p className="pt-empty is-loading">Ładowanie…</p>}
           {error && <p className="pt-empty" role="alert">{error}</p>}
           {items && !upcoming.length && !error && <p className="pt-empty">Nie jesteś zapisany na żaden nadchodzący trening.</p>}
           {upcoming.map((t) => (
@@ -169,7 +169,7 @@ export default function ProfileTrainings({ userId }) {
         <h2>zakończone treningi</h2>
         <div className="profil-card pt-card">
           {items && !ended.length && !error && <p className="pt-empty">Nie masz jeszcze zakończonych treningów.</p>}
-          {!items && <p className="pt-empty">Ładowanie…</p>}
+          {!items && <p className="pt-empty is-loading">Ładowanie…</p>}
           {ended.slice(0, shown).map((t) => <EndedItem key={t.id} t={t} userId={userId} />)}
           {ended.length > shown && (
             <button type="button" className="pt-more" onClick={() => setShown((n) => n + PAGE)}>pokaż więcej ({ended.length - shown})</button>

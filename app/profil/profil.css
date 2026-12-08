@@ -59,13 +59,13 @@
 /* 10: wejście okna kadrowania */
 /* 16: przełącznik motywu Ciemny | Jasny z przesuwanym wskaźnikiem (surface-enter 240 ms) */
 .profil-seg{position:relative;flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:var(--r-lg);background:var(--nav);border:1px solid var(--navb)}
-.profil-seg-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:var(--r-md);background:var(--sec);transition:transform var(--t-enter),background-color var(--t-state)}
+.profil-seg-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:var(--r-md);background:var(--sec);transition:transform var(--t-enter),background-color var(--t-hover)}
 .profil-seg[data-on=light] .profil-seg-thumb{transform:translateX(100%)}
-.profil-seg button{position:relative;z-index:1;min-width:76px;min-height:36px;padding:6px 14px;border-radius:var(--r-md);font-size:12px;line-height:16px;font-weight:500;color:var(--tv);transition:color var(--t-state),transform var(--t-state)}
+.profil-seg button{position:relative;z-index:1;min-width:76px;min-height:36px;padding:6px 14px;border-radius:var(--r-md);font-size:12px;line-height:16px;font-weight:500;color:var(--tv);transition:color var(--t-hover),transform var(--t-state)}
 .profil-seg button[aria-pressed=true]{color:var(--onsec)}
 .profil-seg button:active{transform:scale(.98)}
 /* 20, 21: najechanie */
-.profil-logout,.crop-btn,.profil-edit,.profil-link{transition:transform var(--t-state),background-color var(--t-state),border-color var(--t-state),color var(--t-state)}
+.profil-logout,.crop-btn,.profil-edit,.profil-link{transition:transform var(--t-state),background-color var(--t-hover),border-color var(--t-hover),color var(--t-hover)}
 .crop-btn:not(:disabled):active{transform:scale(.98)}
 @media (hover:hover) and (pointer:fine){
   .profil-seg button[aria-pressed=false]:hover{color:var(--tx)}

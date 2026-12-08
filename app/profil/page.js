@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { flushSync } from 'react-dom';
 import { IconPencil, IconShield } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../components/Shell';
@@ -24,10 +25,17 @@ export default function Profil() {
   useEffect(() => { setTheme((localStorage.getItem('siata-theme') || document.documentElement.dataset.theme) === 'light' ? 'light' : 'dark'); }, []);
 
   const pick = (t) => {
-    document.documentElement.dataset.theme = t;
-    localStorage.setItem('siata-theme', t);
-    setTheme(t);
-    dispatchEvent(new Event('siata-theme'));
+    if (t === theme) return;
+    const apply = () => {
+      document.documentElement.dataset.theme = t;
+      localStorage.setItem('siata-theme', t);
+      flushSync(() => setTheme(t));
+      dispatchEvent(new Event('siata-theme'));
+    };
+    // Płynne przejście między motywami (View Transitions: przenikanie 420 ms, ease-in-out).
+    // Bez wsparcia przeglądarki albo przy ograniczonym ruchu motyw zmienia się od razu.
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply();
+    document.startViewTransition(apply);
   };
 
   async function onFile(event) {

@@ -8,6 +8,7 @@ import './training.css';
 import { usePresence } from '../lib/usePresence';
 import { pickForDay, weekdayKey } from '../lib/schedule';
 import Countdown from '../components/Countdown';
+import { useIndicator } from '../lib/useIndicator';
 
 const WARSAW = 'Europe/Warsaw';
 
@@ -133,7 +134,7 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
           <div className="capacity">
             <div className="capacity-row">
               <div className="capacity-main">
-                <strong className="capacity-number num">{main.length}/{training.max_spots}</strong>
+                <strong key={main.length} className="capacity-number num">{main.length}/{training.max_spots}</strong>
                 <span className="capacity-caption">{ended ? 'na liście' : full ? 'komplet' : 'zapisanych'}</span>
               </div>
               {!ended && <span className="badge num" role="status">
@@ -221,7 +222,7 @@ function SignupRow({ signup, index, mine, reserve = false }) {
   const [tip, setTip] = useState(false);
   const [noteShown, noteClosing] = usePresence(!!(signup.guest_name && tip && signup.added_by_nick));
   return (
-    <li className={`signup-row ${mine ? 'is-mine' : ''} ${signup.guest_name ? 'is-guest' : ''}`}>
+    <li className={`signup-row ${mine ? 'is-mine' : ''} ${signup.guest_name ? 'is-guest' : ''}`} style={{ '--i': reserve ? index + 12 : index }}>
       {reserve
         ? <span className="reserve-badge num">#{index + 1}</span>
         : <span className="signup-number num">{index + 1}</span>}
@@ -254,6 +255,7 @@ export default function Home() {
   const [busy, setBusy] = useState({});
   const [feedback, setFeedback] = useState({});
   const [leaving, setLeaving] = useState(null);
+  const dayRef = useIndicator(`${selectedDay}|${session ? 1 : 0}`);
   const [infoShown, infoClosing] = usePresence(infoSession);
   const [leavingShown, leavingClosing] = usePresence(leaving);
 
@@ -401,14 +403,15 @@ export default function Home() {
   return (
     <section className="training-page" aria-label={`Treningi${profile?.nick ? ` — ${profile.nick}` : ''}`}>
       <div className="training-toolbar">
-        <div className="day-switcher" role="tablist" aria-label="Wybierz dzień treningu">
+        <div ref={dayRef} className="day-switcher" role="tablist" aria-label="Wybierz dzień treningu">
+          <span className="ind" aria-hidden="true" />
           {[['monday', 'Poniedziałek'], ['tuesday', 'Wtorek']].map(([key, label]) => (
             <button key={key} type="button" role="tab" aria-selected={selectedDay === key} className={selectedDay === key ? 'active' : ''} onClick={() => { setDayChosen(true); setSelectedDay(key); }}>
               <span>{label}</span><span className="day-count num">{tally(days[key])}</span>
             </button>
           ))}
         </div>
-        <button className="refresh-button" type="button" onClick={() => load()} disabled={loading} aria-label="Odśwież listę treningów" title="Odśwież">
+        <button className="refresh-button" type="button" onClick={() => load()} disabled={loading} aria-busy={loading} aria-label="Odśwież listę treningów" title="Odśwież">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>
         </button>
       </div>
@@ -416,7 +419,7 @@ export default function Home() {
       {error && <div className="msg" role="alert">Nie udało się pobrać treningów: {error}</div>}
       {loading ? <div className="training-loading">Ładowanie treningów…</div> : (
         <>
-          <div className="mobile-training-grid">
+          <div key={selectedDay} className={`mobile-training-grid ${dayChosen ? 'day-in' : ''}`} style={{ '--dx': selectedDay === 'monday' ? '-1' : '1' }}>
             {visibleSessions.map(block)}
             {!visibleSessions.length && emptyDay(selectedDay === 'monday' ? 'poniedziałek' : 'wtorek')}
           </div>

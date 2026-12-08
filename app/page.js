@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, createContext, useContext } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../components/Shell';
 import { supabase } from '../lib/supabase';
@@ -10,6 +10,7 @@ import { pickForDay, weekdayKey } from '../lib/schedule';
 import Countdown from '../components/Countdown';
 import { useIndicator } from '../lib/useIndicator';
 import SpotStack from '../components/SpotStack';
+import PlayerModal from '../components/PlayerModal';
 
 const WARSAW = 'Europe/Warsaw';
 
@@ -202,10 +203,12 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
   );
 }
 
+/* Otwieranie okna gracza z dowolnej listy bez przekazywania przez kolejne komponenty. */
+const OpenPlayer = createContext(() => {});
+
 function SignupRow({ signup, index, mine, reserve = false }) {
   const name = signup.guest_name || signup.profile?.nick || (signup.user_id ? 'Użytkownik' : 'Gość');
-  const [tip, setTip] = useState(false);
-  const [noteShown, noteClosing] = usePresence(!!(signup.guest_name && tip && signup.added_by_nick));
+  const openPlayer = useContext(OpenPlayer);
   return (
     <li className={`signup-row ${mine ? 'is-mine' : ''} ${signup.guest_name ? 'is-guest' : ''}`} style={{ '--i': reserve ? index + 12 : index }}>
       {reserve
@@ -215,13 +218,13 @@ function SignupRow({ signup, index, mine, reserve = false }) {
       <span className="signup-body">
         <span className="signup-line">
           <span className="signup-name">{name}{mine ? ' (Ty)' : ''}</span>
-          {signup.guest_name && (
-            <button type="button" className="guest-pill" aria-expanded={tip} onClick={() => setTip(!tip)} disabled={!signup.added_by_nick}>Gość</button>
-          )}
+          {signup.guest_name && <span className="guest-pill">Gość</span>}
         </span>
-        {noteShown && <span className={`guest-note ${noteClosing ? 'is-closing' : ''}`}>Dodany przez: {signup.added_by_nick}</span>}
         {reserve && <span className="signup-time num">{cap(shortWeekday(signup.signed_at))}, {new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(new Date(signup.signed_at))}</span>}
       </span>
+      <svg className="signup-go" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+      <button type="button" className="signup-hit" aria-haspopup="dialog" aria-label={`Pokaż gracza: ${name}`}
+        onClick={(event) => openPlayer({ signup, name, initials: initials(name), origin: event.currentTarget })} />
     </li>
   );
 }
@@ -239,6 +242,7 @@ export default function Home() {
   const [busy, setBusy] = useState({});
   const [feedback, setFeedback] = useState({});
   const [leaving, setLeaving] = useState(null);
+  const [player, setPlayer] = useState(null);
   const feedbackTimers = useRef({});
   const dayRef = useIndicator(`${selectedDay}|${session ? 1 : 0}`);
   const [leavingShown, leavingClosing] = usePresence(leaving);
@@ -403,6 +407,7 @@ export default function Home() {
   );
 
   return (
+    <OpenPlayer.Provider value={setPlayer}>
     <section className="training-page" aria-label={`Treningi${profile?.nick ? ` — ${profile.nick}` : ''}`}>
       <div className="training-toolbar">
         <div ref={dayRef} className="day-switcher" role="tablist" aria-label="Wybierz dzień treningu">
@@ -452,6 +457,8 @@ export default function Home() {
           </div>
         );
       })()}
+      {player && <PlayerModal player={player} onClosed={() => setPlayer(null)} />}
     </section>
+    </OpenPlayer.Provider>
   );
 }

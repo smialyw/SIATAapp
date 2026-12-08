@@ -1,7 +1,8 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { WARSAW, billing, isEnded, money } from '../lib/schedule';
+import { WARSAW, isEnded, money } from '../lib/schedule';
+import { playerStats, plural } from '../lib/trainings';
 import { closeDetailsSmoothly, usePresence } from '../lib/usePresence';
 
 const PAGE = 10;
@@ -18,58 +19,6 @@ function Chevron() {
 }
 function CopyIcon() {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></svg>;
-}
-
-/* Pobiera treningi, na które gracz jest zapisany (aktywne zapisy), wszystkie zapisy
-   tych treningów (pozycja na liście, skład, rozliczenie) i nicki graczy. */
-async function loadMine(userId) {
-  const { data: mine, error } = await supabase.from('signups').select('session_id')
-    .eq('user_id', userId).is('left_at', null);
-  if (error) throw error;
-  const ids = [...new Set((mine || []).map((r) => r.session_id))];
-  if (!ids.length) return [];
-
-  const sessions = [];
-  const signups = [];
-  for (let i = 0; i < ids.length; i += 100) {
-    const chunk = ids.slice(i, i + 100);
-    const { data: s, error: e1 } = await supabase.from('sessions')
-      .select('id, starts_at, max_spots, cost, status, location').in('id', chunk);
-    if (e1) throw e1;
-    sessions.push(...(s || []));
-    const { data: r, error: e2 } = await supabase.from('signups')
-      .select('id, session_id, user_id, guest_name, signed_at, absent, paid')
-      .in('session_id', chunk).is('left_at', null)
-      .order('signed_at', { ascending: true }).order('id', { ascending: true });
-    if (e2) throw e2;
-    signups.push(...(r || []));
-  }
-
-  const userIds = [...new Set(signups.map((r) => r.user_id).filter(Boolean))];
-  let nicks = {};
-  for (let i = 0; i < userIds.length; i += 100) {
-    const { data } = await supabase.from('profiles').select('id, nick').in('id', userIds.slice(i, i + 100));
-    for (const p of data || []) nicks[p.id] = p.nick;
-  }
-
-  const bySession = {};
-  for (const r of signups) (bySession[r.session_id] ||= []).push({ ...r, name: r.guest_name || nicks[r.user_id] || 'Użytkownik' });
-
-  return sessions.map((s) => {
-    const rows = bySession[s.id] || [];
-    const limit = s.max_spots ?? 12;
-    const main = rows.slice(0, limit);
-    const reserve = rows.slice(limit);
-    const index = rows.findIndex((r) => r.user_id === userId);
-    const me = rows[index] || null;
-    const onMain = index > -1 && index < limit;
-    const bill = billing(s.cost, main);
-    return {
-      ...s, main, reserve, me, onMain,
-      position: onMain ? index + 1 : index - limit + 1,
-      amount: me && onMain ? bill.amountOf(me) : 0,
-    };
-  }).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
 }
 
 function EndedItem({ t, userId }) {
@@ -109,24 +58,45 @@ function EndedItem({ t, userId }) {
   );
 }
 
-export default function ProfileTrainings({ userId }) {
-  const [items, setItems] = useState(null);
-  const [error, setError] = useState('');
+export function ProfileStats({ data }) {
+  const { items, error } = data;
+  const { ready, played, spent, streak } = playerStats(data);
+  return (
+    <div className="profil-group">
+      <h2>moje statystyki</h2>
+      <div className="profil-card pt-stats">
+        {error ? <p className="pt-empty" role="alert">Nie udało się policzyć statystyk.</p> : (
+          <dl aria-busy={!items}>
+            <div className="pt-stat is-lead">
+              <dt>{ready ? plural(played, 'rozegrany trening', 'rozegrane treningi', 'rozegranych treningów') : 'rozegrane treningi'}</dt>
+              <dd className="num">{ready ? played : '–'}</dd>
+            </div>
+            <div className="pt-stat">
+              <dt>wydane na treningi</dt>
+              <dd className="num">{ready ? money(spent) : '–'}</dd>
+            </div>
+            <div className="pt-stat">
+              <dt>seria</dt>
+              <dd><span className="num">{ready ? streak : '–'}</span>{ready && <small>{plural(streak, 'tydzień', 'tygodnie', 'tygodni')} z rzędu</small>}</dd>
+            </div>
+          </dl>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function ProfileTrainings({ userId, data }) {
+  const { items, error } = data;
   const [blik, setBlik] = useState(null);
   const [shown, setShown] = useState(PAGE);
   const [copied, setCopied] = useState('');
   const copyTimer = useRef(null);
   const [copiedShown, copiedClosing] = usePresence(copied);
 
-  const load = useCallback(async () => {
-    try { setItems(await loadMine(userId)); setError(''); }
-    catch (e) { setError(e.message || 'Nie udało się pobrać treningów.'); setItems([]); }
-  }, [userId]);
-
   useEffect(() => {
-    load();
-    supabase.rpc('blik_phone').then(({ data }) => setBlik(data || ''));
-  }, [load]);
+    supabase.rpc('blik_phone').then(({ data: phone }) => setBlik(phone || ''));
+  }, []);
   useEffect(() => () => clearTimeout(copyTimer.current), []);
 
   async function copy() {

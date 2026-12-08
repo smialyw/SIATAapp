@@ -15,7 +15,7 @@
 .profil-logout{width:100%;min-height:44px;padding:10px 20px;border-radius:var(--r-xl);background:var(--chip);border:1px solid rgba(214,224,226,.2);color:var(--tx);font-size:14px;line-height:20px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform var(--t-state)}
 [data-theme=light] .profil-logout{border-color:var(--btnb)}
 .profil-logout:active{transform:scale(.98)}
-.profil-side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.profil-left,.profil-side{display:flex;flex-direction:column;gap:16px;min-width:0}
 .profil-group{display:flex;flex-direction:column;gap:8px}
 .profil-group h2{padding:0 4px;font-size:18px;line-height:24px;font-weight:600;letter-spacing:-.2px}
 .profil-pref{padding:16px;display:flex;align-items:center;justify-content:space-between;gap:16px}
@@ -76,7 +76,7 @@
   .profil-logout:hover:not(:active),.crop-btn:not(:disabled):hover:not(:active){transform:translateY(-1px)}
 }
 /* 17: desktop: karta zawodnika na wysokości karty preferencji (pod nagłówkiem „preferencje”) */
-@media(min-width:900px){.profil>.profil-id{margin-top:32px}}
+@media(min-width:900px){.profil>.profil-left{margin-top:32px}}
 
 /* ---- Zapisane / zakończone treningi i moje płatności (8 grudnia 2026) ---- */
 .pt-card{padding:8px 16px;display:flex;flex-direction:column}
@@ -123,3 +123,15 @@
 .pt-players li span:first-of-type{flex:1;min-width:0}
 .pt-players .pt-tags{flex:0 0 auto;display:inline-flex;gap:4px;margin-left:auto}
 .pt-players li.is-absent .pt-tags{text-decoration:none;opacity:1}
+
+/* ---- Moje statystyki (8 grudnia 2026): rozegrane jako główna liczba, pod kreską wydane i seria ---- */
+.pt-stats{padding:16px}
+.pt-stats dl{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.pt-stat{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pt-stat dt{color:var(--tv);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px}
+.pt-stat dd{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-family:var(--f-unb),sans-serif;font-size:20px;line-height:28px;font-weight:700;letter-spacing:-.3px}
+.pt-stat dd small{font-family:var(--f-lex),sans-serif;font-size:12px;line-height:16px;font-weight:500;letter-spacing:0;color:var(--tv)}
+.pt-stat.is-lead{grid-column:1/-1;flex-direction:row-reverse;justify-content:flex-end;align-items:baseline;gap:12px;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.pt-stat.is-lead dt{font-size:14px;line-height:20px}
+.pt-stat.is-lead dd{font-size:40px;line-height:44px;letter-spacing:-1px}
+@media(min-width:900px){.pt-stats{padding:24px}.pt-stat.is-lead dd{font-size:48px;line-height:52px;letter-spacing:-1.2px}}

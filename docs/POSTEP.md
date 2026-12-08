@@ -173,6 +173,16 @@ Zatwierdzone na klikalnym prototypie, wdrożone w gałęzi `claude/admin-przelac
 - Przełącznik poniedziałek/wtorek na telefonie wygląda tak samo w obu motywach: podkreślenie i licznik tekstem (dotąd ciemny motyw miał segmenty).
 - Zniknęła plakietka „TRYB: ADMIN”. Administratora oznacza mała przechylona korona na rogu awatara; czytnik ekranu słyszy „(administrator)” w nazwie linku do profilu.
 
+## Statystyki w profilu (8.12.2026)
+
+- Pod kartą zawodnika sekcja „moje statystyki”: rozegrane treningi, wydane na treningi, seria w tygodniach (ADR 0017). Bez zmian w bazie.
+
+## Okno gracza (8.12.2026)
+
+- Wiersz na liście treningu otwiera okno gracza (wariant B z prototypu): awatar przelatuje z listy, trzy statystyki, 8 tygodni pon./wt. (ADR 0017).
+- Plakietka „Gość” nie jest już przyciskiem; „dodany przez” jest w oknie.
+- Dane gracza i statystyki są wspólne dla profilu i okna (`lib/trainings.js`).
+
 ## Wycofane
 
 - **Reakcje emoji** na informacji o treningu: PR #25 zmergowany, cofnięty

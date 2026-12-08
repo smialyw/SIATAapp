@@ -125,6 +125,23 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
 - Profil: zapisane treningi, zakończone treningi, moje płatności.
 - Baza: `settings.blik_phone` + `blik_phone()` (`20261208_blik_phone.sql`, zastosowane).
 
+## Menu i przełączniki panelu admina (8 grudnia 2026)
+
+Zatwierdzone na klikalnym prototypie, wdrożone w gałęzi `claude/admin-przelaczniki`.
+
+- Menu główne (cała aplikacja): wybrana pozycja rozsuwa nazwę, pozostałe to
+  ikony. Telefon: pływający dok w obu motywach (zastępuje dolny pasek i jasną
+  pigułkę „Crest”). Komputer: w nagłówku.
+- Zakładki panelu: linia pod wybraną, tło pod kursorem; na telefonie cztery
+  równe kolumny (ikona nad nazwą).
+- Przełącznik dnia na telefonie: rozciągana płytka z datą i obsadą.
+- „Zapł.” i „Nieob.”: kolor rozlewa się od dotknięcia, rysowany ptaszek
+  i przekreślenie; kosz uchyla pokrywę.
+- Sprężyna to token `--spring` w `app/globals.css`; komponenty w
+  `components/AdminSwitches.js`.
+- Nie klikano na żywych danych: samych przełączników płatności i obecności po
+  wdrożeniu trzeba spróbować na prawdziwym wpisie.
+
 ## Wycofane
 
 - **Reakcje emoji** na informacji o treningu: PR #25 zmergowany, cofnięty

@@ -7,9 +7,6 @@
 .adm-page h3{font-family:var(--f-unb);font-size:16px;line-height:22px;font-weight:600}
 
 .adm-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.adm-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:var(--r-lg);background:var(--chip);border:1px solid var(--cb);overflow-x:auto;max-width:100%}
-.adm-tabs button{min-height:40px;padding:8px 16px;border-radius:var(--r-md);font-size:12px;line-height:16px;font-weight:500;color:var(--tv);white-space:nowrap}
-.adm-tabs button.active{background:var(--cta);color:var(--oncta)}
 .adm-badge{padding:6px 12px;border-radius:var(--r-sm);background:var(--chip);border:1px solid var(--cb);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px}
 
 .adm-two{display:grid;grid-template-columns:1fr;gap:24px;align-items:start}
@@ -85,18 +82,14 @@
   .adm-grid{grid-template-columns:1fr 1fr}
   .adm-page h1{font-size:28px}
 }
-.adm-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:8px}
-@media(max-width:640px){.adm-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}}
 .adm-stack{display:grid;gap:16px;align-content:start}
 .adm-pause{display:grid;gap:12px}
 .adm-users{display:flex;flex-direction:column;gap:4px;padding:8px}
 .adm-users .adm-row{justify-content:space-between;gap:12px;padding:10px 12px}
-.adm-tabs button.active{background:var(--sec);color:var(--onsec)}
 .adm-actions{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
 .adm-btn-icon{display:inline-flex;align-items:center;gap:8px}
 
 /* ---- Dopasowanie do ekranów Stitch: Panel Admina (Dark / Jasny, desktop i telefon) ---- */
-.adm-tabs{background:var(--nav);border-color:var(--navb);backdrop-filter:var(--navblur);-webkit-backdrop-filter:var(--navblur)}
 .adm-card{padding:16px;gap:14px}
 .adm-rows,.adm-users{padding:0;gap:0}
 .adm-pill{background:var(--pr);color:var(--onpr);font-weight:500}
@@ -154,8 +147,6 @@
 }
 @media(min-width:900px){.adm-rows,.adm-users{padding:0;gap:0}}
 @media(max-width:899px){
-  .adm-tabs{gap:6px;overflow:hidden}
-  .adm-tabs button{min-width:0;padding:0 10px;gap:6px;overflow:hidden;text-overflow:ellipsis}
   .adm-page h1{font-size:22px;line-height:28px;letter-spacing:-.25px}
   .adm-head .adm-muted{font-size:11px;line-height:14px;letter-spacing:.2px}
   .adm-cost{width:96px;padding:0 10px}
@@ -203,17 +194,19 @@
 .adm-archive[open] .adm-archive-body{animation:reveal-in var(--t-enter)}
 .adm-archive.is-closing .adm-archive-body{animation:reveal-out var(--t-exit) forwards}
 /* 20, 21: najechanie i wciśnięcie */
-.adm-btn,.adm-chip,.adm-tabs button,.adm-dayswitch button,.adm-loc-btn,.adm-row{transition:transform var(--t-state),background-color var(--t-hover),border-color var(--t-hover),color var(--t-hover)}
+.adm-btn,.adm-chip,.adm-dayswitch button,.adm-loc-btn,.adm-row{transition:transform var(--t-state),background-color var(--t-hover),border-color var(--t-hover),color var(--t-hover)}
 .adm-btn:not(:disabled):active,.adm-loc-btn:not(:disabled):active{transform:scale(.98)}
 .adm-chip:not(:disabled):active{transform:scale(.96)}
 @media (hover:hover) and (pointer:fine){
   .adm-btn:not(:disabled):hover,.adm-chip:not(:disabled):not(.is-on):not(.is-back):hover,.adm-loc-cancel:not(:disabled):hover{border-color:color-mix(in srgb,var(--tx) 40%,transparent);color:var(--tx)}
   .adm-btn-primary:not(:disabled):hover,[data-theme=light] .adm-btn-primary:not(:disabled):hover{background:color-mix(in srgb,var(--cta) 90%,var(--oncta));color:var(--oncta)}
-  .adm-btn-save:not(:disabled):hover,[data-theme=light] .adm-btn-save:not(:disabled):hover,.adm-loc-ok:not(:disabled):hover,.adm-chip.is-back:not(:disabled):hover{background:color-mix(in srgb,var(--sec) 90%,var(--onsec));color:var(--onsec)}
-  .adm-btn-add:not(:disabled):hover,[data-theme=light] .adm-btn-add:not(:disabled):hover,.adm-chip.is-on:not(:disabled):hover{background:color-mix(in srgb,var(--pr) 90%,var(--onpr));color:var(--onpr)}
+  .adm-btn-save:not(:disabled):hover,[data-theme=light] .adm-btn-save:not(:disabled):hover,.adm-loc-ok:not(:disabled):hover,.adm-chip.is-back:not(.adm-toggle):not(:disabled):hover{background:color-mix(in srgb,var(--sec) 90%,var(--onsec));color:var(--onsec)}
+  .adm-btn-add:not(:disabled):hover,[data-theme=light] .adm-btn-add:not(:disabled):hover,.adm-chip.is-on:not(.adm-toggle):not(:disabled):hover{background:color-mix(in srgb,var(--pr) 90%,var(--onpr));color:var(--onpr)}
   .adm-btn-back:not(:disabled):hover{background:color-mix(in srgb,var(--sec) 90%,var(--onsec));color:var(--onsec)}
   [data-theme=light] .adm-btn-back:not(:disabled):hover{background:#F4EFE6;color:var(--tx)}
-  .adm-tabs button:not(.active):hover,.adm-dayswitch button:not(.active):hover{color:var(--tx);background:color-mix(in srgb,var(--tx) 6%,transparent)}
+  .adm-days>button:hover{color:var(--tx)}
+  .adm-toggle.is-on:not(:disabled):hover::before{background:color-mix(in srgb,var(--pr) 90%,var(--onpr))}
+  .adm-toggle.is-back:not(:disabled):hover::before{background:color-mix(in srgb,var(--sec) 90%,var(--onsec))}
   .adm-rows>.adm-row:hover,.adm-users>.adm-row:hover{background:color-mix(in srgb,var(--tx) 4%,transparent)}
   .adm-archive summary:hover h3{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
   .adm-btn:not(:disabled):hover:not(:active){transform:translateY(-1px)}
@@ -313,3 +306,65 @@
 .adm-archive-row .adm-who{display:flex;flex-direction:column;gap:2px;min-width:0}
 .adm-blik{padding:16px}
 @media(min-width:900px){.adm-blik{padding:20px 24px}}
+
+/* ---- Pakiet menu i przełączników (8 grudnia 2026) ---- */
+/* Zakładki sekcji: bez pudełka, linia pod wyborem, tło pod kursorem */
+.adm-topbar>.adm-tabs{flex:1}
+.adm-tabs{position:relative;display:flex;gap:0;width:100%;padding:0 0 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible}
+.adm-tabs button,.adm-tabs button.active{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-size:12px;line-height:16px;font-weight:500;min-height:40px;padding:8px 14px;border-radius:9px;background:none;color:var(--tv);transition:color var(--t-hover)}
+.adm-tabs button.active,.adm-tabs button:hover{color:var(--tx)}
+.adm-tabs button svg{flex:0 0 auto;transition:transform 450ms var(--spring)}
+.adm-tabs button.active svg{transform:translateY(-1px) scale(1.12)}
+.adm-tabs>.adm-tabs-line{position:absolute;z-index:2;left:0;bottom:-1px;height:2px;width:calc(var(--ind-w,0px) - 20px);transform:translateX(calc(var(--ind-x,0px) + 10px));opacity:var(--ind-o,0);background:var(--sec);pointer-events:none}
+.adm-tabs[data-ind=ready] .adm-tabs-line{transition:transform 550ms var(--spring),width 550ms var(--spring),opacity var(--t-hover)}
+.adm-tabs>.adm-tabs-spot{position:absolute;z-index:0;left:0;top:0;height:40px;width:var(--hot-w,0px);transform:translateX(var(--hot-x,0px));border-radius:9px;background:color-mix(in srgb,var(--tx) 8%,transparent);opacity:0;pointer-events:none;transition:transform 340ms cubic-bezier(.2,.8,.2,1),width 340ms cubic-bezier(.2,.8,.2,1),opacity var(--t-hover)}
+.adm-tabs.is-hot .adm-tabs-spot{opacity:1}
+@media(max-width:899px){
+  .adm-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0;overflow:visible}
+  .adm-tabs button,.adm-tabs button.active{flex-direction:column;justify-content:flex-start;gap:5px;min-height:62px;padding:8px 1px 10px;font-size:10.5px;line-height:13px;text-align:center;white-space:normal;overflow:visible}
+  .adm-tabs-line{height:3px;width:calc(var(--ind-w,0px) - 28px);transform:translateX(calc(var(--ind-x,0px) + 14px))}
+  .adm-tabs>.adm-tabs-spot{display:none}
+}
+
+/* Przełącznik dnia (telefon): płytka rozciąga się w stronę wybranego dnia */
+@property --day-l{syntax:'<percentage>';inherits:true;initial-value:0%}
+@property --day-r{syntax:'<percentage>';inherits:true;initial-value:50%}
+.adm-dayswitch,[data-theme=light] .adm-dayswitch{bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+.adm-dayswitch .adm-days{position:relative;gap:0}
+.adm-days>button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:4px 6px;border-radius:9px}
+.adm-days small{font-size:10px;line-height:13px;opacity:.8;font-variant-numeric:tabular-nums}
+.adm-dayswitch .adm-days-plate{position:absolute;inset:4px;width:auto;max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;border:0;border-radius:0;background:var(--sec);color:var(--onsec);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none;font-size:12px;line-height:16px;font-weight:500;clip-path:inset(0 calc(100% - var(--day-r)) 0 var(--day-l) round 9px)}
+.adm-days-plate>span{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.adm-days[data-day="0"]{--day-l:0%;--day-r:50%;transition:--day-l 300ms cubic-bezier(.16,1,.3,1),--day-r 460ms cubic-bezier(.5,0,.15,1)}
+.adm-days[data-day="1"]{--day-l:50%;--day-r:100%;transition:--day-r 300ms cubic-bezier(.16,1,.3,1),--day-l 460ms cubic-bezier(.5,0,.15,1)}
+
+/* „Zapł.” i „Nieob.”: kolor rozlewa się od dotknięcia, przekreślenie rysuje się od lewej */
+.adm-chip.adm-toggle{isolation:isolate;transition:transform 200ms var(--spring),color var(--t-hover),border-color var(--t-hover)}
+.adm-toggle::before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;background:var(--pr);clip-path:circle(0 at var(--px,50%) 50%);transition:clip-path 450ms cubic-bezier(.4,0,.2,1),background-color var(--t-hover);pointer-events:none}
+.adm-chip.adm-toggle.is-on,[data-theme=light] .adm-chip.adm-toggle.is-on{background:transparent;border-color:transparent;color:var(--onpr)}
+.adm-chip.adm-toggle.is-back,[data-theme=light] .adm-chip.adm-toggle.is-back{background:transparent;border-color:transparent;color:var(--onsec)}
+.adm-toggle.is-back::before{background:var(--sec)}
+.adm-toggle.is-on::before,.adm-toggle.is-back::before{clip-path:circle(150% at var(--px,50%) 50%)}
+.adm-chip.adm-toggle:not(:disabled):active{transform:scale(.93)}
+.adm-tick circle{stroke-dasharray:45;transition:stroke-dashoffset 300ms 100ms,opacity 200ms}
+.adm-tick path{stroke-dasharray:22;stroke-dashoffset:22;opacity:0;transition:stroke-dashoffset 300ms}
+[aria-pressed=true] .adm-tick circle{stroke-dashoffset:45;opacity:0;transition-delay:0ms}
+[aria-pressed=true] .adm-tick path{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset 400ms 120ms cubic-bezier(.3,0,.1,1),opacity 0ms 120ms}
+.adm-swap{display:grid;justify-items:center;overflow:hidden}
+.adm-swap>span{grid-area:1/1;transition:transform 400ms var(--spring),opacity 200ms}
+.adm-swap>span+span{transform:translateY(calc(110% * var(--m)));opacity:0}
+[aria-pressed=true]>.adm-swap>span{transform:translateY(calc(-110% * var(--m)));opacity:0}
+[aria-pressed=true]>.adm-swap>span+span{transform:none;opacity:1}
+.adm-amount,.adm-name>span:first-child{position:relative;transition:opacity var(--t-move)}
+.adm-amount::after,.adm-name>span:first-child::after{content:"";position:absolute;left:0;right:0;top:52%;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left center;transition:transform 400ms cubic-bezier(.4,0,.2,1)}
+.adm-amount{align-self:flex-start;max-width:100%}
+.adm-amount.is-paid{text-decoration:none}
+.adm-row.is-absent .adm-name span:first-child{text-decoration:none}
+.adm-amount.is-paid::after,.adm-row.is-absent .adm-name>span:first-child::after{transform:scaleX(1)}
+
+/* Kosz uchyla pokrywę pod kursorem */
+.adm-lid{transform-origin:20% 25%;transition:transform 350ms var(--spring)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){button:not(:disabled):hover .adm-lid{transform:rotate(-18deg) translateY(-1px)}}
+
+@media(max-width:899px){.adm-toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
+@media(prefers-reduced-motion:reduce){.adm-tabs button svg,.adm-tabs button.active svg,.adm-chip.adm-toggle:active{transform:none}}

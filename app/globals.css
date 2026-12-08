@@ -16,8 +16,10 @@
   /* Ruch (app/motion.css): łagodne przyspieszenie i hamowanie dla rzeczy, które przechodzą między
      dwoma stanami spoczynku (najechanie, wskaźnik zakładki, zmiana dnia, ekranu i motywu).
      --m mnoży przesunięcia; przy ograniczonym ruchu = 0 (zostaje samo przenikanie). */
+  --spring:cubic-bezier(.3,1.3,.5,1);
   --e-io:cubic-bezier(.45,0,.2,1);--t-hover:180ms var(--e-io);--t-move:320ms var(--e-io);--m:1
 }
+@supports (animation-timing-function:linear(0,1)){:root{--spring:linear(0,0.033,0.117,0.23,0.356,0.483,0.602,0.71,0.802,0.878,0.937,0.982,1.015,1.036,1.048,1.054,1.054,1.051,1.046,1.039,1.032,1.025,1.019,1.014,1.009,1.005,1.002,1,0.999,0.998,0.997,0.997,0.997,0.997,0.998,0.998,0.998,0.999,0.999,0.999,1)}}
 [data-theme=light]{
   --bg:#FEFCF6;--tx:#162A2C;--tv:rgba(22,42,44,.75);
   --sec:#162A2C;--onsec:#FEFCF6;
@@ -77,30 +79,27 @@ ul.plain li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;b
 .blocked-card h2{font-size:22px;line-height:28px;font-weight:700}
 /* Nawigacja główna wg Stitch: desktop w nagłówku, telefon na dole ekranu */
 .chip.mode{background:var(--nav);border-color:var(--navb);color:var(--tv);backdrop-filter:var(--navblur);-webkit-backdrop-filter:var(--navblur);padding:4px 10px;letter-spacing:.025em}
-.mainnav{display:grid;grid-template-columns:repeat(var(--cols,3),1fr);gap:4px;position:fixed;z-index:40;left:0;right:0;bottom:0;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));background:var(--nav);border-top:1px solid var(--navb)}
-.mainnav a{min-height:48px;padding:6px 8px;border-radius:var(--r-md);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px;color:var(--tv);text-decoration:none;white-space:nowrap;transition:background var(--t-hover),color var(--t-hover)}
-.mainnav a svg{width:20px;height:20px}
-.mainnav a.on{background:var(--sec);color:var(--onsec)}
-.app-main{padding-bottom:96px}
-/* Jasny telefon: pływająca pigułka z ikonami (Crest) */
-[data-theme=light] .mainnav{left:50%;right:auto;bottom:16px;transform:translateX(-50%);display:flex;gap:0;padding:0 18px;border:0;border-radius:9999px;background:rgba(254,252,246,.88);backdrop-filter:blur(20px) saturate(135%);-webkit-backdrop-filter:blur(20px) saturate(135%);box-shadow:0 0 0 1px rgba(22,42,44,.14),0 1px 0 rgba(254,252,246,.9) inset,0 18px 40px -18px rgba(22,42,44,.16),0 4px 12px -6px rgba(22,42,44,.16)}
-[data-theme=light] .mainnav a{position:relative;width:76px;min-height:64px;padding:0;border-radius:9999px;color:#162A2C;font-size:0;gap:0}
-[data-theme=light] .mainnav a svg{width:22px;height:22px}
-[data-theme=light] .mainnav a.on{background:none;color:#162A2C}
-[data-theme=light] .mainnav a.on::after{content:"";position:absolute;bottom:0;left:50%;width:28px;height:12px;transform:translateX(-50%);border-radius:14px 14px 0 0;background:#162A2C}
-[data-theme=light] .mainnav a.on svg{fill:rgba(22,42,44,.12)}
-[data-theme=light] .app-main{padding-bottom:112px}
+/* Wybrana pozycja rozsuwa nazwę, pozostałe to same ikony. Telefon: pływający dok, komputer: nagłówek. */
+.mainnav{position:fixed;z-index:40;left:0;right:0;margin-inline:auto;width:max-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;max-width:calc(100vw - 24px);border-radius:var(--r-xl);background:rgba(31,55,58,.92);border:1px solid var(--navb);box-shadow:0 14px 30px -14px rgba(0,0,0,.6);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+[data-theme=light] .mainnav{background:rgba(254,252,246,.92);box-shadow:0 14px 30px -16px rgba(22,42,44,.35)}
+.mainnav a{display:flex;align-items:center;justify-content:center;min-width:58px;min-height:48px;padding:8px 12px;border-radius:9px;color:var(--tv);font-size:12px;line-height:16px;font-weight:500;letter-spacing:.1px;text-decoration:none;white-space:nowrap;transition:background-color var(--t-hover),color var(--t-hover),padding 550ms var(--spring)}
+.mainnav a svg{width:20px;height:20px;flex:0 0 auto;transition:transform 350ms var(--spring)}
+.mainnav a:active svg{transform:scale(.84)}
+.mainnav a.on{background:var(--sec);color:var(--onsec);padding:8px 16px}
+.nav-label{display:grid;grid-template-columns:0fr;transition:grid-template-columns 550ms var(--spring),margin 550ms var(--spring)}
+.nav-label>span{overflow:hidden;min-width:0;opacity:0;filter:blur(4px);transform:translateX(calc(-6px * var(--m)));transition:opacity 160ms,filter 200ms,transform 400ms var(--spring)}
+.mainnav a.on .nav-label{grid-template-columns:1fr;margin-left:8px}
+.mainnav a.on .nav-label>span{opacity:1;filter:none;transform:none;transition-delay:80ms}
+.app-main{padding-bottom:104px}
 [data-theme=light] .avt{width:36px;height:36px}
 .avt{width:32px;height:32px}
 .top{padding:16px 0 8px}
 @media(min-width:900px){
   .chip.mode{padding:6px 12px}
-  .mainnav,[data-theme=light] .mainnav{position:static;inset:auto;transform:none;display:flex;gap:4px;padding:4px;border:1px solid var(--navb);border-radius:var(--r-lg);background:var(--nav);box-shadow:none;backdrop-filter:var(--navblur);-webkit-backdrop-filter:var(--navblur)}
-  .mainnav a,[data-theme=light] .mainnav a{width:auto;min-height:40px;padding:8px 16px;flex-direction:row;gap:8px;font-size:12px;line-height:16px;letter-spacing:.1px;color:var(--tv);border-radius:var(--r-md)}
-  .mainnav a svg,[data-theme=light] .mainnav a svg{width:18px;height:18px;fill:none}
-  .mainnav a.on,[data-theme=light] .mainnav a.on{background:var(--sec);color:var(--onsec)}
-  [data-theme=light] .mainnav a.on::after{display:none}
-  .app-main,[data-theme=light] .app-main{padding-bottom:48px}
+  .mainnav,[data-theme=light] .mainnav{position:static;margin:0;max-width:none;background:var(--nav);border-color:var(--navb);box-shadow:none;backdrop-filter:var(--navblur);-webkit-backdrop-filter:var(--navblur)}
+  .mainnav a{min-width:44px;min-height:40px}
+  .mainnav a svg{width:18px;height:18px}
+  .app-main{padding-bottom:48px}
   .avt,[data-theme=light] .avt{width:40px;height:40px}
   .top{padding:24px 0 20px}
 }
@@ -126,7 +125,7 @@ textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px so
 .info-modal,.adm-modal,.crop-modal{background:#1F373A;border:1px solid rgba(214,224,226,.15);box-shadow:0 20px 44px -18px rgba(0,0,0,.45)}
 [data-theme=light] .info-modal,[data-theme=light] .adm-modal,[data-theme=light] .crop-modal{background:var(--card);background-color:#FEFCF6;border:1px solid rgba(22,42,44,.1);box-shadow:inset 0 1px 0 0 rgba(254,252,246,.85),0 20px 25px -5px rgba(22,42,44,.12)}
 /* 20: płynna zmiana koloru przy najechaniu (token state-change 120 ms) */
-.btn,.refresh-button,.info-strip,.modal-close,.guest-pill,.mainnav a,.day-switcher button,.link{transition:transform var(--t-state),background-color var(--t-hover),border-color var(--t-hover),color var(--t-hover)}
+.btn,.refresh-button,.info-strip,.modal-close,.guest-pill,.day-switcher button,.link{transition:transform var(--t-state),background-color var(--t-hover),border-color var(--t-hover),color var(--t-hover)}
 .signup-row{transition:background-color var(--t-hover)}
 @media (hover:hover) and (pointer:fine){
   .btn.s:not(:disabled):hover{background:color-mix(in srgb,var(--cta) 90%,var(--oncta))}

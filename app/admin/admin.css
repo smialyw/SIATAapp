@@ -368,3 +368,20 @@
 
 @media(max-width:899px){.adm-toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
 @media(prefers-reduced-motion:reduce){.adm-tabs button svg,.adm-tabs button.active svg,.adm-chip.adm-toggle:active{transform:none}}
+
+/* Aktualny tydzień na komputerze: obie karty jednej wysokości, listy startują równo.
+   Koszt i podsumowanie trzymają się dołu karty, więc też leżą w jednej linii. */
+@media(min-width:900px){
+  .adm-week{grid-template-rows:auto 1fr;row-gap:16px}
+  .adm-week>.adm-col,.adm-week>.adm-col>.adm-col{display:grid;grid-row:span 2;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}
+  .adm-week .adm-col>.adm-card{align-self:stretch}
+  .adm-week .adm-col>.adm-roster,.adm-week .adm-col>.is-loading{align-self:start}
+  .adm-week .adm-billing{margin-top:auto}
+}
+
+/* Otwarta klawiatura ekranowa (lib/useKeyboardAware): jest miejsce na przewinięcie,
+   okna dialogowe mieszczą się nad klawiaturą, a dok i przełącznik dnia znikają. */
+html.kb-open .adm-page{padding-bottom:60vh}
+html.kb-open .adm-overlay{top:var(--vv-top);bottom:auto;height:var(--vv-h);overflow-y:auto;place-items:safe center;padding:8px}
+html.kb-open .adm-modal{padding:16px;gap:8px}
+html.kb-open .mainnav,html.kb-open .adm-dayswitch{visibility:hidden}

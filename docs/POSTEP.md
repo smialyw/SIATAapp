@@ -142,6 +142,14 @@ Zatwierdzone na klikalnym prototypie, wdrożone w gałęzi `claude/admin-przelac
 - Nie klikano na żywych danych: samych przełączników płatności i obecności po
   wdrożeniu trzeba spróbować na prawdziwym wpisie.
 
+## Panel admina: równe karty i klawiatura na telefonie (8 grudnia 2026)
+
+- Aktualny tydzień na komputerze: karty obu dni mają tę samą wysokość, listy
+  zaczynają się równo (CSS subgrid, klasa `adm-week`).
+- Telefon: po otwarciu klawiatury edytowane pole przewija się na widok, a okna
+  dialogowe mieszczą się nad klawiaturą (`lib/useKeyboardAware.js`).
+  Sprawdzone tylko na symulacji; do potwierdzenia na prawdziwym telefonie.
+
 ## Wycofane
 
 - **Reakcje emoji** na informacji o treningu: PR #25 zmergowany, cofnięty

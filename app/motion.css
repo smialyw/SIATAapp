@@ -25,26 +25,18 @@
 .page-in>:not(.adm-page),.adm-page>.adm-topbar{animation:page-rise 420ms cubic-bezier(.2,0,0,1) backwards}
 
 /* ---- Przesuwany wskaźnik aktywnej zakładki (lib/useIndicator.js) ---- */
-.day-switcher,.adm-tabs,.adm-dayswitch>div,.lg-tabs{position:relative}
-/* inset:auto — jasny motyw na telefonie ustawia left:50% i bottom:16px; przy position:relative przesuwałyby pigułkę */
-@media(min-width:900px){.mainnav,[data-theme=light] .mainnav{position:relative;inset:auto}}
+.day-switcher,.lg-tabs{position:relative}
 .ind{position:absolute;left:0;top:0;z-index:0;width:var(--ind-w,0);height:var(--ind-h,0);transform:translate(var(--ind-x,0),var(--ind-y,0));opacity:var(--ind-o,0);pointer-events:none}
 .ind::before{content:"";position:absolute;inset:0;border-radius:var(--r-md);background:var(--sec)}
 [data-ind=ready] .ind{transition:transform var(--t-move),width var(--t-move),height var(--t-move),opacity var(--t-hover)}
 [data-ind]>:not(.ind){position:relative;z-index:1}
 /* Gdy wskaźnik działa, aktywny element nie ma własnego tła ani podkreślenia */
-.mainnav[data-ind] a.on,.day-switcher[data-ind] button.active,.adm-tabs[data-ind] button.active,.adm-dayswitch>div[data-ind] button.active{background:transparent!important}
-.mainnav[data-ind] a,.day-switcher[data-ind] button,.adm-tabs[data-ind] button,.adm-dayswitch>div[data-ind] button,.lg-tabs[data-ind] button{transition:color var(--t-move),opacity var(--t-move),background-color var(--t-hover),transform var(--t-state)}
+.day-switcher[data-ind] button.active{background:transparent!important}
+.day-switcher[data-ind] button,.lg-tabs[data-ind] button{transition:color var(--t-move),opacity var(--t-move),background-color var(--t-hover),transform var(--t-state)}
 /* Podkreślenie: przełącznik dni w jasnym motywie i zakładki logowania */
 [data-theme=light] .day-switcher .ind::before,.lg-tabs .ind::before{inset:auto 0 0 0;height:2px;border-radius:0;background:var(--tx)}
 .lg-tabs .ind::before{background:var(--sec)}
 [data-theme=light] .day-switcher[data-ind] button.active,.lg-tabs[data-ind] button.on{border-bottom-color:transparent!important}
-/* Jasny telefon: grzbiet pod aktywną ikoną pływającej pigułki (Crest) */
-[data-theme=light] .mainnav .ind::before{inset:auto auto 0 50%;width:28px;height:12px;transform:translateX(-50%);border-radius:14px 14px 0 0;background:#162A2C}
-[data-theme=light] .mainnav[data-ind] a.on::after{display:none}
-@media(min-width:900px){
-  [data-theme=light] .mainnav .ind::before{inset:0;width:auto;height:auto;transform:none;border-radius:var(--r-md);background:var(--sec)}
-}
 
 /* ---- Zmiana dnia na telefonie: treść wjeżdża z kierunku wybranego dnia ---- */
 .mobile-training-grid.day-in,.adm-col.day-in{animation:day-in var(--t-move) backwards}

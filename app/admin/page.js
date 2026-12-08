@@ -4,11 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../../components/Shell';
-import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose, IconCircle, IconClock, IconUserMinus } from '../../components/Icons';
+import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose, IconClock, IconUserMinus } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
 import { closeDetailsSmoothly, usePresence } from '../../lib/usePresence';
-import { useIndicator } from '../../lib/useIndicator';
+import { AdminTabs, DaySwitch } from '../../components/AdminSwitches';
 import { billing, isEnded, money } from '../../lib/schedule';
 
 const WARSAW = 'Europe/Warsaw';
@@ -275,9 +275,24 @@ function SessionCard({ item, roster, ended, onChanged }) {
 function TrashIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6" />
+      <path className="adm-lid" d="M3 6h18M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6" />
     </svg>
   );
+}
+
+// Ptaszek rysuje się po zaznaczeniu (stan bierze z aria-pressed przycisku).
+function PayMark() {
+  return (
+    <svg className="adm-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="7" /><path d="M5 12l5 5L20 7" />
+    </svg>
+  );
+}
+
+// Kolor przełącznika rozlewa się od miejsca dotknięcia.
+function markTouch(event) {
+  const box = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty('--px', `${event.clientX - box.left}px`);
 }
 
 function PlayerRow({ r, index, roster, ended }) {
@@ -293,11 +308,11 @@ function PlayerRow({ r, index, roster, ended }) {
         </span>
       </div>
       <div className="adm-actions">
-        <button type="button" className={`adm-chip ${r.paid ? 'is-on' : ''}`} disabled={busy} onClick={() => patch(r.id, { paid: !r.paid })} aria-pressed={r.paid}>
-          {r.paid ? <IconCheck /> : <IconCircle />} {ended ? 'Zapłacił' : 'Zapł.'}
+        <button type="button" className={`adm-chip adm-toggle ${r.paid ? 'is-on' : ''}`} disabled={busy} onPointerDown={markTouch} onClick={() => patch(r.id, { paid: !r.paid })} aria-pressed={r.paid}>
+          <PayMark /> {ended ? 'Zapłacił' : 'Zapł.'}
         </button>
-        <button type="button" className={`adm-chip ${r.absent ? 'is-back' : ''}`} disabled={busy} onClick={() => patch(r.id, { absent: !r.absent })} aria-pressed={!!r.absent}>
-          {r.absent ? 'Obecny' : ended ? 'Nieobecny' : 'Nieob.'}
+        <button type="button" className={`adm-chip adm-toggle ${r.absent ? 'is-back' : ''}`} disabled={busy} onPointerDown={markTouch} onClick={() => patch(r.id, { absent: !r.absent })} aria-pressed={!!r.absent} aria-label={r.absent ? 'Obecny' : ended ? 'Nieobecny' : 'Nieob.'}>
+          <span className="adm-swap" aria-hidden="true"><span>{ended ? 'Nieobecny' : 'Nieob.'}</span><span>Obecny</span></span>
         </button>
         {!ended && <button type="button" className="adm-chip adm-icon" disabled={busy} onClick={() => remove(r)} aria-label={`Usuń ${r.name}`}><TrashIcon /></button>}
       </div>
@@ -381,8 +396,10 @@ function Roster({ roster, itemId, ended }) {
   );
 }
 
-function DayColumn({ item, onChanged }) {
+function DayColumn({ item, onChanged, onCount }) {
   const roster = useRoster(item);
+  const count = roster.loading ? null : `${roster.main.length}/${roster.limit}`;
+  useEffect(() => { if (count) onCount(item.id, count); }, [item.id, count, onCount]);
   const cancelled = item.status === 'cancelled';
   const ended = isEnded(item);
   return (
@@ -446,8 +463,8 @@ function ArchiveItem({ item }) {
               <span className={r.absent ? 'adm-struck' : ''}>{r.name}{r.guest_name && <em className="adm-guest">Gość</em>}{r.absent && <em className="adm-guest adm-guest-muted">Nieob.</em>}</span>
               <span className={`adm-amount ${r.paid ? 'is-paid' : ''}`}>{money(bill.amountOf(r))}{r.absent ? ' · zaległość za nieobecność' : ''}</span>
             </span>
-            <button type="button" className={`adm-chip ${r.paid ? 'is-on' : ''}`} disabled={busyId === r.id} onClick={() => togglePaid(r)} aria-pressed={r.paid}>
-              {r.paid ? <IconCheck /> : <IconCircle />} Zapłacił
+            <button type="button" className={`adm-chip adm-toggle ${r.paid ? 'is-on' : ''}`} disabled={busyId === r.id} onPointerDown={markTouch} onClick={() => togglePaid(r)} aria-pressed={r.paid}>
+              <PayMark /> Zapłacił
             </button>
           </div>
         ))}
@@ -992,8 +1009,8 @@ export default function AdminPage() {
   const [error, setError] = useState('');
 
   const isAdmin = profile?.role === 'admin' && !profile?.blocked;
-  const tabsRef = useIndicator(`${tab}|${isAdmin ? 1 : 0}`);
-  const dayRef = useIndicator(`${day}|${tab}|${isAdmin ? 1 : 0}`);
+  const [counts, setCounts] = useState({});
+  const setCount = useCallback((id, value) => setCounts((all) => (all[id] === value ? all : { ...all, [id]: value })), []);
 
   useEffect(() => {
     if (session === null) router.replace('/login');
@@ -1028,28 +1045,23 @@ export default function AdminPage() {
   // Poprzednie treningi: zakończone, poza tymi, które są jeszcze w aktualnym tygodniu.
   const archive = past.filter((s) => s.id !== week.monday?.id && s.id !== week.tuesday?.id);
 
+  const days = ['Poniedziałek', 'Wtorek'].map((label, i) => {
+    const item = i ? week.tuesday : week.monday;
+    if (!item) return { label, detail: 'brak terminu' };
+    const extra = item.status === 'cancelled' ? 'odwołany' : counts[item.id];
+    return { label, detail: [parts(item.starts_at).date, extra].filter(Boolean).join(' · ') };
+  });
+
   if (!session || !isAdmin) return null;
 
   return (
     <section className={`adm-page ${tab === 'current' ? 'has-dayswitch' : ''}`}>
       <div className="adm-topbar">
-        <div ref={tabsRef} className="adm-tabs" role="tablist" aria-label="Sekcje panelu admina">
-          <span className="ind" aria-hidden="true" />
-          {TABS.map(([key, text]) => (
-            <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>{TAB_ICON[key]}{text}</button>
-          ))}
-        </div>
+        <AdminTabs tabs={TABS} icons={TAB_ICON} value={tab} onChange={setTab} />
       </div>
 
       {tab === 'current' && (
-        <div className="adm-dayswitch">
-          <div ref={dayRef} role="tablist" aria-label="Wybierz trening do edycji">
-            <span className="ind" aria-hidden="true" />
-            {['Poniedziałek', 'Wtorek'].map((label, i) => (
-              <button key={label} type="button" role="tab" aria-selected={day === i} className={day === i ? 'active' : ''} onClick={() => { setDayTouched(true); setDay(i); }}>{label}</button>
-            ))}
-          </div>
-        </div>
+        <DaySwitch days={days} value={day} onChange={(i) => { setDayTouched(true); setDay(i); }} />
       )}
 
       {error && <div className="adm-msg" role="alert">Nie udało się pobrać treningów: {error}</div>}
@@ -1060,7 +1072,7 @@ export default function AdminPage() {
               {[week.monday, week.tuesday].map((item, i) => (
                 <div key={item?.id || i} className={`adm-col ${day === i ? '' : 'adm-day-off'} ${dayTouched ? 'day-in' : ''}`} style={{ '--dx': i ? '1' : '-1' }}>
                   {item
-                    ? <DayColumn item={item} onChanged={load} />
+                    ? <DayColumn item={item} onChanged={load} onCount={setCount} />
                     : <div className="adm-card"><h1>{i ? 'wtorek' : 'poniedziałek'}</h1><p className="adm-muted">Brak terminu. Dodaj go w zakładce „Zarządzaj treningami”.</p></div>}
                 </div>
               ))}

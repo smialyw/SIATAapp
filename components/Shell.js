@@ -5,16 +5,20 @@ import { usePathname } from 'next/navigation';
 import { IconCalendar, IconUser, IconShield } from './Icons';
 import { supabase } from '../lib/supabase';
 import Background from './Background';
-import { useIndicator } from '../lib/useIndicator';
 
 const Ctx = createContext({ session: undefined, profile: null, reloadProfile: () => {} });
 export const useAuth = () => useContext(Ctx);
+
+const NAV = [
+  { href: '/', label: 'Treningi', Icon: IconCalendar },
+  { href: '/profil', label: 'Profil', Icon: IconUser },
+  { href: '/admin', label: 'Panel Admina', Icon: IconShield, admin: true },
+];
 
 export default function Shell({ children }) {
   const [session, setSession] = useState(undefined); // undefined = ładowanie, null = niezalogowany
   const [profile, setProfile] = useState(null);
   const path = usePathname();
-  const navRef = useIndicator(`${path}|${profile ? profile.role || 1 : 0}|${profile?.blocked ? 1 : 0}`);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session));
@@ -46,11 +50,12 @@ export default function Shell({ children }) {
         <header className="top">
           <Link href="/" className="logo">SIATA</Link>
           {profile && !profile.blocked && (
-            <nav ref={navRef} className="mainnav" aria-label="Nawigacja" style={{ '--cols': profile.role === 'admin' ? 3 : 2 }}>
-              <span className="ind" aria-hidden="true" />
-              <Link href="/" className={path === '/' ? 'on' : ''} aria-current={path === '/' ? 'page' : undefined}><IconCalendar />Treningi</Link>
-              <Link href="/profil" className={path === '/profil' ? 'on' : ''} aria-current={path === '/profil' ? 'page' : undefined}><IconUser />Profil</Link>
-              {profile.role === 'admin' && <Link href="/admin" className={path === '/admin' ? 'on' : ''} aria-current={path === '/admin' ? 'page' : undefined}><IconShield />Panel Admina</Link>}
+            <nav className="mainnav" aria-label="Nawigacja">
+              {NAV.filter((item) => !item.admin || profile.role === 'admin').map(({ href, label, Icon }) => (
+                <Link key={href} href={href} className={path === href ? 'on' : ''} aria-current={path === href ? 'page' : undefined} title={label}>
+                  <Icon /><span className="nav-label"><span>{label}</span></span>
+                </Link>
+              ))}
             </nav>
           )}
           {profile && (

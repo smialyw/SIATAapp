@@ -5,6 +5,7 @@ import { IconPencil, IconShield } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../components/Shell';
 import AvatarCropper from '../../components/AvatarCropper';
+import ProfileTrainings from '../../components/ProfileTrainings';
 import { usePresence } from '../../lib/usePresence';
 import { loadAvatar, removeAvatar, renderAvatar, uploadAvatarBlob } from '../../lib/avatar';
 import './profil.css';
@@ -94,8 +95,9 @@ export default function Profil() {
         </div>
       </article>
 
-      {/* Prawa kolumna: preferencje */}
+      {/* Prawa kolumna: moje treningi, płatności, preferencje */}
       <div className="profil-side">
+        <ProfileTrainings userId={session.user.id} />
         <div className="profil-group">
           <h2>preferencje</h2>
           <div className="profil-card profil-pref">

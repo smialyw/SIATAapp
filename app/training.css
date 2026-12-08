@@ -186,3 +186,14 @@
   .desktop-day-column{display:grid;grid-row:span 3;grid-template-rows:subgrid;gap:16px;align-items:start}
   .desktop-day-column>.training-block{display:contents}
 }
+
+/* ---- Zakończony trening (8 grudnia 2026): karta wygaszona, plakietka, odliczanie do kolejnych zapisów ---- */
+.badge-ended{background:var(--sec);color:var(--onsec);border-color:transparent}
+.training-card.is-ended>:not(.training-actions):not(.training-head),
+.training-card.is-ended .training-head-text{opacity:.55}
+.training-card.is-ended .progress-track span{background:var(--tv)}
+.training-block.is-ended .roster{opacity:.7}
+.training-block.is-ended .training-actions{border-top-color:var(--line)}
+.btn-countdown{cursor:default;user-select:none}
+.btn-countdown:active{transform:none}
+.btn-countdown .num{font-variant-numeric:tabular-nums;letter-spacing:.02em}

@@ -77,3 +77,43 @@
 }
 /* 17: desktop: karta zawodnika na wysokości karty preferencji (pod nagłówkiem „preferencje”) */
 @media(min-width:900px){.profil>.profil-id{margin-top:32px}}
+
+/* ---- Zapisane / zakończone treningi i moje płatności (8 grudnia 2026) ---- */
+.pt-card{padding:8px 16px;display:flex;flex-direction:column}
+.pt-item{border-bottom:1px solid var(--line)}
+.pt-item:last-of-type{border-bottom:0}
+.pt-row,.pt-ended summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 0}
+.pt-ended summary{cursor:pointer;list-style:none}
+.pt-ended summary::-webkit-details-marker{display:none}
+.pt-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pt-title{font-size:14px;line-height:20px;font-weight:500}
+.pt-sub{color:var(--tv);font-size:12px;line-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt-tag{flex:0 0 auto;padding:4px 10px;border-radius:var(--r-sm);background:var(--chip);border:1px solid var(--cb);color:var(--tv);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px;white-space:nowrap}
+.pt-tag.is-on{background:var(--pr);color:var(--onpr);border-color:transparent}
+.pt-tag.is-due{background:var(--sec);color:var(--onsec);border-color:transparent}
+.pt-chev{flex:0 0 auto;display:inline-flex;color:var(--tv);transition:transform var(--t-state)}
+.pt-ended[open] .pt-chev{transform:rotate(180deg)}
+.pt-players{display:flex;flex-direction:column;gap:6px;padding:0 0 12px}
+.pt-ended[open] .pt-players{animation:reveal-in var(--t-enter)}
+.pt-ended.is-closing .pt-players{animation:reveal-out var(--t-exit) forwards}
+.pt-players ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;counter-reset:pt}
+.pt-players li{counter-increment:pt;display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;line-height:20px}
+.pt-players li::before{content:counter(pt);width:18px;flex:0 0 18px;text-align:right;color:var(--tv);font-size:11px;font-variant-numeric:tabular-nums}
+.pt-players li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt-players li.is-mine span{font-weight:600}
+.pt-players li.is-absent span{text-decoration:line-through;opacity:.6}
+.pt-players em{font-style:normal;flex:0 0 auto;padding:0 6px;border-radius:var(--r-sm);background:var(--chip);border:1px solid var(--cb);color:var(--tv);font-size:10px;line-height:14px}
+.pt-label{color:var(--tv);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px}
+.pt-empty{padding:12px 0;color:var(--tv);font-size:12px;line-height:16px}
+.pt-more{align-self:center;min-height:44px;padding:8px 16px;color:var(--tx);font-size:12px;line-height:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.pt-due{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding:12px 0 16px;border-bottom:1px solid var(--line)}
+.pt-due-sum,.pt-blik{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pt-due-sum strong{font-family:var(--f-unb),sans-serif;font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.5px}
+.pt-blik-row{display:inline-flex;align-items:center;gap:8px}
+.pt-blik-num{font-size:16px;line-height:22px;font-weight:600}
+.pt-copy{position:relative;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--cb);color:var(--tx);transition:transform var(--t-state)}
+.pt-copy::after{content:"";position:absolute;inset:-6px}
+.pt-copy:active{transform:scale(.94)}
+.pt-toast{margin-top:8px;padding:8px 12px;border-radius:var(--r-md);background:var(--sec);color:var(--onsec);font-size:12px;line-height:16px;animation:fade-in var(--t-enter)}
+.pt-toast.is-closing{animation:fade-out var(--t-exit) forwards}
+@media(min-width:900px){.pt-card{padding:8px 24px}.pt-due-sum strong{font-size:40px;line-height:46px;letter-spacing:-1px}}

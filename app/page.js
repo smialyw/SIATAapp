@@ -6,6 +6,8 @@ import { useAuth } from '../components/Shell';
 import { supabase } from '../lib/supabase';
 import './training.css';
 import { usePresence } from '../lib/usePresence';
+import { pickForDay, weekdayKey } from '../lib/schedule';
+import Countdown from '../components/Countdown';
 
 const WARSAW = 'Europe/Warsaw';
 
@@ -72,7 +74,7 @@ function actionError(error) {
   return 'Coś poszło nie tak. Spróbuj ponownie.';
 }
 
-function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, busy, feedback }) {
+function TrainingBlock({ training, ended = false, opensAt = null, signups, currentUserId, onInfo, onAction, onElapsed, busy, feedback }) {
   const main = signups.slice(0, training.max_spots);
   const reserve = signups.slice(training.max_spots);
   const mine = signups.find((signup) => signup.user_id === currentUserId);
@@ -90,13 +92,17 @@ function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, bus
   const listsFull = signups.length >= training.max_spots + RESERVE_LIMIT;
   const canLeave = !!mine && new Date(training.signup_closes_at) > now;
   const infoText = training.note || '';
-  const statusLine = open ? `zapisy otwarte · ${start}`
+  const statusLine = ended ? 'trening zakończony'
+    : open ? `zapisy otwarte · ${start}`
     : notYet ? `zapisy wkrótce · ${start}`
     : 'zapisy zamknięte';
+  // Kiedy ruszają kolejne zapisy: po zakończonym treningu z następnego terminu
+  // (środa / czwartek 00:00), przed otwarciem z tego treningu.
+  const countdownTo = ended ? opensAt : (notYet && !cancelled ? training.signup_opens_at : null);
 
   return (
-    <div className="training-block">
-      <article className="training-card">
+    <div className={`training-block ${ended ? 'is-ended' : ''}`}>
+      <article className={`training-card ${ended ? 'is-ended' : ''}`}>
         <header className="training-head">
           <div className="training-head-text">
             <div className="training-topline">
@@ -106,6 +112,7 @@ function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, bus
             {training.location && <span className="training-place">{training.location}</span>}
             <h2>{parts.weekday}</h2>
           </div>
+          {ended && <span className="badge badge-ended">Zakończony</span>}
         </header>
 
         {infoText && (
@@ -127,26 +134,33 @@ function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, bus
             <div className="capacity-row">
               <div className="capacity-main">
                 <strong className="capacity-number num">{main.length}/{training.max_spots}</strong>
-                <span className="capacity-caption">{full ? 'komplet' : 'zapisanych'}</span>
+                <span className="capacity-caption">{ended ? 'na liście' : full ? 'komplet' : 'zapisanych'}</span>
               </div>
-              <span className="badge num" role="status">
+              {!ended && <span className="badge num" role="status">
                 {reserve.length
                   ? `+${reserve.length} na rezerwie`
                   : `${free} ${plural(free, 'wolne miejsce', 'wolne miejsca', 'wolnych miejsc')}`}
-              </span>
+              </span>}
             </div>
             <div className="progress-track" role="progressbar" aria-valuenow={percent} aria-valuemin="0" aria-valuemax="100" aria-label="Zapełnienie listy głównej">
               <span className={full ? 'is-full' : ''} style={{ width: `${percent}%` }} />
             </div>
             <div className="signup-meta">
               <span>{statusLine}</span>
-              <span className="num">zamknięcie {formatTime(training.signup_closes_at)}</span>
+              {!ended && <span className="num">zamknięcie {formatTime(training.signup_closes_at)}</span>}
             </div>
           </div>
         )}
 
-        <div className={`training-actions ${mine ? '' : 'is-cta'}`}>
-          {mine ? (
+        <div className={`training-actions ${mine && !ended ? '' : 'is-cta'}`}>
+          {countdownTo ? (
+            <div className="btn s btn-join btn-countdown" role="timer" aria-live="off">
+              <span>Zapisy ruszają za <Countdown to={countdownTo} onDone={onElapsed} /></span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9 2h6" /></svg>
+            </div>
+          ) : ended ? (
+            <div className="btn s btn-join btn-countdown"><span>zapisy wkrótce</span></div>
+          ) : mine ? (
             <>
               <span className="saved-badge">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8.5 12.2 2.4 2.4 4.6-4.9" /></svg>
@@ -234,6 +248,8 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedDay, setSelectedDay] = useState('monday');
+  const [dayChosen, setDayChosen] = useState(false);
+  const [tick, setTick] = useState(0);
   const [infoSession, setInfoSession] = useState(null);
   const [busy, setBusy] = useState({});
   const [feedback, setFeedback] = useState({});
@@ -249,13 +265,14 @@ export default function Home() {
     if (!session) return;
     if (!silent) setLoading(true);
     setError('');
-    const nowIso = new Date().toISOString();
+    // Od tygodnia wstecz: zakończony trening zostaje w widoku do otwarcia kolejnych zapisów.
+    const sinceIso = new Date(Date.now() - 8 * 864e5).toISOString();
     const { data: sessionRows, error: sessionError } = await supabase
       .from('sessions')
       .select('id, starts_at, signup_opens_at, signup_closes_at, max_spots, status, note, location, cancel_reason, cost')
-      .gte('starts_at', nowIso)
+      .gte('starts_at', sinceIso)
       .order('starts_at', { ascending: true })
-      .limit(12);
+      .limit(16);
 
     if (sessionError) {
       setError(sessionError.message);
@@ -303,6 +320,11 @@ export default function Home() {
   }, [session]);
 
   useEffect(() => { load(); }, [load]);
+  // Co minutę sprawdzamy, czy któryś trening się nie zakończył (21:30).
+  useEffect(() => {
+    const timer = setInterval(() => setTick((t) => t + 1), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
   // Zapis / wypis przez funkcje SQL (ADR 0008). Termin 30 min, limit rezerwy
   // i blokady pilnuje baza; po akcji odświeżamy listę bez migania ekranu.
@@ -331,30 +353,41 @@ export default function Home() {
   const days = useMemo(() => {
     const grouped = { monday: [], tuesday: [], other: [] };
     for (const item of sessions) {
-      const weekday = new Date(item.starts_at).toLocaleDateString('en-US', { timeZone: WARSAW, weekday: 'long' }).toLowerCase();
+      const weekday = weekdayKey(item.starts_at);
       if (weekday === 'monday') grouped.monday.push(item);
       else if (weekday === 'tuesday') grouped.tuesday.push(item);
-      else grouped.other.push(item);
+      else if (new Date(item.starts_at) > new Date()) grouped.other.push(item);
     }
-    // Jak w Stitch: tylko najbliższy poniedziałek i najbliższy wtorek
-    grouped.monday = grouped.monday.slice(0, 1);
-    grouped.tuesday = grouped.tuesday.slice(0, 1);
-    return grouped;
-  }, [sessions]);
+    // Jak w Stitch: jeden poniedziałek i jeden wtorek. Zakończony trening zostaje
+    // (wygaszony, z odliczaniem) do otwarcia zapisów na następny termin tego dnia.
+    const now = new Date();
+    const mon = pickForDay(grouped.monday, now);
+    const tue = pickForDay(grouped.tuesday, now);
+    return { monday: mon ? [mon] : [], tuesday: tue ? [tue] : [], other: grouped.other };
+    // tick: przeliczamy po upływie odliczania (load) lub co minutę
+  }, [sessions, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Domyślny dzień: po zakończonym poniedziałku pokazujemy wtorek (jeśli jeszcze się nie odbył).
+  useEffect(() => {
+    if (dayChosen || loading) return;
+    const monEnded = days.monday[0]?.ended;
+    const tueEnded = days.tuesday[0]?.ended;
+    setSelectedDay(monEnded && days.tuesday[0] && !tueEnded ? 'tuesday' : 'monday');
+  }, [days, dayChosen, loading]);
 
   const visibleSessions = selectedDay === 'monday' ? days.monday : days.tuesday;
-  const countFor = (item) => (signupsBySession[item.id] || []).slice(0, item.max_spots).length;
+  const countFor = ({ item }) => (signupsBySession[item.id] || []).slice(0, item.max_spots).length;
 
   if (session === undefined || !session) return null;
 
   const tally = (items) => {
     const taken = items.reduce((sum, item) => sum + countFor(item), 0);
-    const spots = items.reduce((sum, item) => sum + (item.max_spots || 0), 0);
+    const spots = items.reduce((sum, { item }) => sum + (item.max_spots || 0), 0);
     return spots ? `${taken}/${spots}` : '—';
   };
 
-  const block = (item) => (
-    <TrainingBlock key={item.id} training={item} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onInfo={setInfoSession} onAction={(id, kind) => (kind === 'leave' ? setLeaving(id) : act(id, kind))} busy={busy[item.id]} feedback={feedback[item.id]} />
+  const block = ({ item, ended, opensAt }) => (
+    <TrainingBlock key={item.id} training={item} ended={ended} opensAt={opensAt} onElapsed={() => load({ silent: true })} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onInfo={setInfoSession} onAction={(id, kind) => (kind === 'leave' ? setLeaving(id) : act(id, kind))} busy={busy[item.id]} feedback={feedback[item.id]} />
   );
 
   const emptyDay = (label) => (
@@ -370,7 +403,7 @@ export default function Home() {
       <div className="training-toolbar">
         <div className="day-switcher" role="tablist" aria-label="Wybierz dzień treningu">
           {[['monday', 'Poniedziałek'], ['tuesday', 'Wtorek']].map(([key, label]) => (
-            <button key={key} type="button" role="tab" aria-selected={selectedDay === key} className={selectedDay === key ? 'active' : ''} onClick={() => setSelectedDay(key)}>
+            <button key={key} type="button" role="tab" aria-selected={selectedDay === key} className={selectedDay === key ? 'active' : ''} onClick={() => { setDayChosen(true); setSelectedDay(key); }}>
               <span>{label}</span><span className="day-count num">{tally(days[key])}</span>
             </button>
           ))}

@@ -8,6 +8,7 @@ import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote
 import { supabase } from '../../lib/supabase';
 import './admin.css';
 import { closeDetailsSmoothly, usePresence } from '../../lib/usePresence';
+import { billing, isEnded, money } from '../../lib/schedule';
 
 const WARSAW = 'Europe/Warsaw';
 const RESERVE = 5;
@@ -20,6 +21,24 @@ function parts(iso) {
 
 function weekdayKey(iso) {
   return new Intl.DateTimeFormat('en-US', { timeZone: WARSAW, weekday: 'long' }).format(new Date(iso)).toLowerCase();
+}
+
+/* Aktualny tydzień = para poniedziałek + wtorek. Przełącza się na nową parę, gdy ruszają
+   zapisy na następny wtorek (czwartek 00:00, signup_opens_at z bazy). Do tego czasu
+   zakończone treningi zostają w widoku (wygaszone, „Zakończony”). */
+function currentWeek(sessions, now = new Date()) {
+  const of = (key) => sessions.filter((s) => weekdayKey(s.starts_at) === key);
+  const pick = (list) => {
+    const opened = list.filter((s) => new Date(s.signup_opens_at) <= now);
+    return opened[opened.length - 1] || list.find((s) => !isEnded(s, now)) || null;
+  };
+  const tuesday = pick(of('tuesday'));
+  let monday = null;
+  if (tuesday) {
+    const t = new Date(tuesday.starts_at).getTime();
+    monday = of('monday').find((s) => { const d = t - new Date(s.starts_at).getTime(); return d > 0 && d < 3 * 864e5; }) || null;
+  } else monday = pick(of('monday'));
+  return { monday, tuesday };
 }
 
 function plural(n) {
@@ -53,18 +72,10 @@ function whenLeft(iso) {
   return `${date}, ${time}`;
 }
 
-function money(value) {
-  return `${(Math.round(value * 100) / 100).toFixed(2).replace('.', ',')} zł`;
-}
+/* Kwoty liczy billing() z lib/schedule.js: obecni dzielą koszt między siebie,
+   nieobecny ma zaległość koszt / liczba osób na liście głównej, rezerwa nie płaci. */
 
-/* Kwota na osobę = koszt treningu / obecni z listy głównej, zaokrąglona do grosza.
-   Rezerwa nie płaci. Kwoty nie da się ręcznie zmienić. */
-function perPersonOf(cost, presentCount) {
-  if (!presentCount || cost == null) return 0;
-  return Math.round((Number(cost) / presentCount) * 100) / 100;
-}
-
-const SESSION_FIELDS = 'id, starts_at, status, max_spots, cost, location, note, cancel_reason';
+const SESSION_FIELDS = 'id, starts_at, signup_opens_at, status, max_spots, cost, location, note, cancel_reason';
 
 /* ---------- dane listy graczy jednego treningu ---------- */
 
@@ -115,10 +126,10 @@ function useRoster(item) {
   const limit = item.max_spots ?? 12;
   const main = rows.slice(0, limit);
   const reserve = rows.slice(limit);
-  const present = main.filter((r) => !r.absent);
-  const perPerson = perPersonOf(item.cost, present.length);
-  const paid = present.filter((r) => r.paid);
-  const collected = paid.length * perPerson;
+  const bill = billing(item.cost, main);
+  const { present, perPerson, absentShare, amountOf } = bill;
+  const paid = main.filter((r) => r.paid);
+  const collected = paid.reduce((sum, r) => sum + amountOf(r), 0);
 
   async function run(action) {
     setBusy(true); setError('');
@@ -129,7 +140,7 @@ function useRoster(item) {
   }
 
   return {
-    loading, error, busy, main, reserve, left, limit, present, paid, perPerson, collected,
+    loading, error, busy, main, reserve, left, limit, present, paid, perPerson, absentShare, amountOf, collected,
     full: rows.length >= limit + RESERVE,
     patch: (id, values) => run(() => supabase.from('signups').update(values).eq('id', id)),
     remove: (r) => run(() => supabase.rpc('admin_remove_signup', { p_signup: r.id })),
@@ -146,7 +157,7 @@ function useRoster(item) {
 
 /* ---------- karta treningu (nagłówek, notatka, koszt, podsumowanie) ---------- */
 
-function SessionCard({ item, roster, onChanged }) {
+function SessionCard({ item, roster, ended, onChanged }) {
   const [cost, setCost] = useState(item.cost ?? '');
   const [note, setNote] = useState(item.note ?? '');
   const [busy, setBusy] = useState(false);
@@ -187,13 +198,13 @@ function SessionCard({ item, roster, onChanged }) {
   }
 
   return (
-    <article className="adm-card">
+    <article className={`adm-card ${ended ? 'is-ended' : ''}`}>
       <div className="adm-head">
         <div>
           <h1>{p.weekday}</h1>
-          <span className="adm-muted adm-tab">{p.date} · 20:00–21:30 · <span className="adm-nowrap">zamknięcie 19:30</span></span>
+          <span className="adm-muted adm-tab">{p.date} · 20:00–21:30{ended ? '' : <> · <span className="adm-nowrap">zamknięcie 19:30</span></>}</span>
         </div>
-        <span className={`adm-pill ${cancelled ? 'is-cancelled' : ''}`}>{cancelled ? 'Odwołany' : 'Zapisy otwarte'}</span>
+        <span className={`adm-pill ${cancelled ? 'is-cancelled' : ended ? 'is-ended' : ''}`}>{cancelled ? 'Odwołany' : ended ? 'Zakończony' : 'Zapisy otwarte'}</span>
       </div>
 
       {cancelled && (
@@ -203,13 +214,14 @@ function SessionCard({ item, roster, onChanged }) {
         </div>
       )}
 
-      <div className="adm-section adm-actions">
+      {!ended && <div className="adm-section adm-actions">
         {cancelled
           ? <button className="adm-btn adm-btn-icon" type="button" disabled={busy} onClick={() => update({ status: 'open', cancel_reason: null })}><IconCalendar />Przywróć trening</button>
           : <button className="adm-btn adm-btn-icon" type="button" disabled={busy} onClick={() => setCancelOpen(true)}><IconCalendarX />Odwołaj trening</button>}
         <button className="adm-btn adm-btn-icon adm-btn-ghost" type="button" disabled={busy} onClick={() => setNoteOpen(true)}><IconNote />{item.note ? 'Edytuj notatkę' : 'Dodaj notatkę'}</button>
         {error && <div className="adm-msg" role="alert">{error}</div>}
-      </div>
+      </div>}
+      {ended && error && <div className="adm-msg" role="alert">{error}</div>}
 
       <div className="adm-section">
         <div className="adm-between">
@@ -220,7 +232,7 @@ function SessionCard({ item, roster, onChanged }) {
           <div className="adm-summary" aria-label="Podsumowanie rozliczenia">
             <div><span>Obecni</span><strong>{roster.present.length}</strong></div>
             <div><span>Kwota / os.</span><strong>{money(roster.perPerson)}</strong></div>
-            <div><span>Zapłacono ({roster.paid.length}/{roster.present.length})</span><strong className="adm-accent">{money(roster.collected)}</strong></div>
+            <div><span>Zapłacono ({roster.paid.length}/{roster.main.length})</span><strong className="adm-accent">{money(roster.collected)}</strong></div>
           </div>
         )}
       </div>
@@ -267,27 +279,26 @@ function TrashIcon() {
   );
 }
 
-function PlayerRow({ r, index, roster }) {
-  const { busy, patch, remove, perPerson } = roster;
+function PlayerRow({ r, index, roster, ended }) {
+  const { busy, patch, remove, amountOf } = roster;
+  const amount = amountOf(r);
   return (
     <div className={`adm-row ${r.absent ? 'is-absent' : ''}`}>
       <span className="adm-num">{index + 1}</span>
       <div className="adm-who">
         <div className="adm-name"><span>{r.name}</span>{r.guest_name && <em className="adm-guest">Gość</em>}</div>
-        {r.absent ? <span className="adm-muted">Nieobecny</span> : (
-          <span className={`adm-amount ${r.paid ? 'is-paid' : ''}`} aria-label={`Kwota dla ${r.name}: ${money(perPerson)}`}>{money(perPerson)}</span>
-        )}
+        <span className={`adm-amount ${r.paid ? 'is-paid' : ''}`} aria-label={`${r.absent ? 'Nieobecny, zaległość' : 'Kwota'} dla ${r.name}: ${money(amount)}`}>
+          {r.absent ? `Nieobecny · ${money(amount)}` : money(amount)}
+        </span>
       </div>
       <div className="adm-actions">
-        {!r.absent && (
-          <button type="button" className={`adm-chip ${r.paid ? 'is-on' : ''}`} disabled={busy} onClick={() => patch(r.id, { paid: !r.paid })} aria-pressed={r.paid}>
-            {r.paid ? <IconCheck /> : <IconCircle />} Zapł.
-          </button>
-        )}
-        <button type="button" className={`adm-chip ${r.absent ? 'is-back' : ''}`} disabled={busy} onClick={() => patch(r.id, r.absent ? { absent: false } : { absent: true, paid: false })}>
-          {r.absent ? 'Obecny' : 'Nieob.'}
+        <button type="button" className={`adm-chip ${r.paid ? 'is-on' : ''}`} disabled={busy} onClick={() => patch(r.id, { paid: !r.paid })} aria-pressed={r.paid}>
+          {r.paid ? <IconCheck /> : <IconCircle />} {ended ? 'Zapłacił' : 'Zapł.'}
         </button>
-        <button type="button" className="adm-chip adm-icon" disabled={busy} onClick={() => remove(r)} aria-label={`Usuń ${r.name}`}><TrashIcon /></button>
+        <button type="button" className={`adm-chip ${r.absent ? 'is-back' : ''}`} disabled={busy} onClick={() => patch(r.id, { absent: !r.absent })} aria-pressed={!!r.absent}>
+          {r.absent ? 'Obecny' : ended ? 'Nieobecny' : 'Nieob.'}
+        </button>
+        {!ended && <button type="button" className="adm-chip adm-icon" disabled={busy} onClick={() => remove(r)} aria-label={`Usuń ${r.name}`}><TrashIcon /></button>}
       </div>
     </div>
   );
@@ -320,7 +331,7 @@ function RecentLeaves({ left }) {
   );
 }
 
-function Roster({ roster, itemId }) {
+function Roster({ roster, itemId, ended }) {
   const [guest, setGuest] = useState('');
   const { loading, error, busy, main, reserve, limit, full } = roster;
 
@@ -338,28 +349,28 @@ function Roster({ roster, itemId }) {
       <div className="adm-list-head"><h2>lista główna</h2><span className="adm-muted adm-tab">{main.length} z {limit} miejsc</span></div>
       {error && <div className="adm-msg" role="alert">{error}</div>}
       <div className="adm-card adm-rows">
-        {main.map((r, index) => <PlayerRow key={r.id} r={r} index={index} roster={roster} />)}
-        {!main.length && <p className="adm-muted adm-pad">Nikt się jeszcze nie zapisał.</p>}
-        <form className="adm-guest-form" onSubmit={submit}>
+        {main.map((r, index) => <PlayerRow key={r.id} r={r} index={index} roster={roster} ended={ended} />)}
+        {!main.length && <p className="adm-muted adm-pad">{ended ? 'Nikt nie był zapisany.' : 'Nikt się jeszcze nie zapisał.'}</p>}
+        {!ended && <form className="adm-guest-form" onSubmit={submit}>
           <input className="adm-input" type="text" maxLength={30} value={guest} onChange={(e) => setGuest(e.target.value)}
             placeholder={full ? 'Brak miejsc (lista rezerwowa pełna)' : 'Nazwa gościa'} disabled={full} aria-label="Nazwa gościa" id={`guest-${itemId}`} />
           <button className="adm-btn adm-btn-add adm-btn-icon" type="submit" disabled={busy || full}><IconUserPlus />+ Dodaj gracza</button>
-        </form>
+        </form>}
       </div>
 
-      <RecentLeaves left={roster.left} />
+      {!ended && <RecentLeaves left={roster.left} />}
 
       {!!reserve.length && (
         <>
-          <div className="adm-list-head is-stacked"><h2>lista rezerwowa</h2><span className="adm-muted">Nie płacą · 1. osoba awansuje po usunięciu</span></div>
+          <div className="adm-list-head is-stacked"><h2>lista rezerwowa</h2><span className="adm-muted">{ended ? 'Nie płacą' : 'Nie płacą · 1. osoba awansuje po usunięciu'}</span></div>
           <div className="adm-card adm-rows">
             {reserve.map((r, index) => (
               <div key={r.id} className="adm-row">
                 <span className="adm-num">{index + 1}</span>
                 <div className="adm-who"><div className="adm-name"><span>{r.name}</span>{r.guest_name && <em className="adm-guest">Gość</em>}</div></div>
-                <div className="adm-actions">
+                {!ended && <div className="adm-actions">
                   <button type="button" className="adm-chip adm-icon" disabled={busy} onClick={() => roster.remove(r)} aria-label={`Usuń ${r.name}`}><TrashIcon /></button>
-                </div>
+                </div>}
               </div>
             ))}
           </div>
@@ -372,18 +383,21 @@ function Roster({ roster, itemId }) {
 function DayColumn({ item, onChanged }) {
   const roster = useRoster(item);
   const cancelled = item.status === 'cancelled';
+  const ended = isEnded(item);
   return (
-    <div className="adm-col">
-      <SessionCard item={item} roster={cancelled ? null : roster} onChanged={onChanged} />
-      {!cancelled && <Roster roster={roster} itemId={item.id} />}
+    <div className={`adm-col ${ended ? 'is-ended' : ''}`}>
+      <SessionCard item={item} roster={cancelled ? null : roster} ended={ended} onChanged={onChanged} />
+      {!cancelled && <Roster roster={roster} itemId={item.id} ended={ended} />}
     </div>
   );
 }
 
-/* ---------- poprzednie tygodnie ---------- */
+/* ---------- poprzednie treningi ---------- */
 
 function ArchiveItem({ item }) {
   const [rows, setRows] = useState(null);
+  const [busyId, setBusyId] = useState('');
+  const [error, setError] = useState('');
   const p = parts(item.starts_at);
   const cancelled = item.status === 'cancelled';
 
@@ -400,32 +414,101 @@ function ArchiveItem({ item }) {
     setRows((data || []).slice(0, item.max_spots ?? 12).map((r) => ({ ...r, name: r.guest_name || nicks[r.user_id] || 'Użytkownik' })));
   }
 
-  const present = (rows || []).filter((r) => !r.absent);
-  const per = perPersonOf(item.cost, present.length);
+  async function togglePaid(r) {
+    setBusyId(r.id); setError('');
+    const { error: e } = await supabase.from('signups').update({ paid: !r.paid }).eq('id', r.id);
+    setBusyId('');
+    if (e) { setError(e.message); return; }
+    setRows((all) => all.map((x) => (x.id === r.id ? { ...x, paid: !r.paid } : x)));
+  }
+
+  const bill = billing(item.cost, rows || []);
+  const unpaid = (rows || []).filter((r) => !r.paid);
 
   return (
     <details className="adm-card adm-archive" onToggle={open}>
       <summary onClick={closeDetailsSmoothly}>
         <div>
           <h3>{p.weekday} · {p.date}</h3>
-          <span className="adm-muted">{cancelled ? 'Odwołany' : `Koszt: ${item.cost ?? 0} zł${rows ? ` · ${money(per)}/os.` : ''}`}</span>
+          <span className="adm-muted">{cancelled ? 'Odwołany' : `Koszt: ${item.cost ?? 0} zł${rows ? ` · ${money(bill.perPerson)}/os.${unpaid.length ? ` · nieopłaceni: ${unpaid.length}` : ''}` : ''}`}</span>
         </div>
-        <span className={`adm-pill ${cancelled ? 'is-cancelled' : ''}`}>{cancelled ? 'Odwołany' : 'Zakończony'}</span>
+        <span className={`adm-pill ${cancelled ? 'is-cancelled' : 'is-ended'}`}>{cancelled ? 'Odwołany' : 'Zakończony'}</span>
       </summary>
       <div className="adm-archive-body">
         {cancelled && <p>Powód: {item.cancel_reason}</p>}
         {!cancelled && !rows && <p className="adm-muted">Ładowanie…</p>}
-        {!cancelled && rows && rows.map((r) => {
-          const amount = r.absent ? 0 : per;
-          return (
-            <div key={r.id} className="adm-between">
+        {error && <div className="adm-msg" role="alert">{error}</div>}
+        {!cancelled && rows && !rows.length && <p className="adm-muted">Nikt nie był zapisany.</p>}
+        {!cancelled && rows && rows.map((r) => (
+          <div key={r.id} className="adm-between adm-archive-row">
+            <span className="adm-who">
               <span className={r.absent ? 'adm-struck' : ''}>{r.name}{r.guest_name && <em className="adm-guest">Gość</em>}{r.absent && <em className="adm-guest adm-guest-muted">Nieob.</em>}</span>
-              <span className={`adm-tab ${!r.absent && !r.paid ? 'adm-accent' : ''}`}>{r.absent ? money(0) : `${money(amount)}${r.paid ? '' : ' · Nie zapł.'}`}</span>
-            </div>
-          );
-        })}
+              <span className={`adm-amount ${r.paid ? 'is-paid' : ''}`}>{money(bill.amountOf(r))}{r.absent ? ' · zaległość za nieobecność' : ''}</span>
+            </span>
+            <button type="button" className={`adm-chip ${r.paid ? 'is-on' : ''}`} disabled={busyId === r.id} onClick={() => togglePaid(r)} aria-pressed={r.paid}>
+              {r.paid ? <IconCheck /> : <IconCircle />} Zapłacił
+            </button>
+          </div>
+        ))}
       </div>
     </details>
+  );
+}
+
+/* ---------- numer do BLIK (sekcja „Moje płatności” w profilu graczy) ---------- */
+
+function BlikCard() {
+  const [row, setRow] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    supabase.from('settings').select('id, blik_phone').order('id').limit(1).maybeSingle()
+      .then(({ data, error: e }) => { if (e) setError(e.message); else setRow(data || null); });
+  }, []);
+
+  function edit() { setDraft(row?.blik_phone || ''); setError(''); setEditing(true); }
+
+  async function save() {
+    const val = draft.trim();
+    if (val === (row?.blik_phone || '')) { setEditing(false); return; }
+    if (val && !/^[+\d][\d\s-]{6,19}$/.test(val)) { setError('Wpisz numer telefonu, np. +48 600 123 456.'); return; }
+    if (!row) { setError('Brak wiersza ustawień w bazie.'); return; }
+    setBusy(true); setError('');
+    const { error: e } = await supabase.from('settings').update({ blik_phone: val || null }).eq('id', row.id);
+    setBusy(false);
+    if (e) { setError(e.message); return; }
+    setRow({ ...row, blik_phone: val || null }); setEditing(false);
+  }
+
+  return (
+    <article className="adm-card adm-blik">
+      <div className="adm-loc">
+        {editing
+          ? <label className="adm-label" htmlFor="blik-phone">Numer do BLIK (widzą go gracze w „Moich płatnościach”)</label>
+          : <span className="adm-label">Numer do BLIK (widzą go gracze w „Moich płatnościach”)</span>}
+        {editing ? (
+          <div className="adm-loc-row">
+            <input
+              id="blik-phone" className="adm-input adm-loc-input" type="tel" inputMode="tel" maxLength={20} autoFocus
+              value={draft} onChange={(e) => setDraft(e.target.value)} onFocus={(e) => e.target.select()}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } else if (e.key === 'Escape') { e.preventDefault(); setEditing(false); } }}
+              placeholder="Np. +48 600 123 456" disabled={busy}
+            />
+            <button type="button" className="adm-loc-btn adm-loc-ok" onClick={save} disabled={busy} aria-label="Zapisz numer do BLIK"><IconCheck /></button>
+            <button type="button" className="adm-loc-btn adm-loc-cancel" onClick={() => setEditing(false)} disabled={busy} aria-label="Anuluj zmianę numeru"><IconClose /></button>
+          </div>
+        ) : (
+          <div className="adm-loc-row">
+            <span className={row?.blik_phone ? 'adm-loc-text adm-tab' : 'adm-loc-text adm-muted'}>{row?.blik_phone || 'Nie ustawiono'}</span>
+            <button type="button" className="adm-loc-edit" onClick={edit} disabled={!row && !error} aria-label="Zmień numer do BLIK" title="Zmień numer do BLIK"><IconPencil /></button>
+          </div>
+        )}
+        {error && <div className="adm-msg" role="alert">{error}</div>}
+      </div>
+    </article>
   );
 }
 
@@ -642,13 +725,13 @@ function initialsOf(value = '?') {
   return value.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase() || '?';
 }
 
-/* Liczy treningi, na których gracz był obecny: trening już się odbył i nie został
-   odwołany, gracz był na liście głównej (pierwsze max_spots zapisów) i nie oznaczono
-   go jako nieobecnego. Kwota = koszt / obecni z listy głównej (rezerwa nie płaci). */
+/* Treningi gracza z listy głównej (pierwsze max_spots zapisów), które się już odbyły
+   i nie zostały odwołane. Obecny płaci koszt / obecni; nieobecny ma zaległość
+   koszt / lista główna (billing w lib/schedule.js). Rezerwa nie płaci. */
 async function loadAttendance() {
   const { data: sessions, error } = await supabase.from('sessions')
     .select('id, starts_at, max_spots, cost, location, status')
-    .lt('starts_at', new Date().toISOString()).neq('status', 'cancelled')
+    .lt('starts_at', new Date(Date.now() - 90 * 60000).toISOString()).neq('status', 'cancelled')
     .order('starts_at', { ascending: false });
   if (error) throw error;
   if (!sessions?.length) return {};
@@ -673,11 +756,10 @@ async function loadAttendance() {
   const byUser = {};
   for (const s of sessions) {
     const main = (bySession[s.id] || []).slice(0, s.max_spots ?? 12);
-    const present = main.filter((r) => !r.absent);
-    const amount = perPersonOf(s.cost, present.length);
-    for (const r of present) {
+    const bill = billing(s.cost, main);
+    for (const r of main) {
       if (!r.user_id) continue;
-      (byUser[r.user_id] ||= []).push({ signupId: r.id, startsAt: s.starts_at, location: s.location, amount, paid: !!r.paid });
+      (byUser[r.user_id] ||= []).push({ signupId: r.id, startsAt: s.starts_at, location: s.location, amount: bill.amountOf(r), absent: !!r.absent, paid: !!r.paid });
     }
   }
   return byUser;
@@ -712,6 +794,7 @@ function UserStatsModal({ user, games, leaves, closing, onClose, onToggle, busyI
     return () => document.removeEventListener('keydown', onKey);
   }, [closing, onClose]);
 
+  const attended = games.filter((g) => !g.absent).length;
   const paidGames = games.filter((g) => g.paid);
   const unpaidGames = games.filter((g) => !g.paid);
   const unpaidSum = unpaidGames.reduce((sum, g) => sum + g.amount, 0);
@@ -741,7 +824,7 @@ function UserStatsModal({ user, games, leaves, closing, onClose, onToggle, busyI
                   <div key={g.signupId} className="adm-stats-row">
                     <div className="adm-who">
                       <span className="adm-stats-date">{shortDate(g.startsAt)} · {p.weekday}</span>
-                      <span className="adm-muted adm-tab">20:00{g.location ? ` · ${g.location}` : ''} · {money(g.amount)}</span>
+                      <span className="adm-muted adm-tab">20:00{g.location ? ` · ${g.location}` : ''} · {money(g.amount)}{g.absent ? ' · nieobecny' : ''}</span>
                     </div>
                     <button
                       type="button" className={`adm-pay ${g.paid ? 'is-paid' : ''}`} disabled={busyId === g.signupId}
@@ -759,7 +842,7 @@ function UserStatsModal({ user, games, leaves, closing, onClose, onToggle, busyI
 
         <footer className="adm-stats-foot">
           <div className={`adm-stats-totals ${leaves == null ? '' : 'has-two'}`}>
-            <div className="adm-between"><strong>Treningów łącznie</strong><span className="adm-stats-total">{games.length}</span></div>
+            <div className="adm-between"><strong>Treningów łącznie</strong><span className="adm-stats-total">{attended}</span></div>
             {leaves != null && (
               <div className="adm-between"><strong>Wypisał się</strong><span className="adm-stats-total" aria-label={`Wypisał się: ${timesLabel(leaves)}`}>{timesLabel(leaves)}</span></div>
             )}
@@ -845,7 +928,7 @@ function UsersTab({ meId }) {
           <h1>użytkownicy</h1>
           <p className="adm-muted">Kliknij wiersz gracza, aby zobaczyć podsumowanie jego obecności i płatności.</p>
         </div>
-        <span className="adm-muted adm-tab">{users ? `${users.length} kont` : ''}</span>
+        <span className="adm-muted adm-tab">{users ? `${users.length} ${users.length === 1 ? 'konto' : (users.length % 10 >= 2 && users.length % 10 <= 4 && !(users.length % 100 >= 12 && users.length % 100 <= 14)) ? 'konta' : 'kont'}` : ''}</span>
       </div>
       <label className="adm-label" htmlFor="users-search">Szukaj po nicku lub e-mailu</label>
       <input id="users-search" className="adm-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -855,6 +938,7 @@ function UsersTab({ meId }) {
           {shown.map((u) => {
             const mine = games?.[u.id] || [];
             const unpaid = mine.filter((g) => !g.paid).length;
+            const attended = mine.filter((g) => !g.absent).length;
             return (
               <div key={u.id} className={`adm-row adm-user-row ${u.blocked ? 'is-absent' : ''} ${selectedId === u.id ? 'is-selected' : ''}`} onClick={() => setSelectedId(u.id)}>
                 <button type="button" className="adm-user-open" onClick={(e) => { e.stopPropagation(); setSelectedId(u.id); }} aria-haspopup="dialog" aria-label={`Pokaż podsumowanie: ${u.nick}`}>
@@ -864,7 +948,7 @@ function UsersTab({ meId }) {
                   </span>
                 </button>
                 <div className="adm-user-side">
-                  {games && <span className="adm-user-count adm-tab">{mine.length} {plural(mine.length)}{unpaid ? ` · ${unpaid} nieopł.` : ''}</span>}
+                  {games && <span className="adm-user-count adm-tab">{attended} {plural(attended)}{unpaid ? ` · ${unpaid} nieopł.` : ''}</span>}
                   {u.id !== meId && (
                     <button className="adm-btn" type="button" disabled={busyId === u.id} onClick={(e) => { e.stopPropagation(); toggle(u); }}>{u.blocked ? 'Odblokuj' : 'Zablokuj'}</button>
                   )}
@@ -890,7 +974,7 @@ const TAB_ICON = { current: <IconCalendar />, manage: <IconPlus />, archive: <Ic
 const TABS = [
   ['current', 'Aktualny tydzień'],
   ['manage', 'Zarządzaj treningami'],
-  ['archive', 'Poprzednie tygodnie'],
+  ['archive', 'Poprzednie treningi'],
   ['users', 'Użytkownicy'],
 ];
 
@@ -900,6 +984,7 @@ export default function AdminPage() {
   const [tab, setTab] = useState('current');
   const [day, setDay] = useState(0); // telefon: 0 = poniedziałek, 1 = wtorek
   const [upcoming, setUpcoming] = useState([]);
+  const [recent, setRecent] = useState([]);
   const [past, setPast] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -913,24 +998,31 @@ export default function AdminPage() {
 
   const load = useCallback(async () => {
     setError('');
-    const nowIso = new Date().toISOString();
-    const [next, prev] = await Promise.all([
+    const now = Date.now();
+    const nowIso = new Date(now).toISOString();
+    const [next, near, prev] = await Promise.all([
       supabase.from('sessions').select(SESSION_FIELDS).gte('starts_at', nowIso).order('starts_at', { ascending: true }).limit(20),
-      supabase.from('sessions').select(SESSION_FIELDS).lt('starts_at', nowIso).order('starts_at', { ascending: false }).limit(12),
+      supabase.from('sessions').select(SESSION_FIELDS).gte('starts_at', new Date(now - 14 * 864e5).toISOString()).order('starts_at', { ascending: true }).limit(30),
+      supabase.from('sessions').select(SESSION_FIELDS).lt('starts_at', new Date(now - 90 * 60000).toISOString()).order('starts_at', { ascending: false }).limit(40),
     ]);
-    const failure = next.error || prev.error;
+    const failure = next.error || near.error || prev.error;
     if (failure) setError(failure.message);
-    else { setUpcoming(next.data || []); setPast(prev.data || []); }
+    else { setUpcoming(next.data || []); setRecent(near.data || []); setPast(prev.data || []); }
     setLoading(false);
   }, []);
 
   useEffect(() => { if (isAdmin) load(); }, [isAdmin, load]);
 
-  const week = useMemo(() => ({
+  // Aktualny tydzień (zakończone treningi zostają do czwartku 00:00).
+  const week = useMemo(() => currentWeek(recent), [recent]);
+  // Zarządzanie: wzór bierzemy z najbliższego nadchodzącego terminu, wstrzymać można kolejny.
+  const manage = useMemo(() => ({
     monday: upcoming.find((s) => weekdayKey(s.starts_at) === 'monday'),
     tuesday: upcoming.find((s) => weekdayKey(s.starts_at) === 'tuesday'),
   }), [upcoming]);
   const nextOf = (key) => upcoming.filter((s) => weekdayKey(s.starts_at) === key)[1];
+  // Poprzednie treningi: zakończone, poza tymi, które są jeszcze w aktualnym tygodniu.
+  const archive = past.filter((s) => s.id !== week.monday?.id && s.id !== week.tuesday?.id);
 
   if (!session || !isAdmin) return null;
 
@@ -970,9 +1062,12 @@ export default function AdminPage() {
           )}
 
           {tab === 'manage' && (
-            <div className="adm-two">
-              <ManageDay title="Poniedziałek" day={1} current={week.monday} next={nextOf('monday')} onChanged={load} />
-              <ManageDay title="Wtorek" day={2} current={week.tuesday} next={nextOf('tuesday')} onChanged={load} />
+            <div className="adm-stack">
+              <BlikCard />
+              <div className="adm-two">
+                <ManageDay title="Poniedziałek" day={1} current={manage.monday} next={nextOf('monday')} onChanged={load} />
+                <ManageDay title="Wtorek" day={2} current={manage.tuesday} next={nextOf('tuesday')} onChanged={load} />
+              </div>
             </div>
           )}
 
@@ -980,10 +1075,10 @@ export default function AdminPage() {
 
           {tab === 'archive' && (
             <div className="adm-manage">
-              <div className="adm-between"><h1>poprzednie tygodnie</h1><span className="adm-muted">Kliknij trening, aby rozwinąć skład i rozliczenie</span></div>
+              <div className="adm-between"><h1>poprzednie treningi</h1><span className="adm-muted">Kliknij trening, aby rozwinąć skład i rozliczenie</span></div>
               <div className="adm-grid">
-                {past.map((item) => <ArchiveItem key={item.id} item={item} />)}
-                {!past.length && <p className="adm-muted">Brak zakończonych treningów.</p>}
+                {archive.map((item) => <ArchiveItem key={item.id} item={item} />)}
+                {!archive.length && <p className="adm-muted">Brak zakończonych treningów.</p>}
               </div>
             </div>
           )}

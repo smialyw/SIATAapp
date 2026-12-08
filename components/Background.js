@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GrainGradient } from '@paper-design/shaders-react';
 
 // Tło aplikacji: animowany GrainGradient (Paper Shaders) w kolorach z siata_design_system.md.
@@ -11,9 +11,14 @@ const THEMES = {
   light: { colorBack: '#FEFCF6', colors: ['#D6E0E2', '#FEFCF6', '#F4EFE6', '#C4CFCD'] },
 };
 
-// Na telefonach ogranicza rozdzielczość płótna (tło i tak jest miękkie), żeby nie męczyć GPU.
+// Ogranicza rozdzielczość płótna, żeby nie męczyć GPU. Niżej nie schodzimy: ziarno na krawędziach
+// gradientu jest rysowane co piksel i przy mniejszym płótnie robi się wyraźnie grubsze.
 const MAX_PIXELS = 1280 * 800;
 const STILL_FRAME = 6000;
+const SPEED = 0.6;
+// Ruch jest bardzo powolny, więc zamiast każdej klatki ekranu (60–120 Hz) rysujemy 30 klatek na sekundę.
+// Każda klatka tła wymusza też ponowne rozmycie szklanych kart (backdrop-filter w jasnym motywie).
+const FPS = 30;
 
 export default function Background() {
   const [theme, setTheme] = useState('dark');
@@ -38,9 +43,35 @@ export default function Background() {
     return () => mq.removeEventListener('change', read);
   }, []);
 
+  // Własna, przycięta pętla zamiast wbudowanej (ta rysuje co klatkę ekranu).
+  // requestAnimationFrame sam staje, gdy karta jest ukryta; po powrocie czas nie „przeskakuje”.
+  const ref = useRef(null);
+  const frame = useRef(STILL_FRAME);
+  useEffect(() => {
+    if (still) return;
+    let raf = 0;
+    let last = 0;
+    const tick = (now) => {
+      raf = requestAnimationFrame(tick);
+      if (!last) { last = now; return; }
+      const dt = now - last;
+      if (dt < 1000 / FPS - 2) return;
+      last = now;
+      const mount = ref.current?.paperShaderMount;
+      if (!mount) return;
+      frame.current += Math.min(dt, 100) * SPEED;
+      mount.setFrame(frame.current);
+    };
+    const onVisible = () => { last = 0; };
+    document.addEventListener('visibilitychange', onVisible);
+    raf = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(raf); document.removeEventListener('visibilitychange', onVisible); };
+  }, [still]);
+
   const p = THEMES[theme];
   return (
     <GrainGradient
+      ref={ref}
       id="bg"
       aria-hidden="true"
       colorBack={p.colorBack}
@@ -51,7 +82,7 @@ export default function Background() {
       noise={0}
       scale={1.17}
       rotation={-296}
-      speed={still ? 0 : 0.6}
+      speed={0}
       frame={STILL_FRAME}
       minPixelRatio={1}
       maxPixelCount={MAX_PIXELS}

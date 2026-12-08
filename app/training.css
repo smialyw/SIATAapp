@@ -53,6 +53,7 @@
 .btn[aria-busy=true]{cursor:progress}
 .btn[aria-busy=true] svg{animation:info-pulse 1.2s ease-in-out infinite}
 .action-msg{font-size:12px;line-height:16px;font-weight:500;color:var(--tv);animation:fade-in var(--t-enter)}
+.action-msg.is-out{opacity:0;transition:opacity var(--t-exit)}
 .action-msg.is-error{background:var(--sec);color:var(--onsec);border-color:transparent}
 
 /* Listy: główna i rezerwowa */

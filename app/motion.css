@@ -26,7 +26,8 @@
 
 /* ---- Przesuwany wskaźnik aktywnej zakładki (lib/useIndicator.js) ---- */
 .day-switcher,.adm-tabs,.adm-dayswitch>div,.lg-tabs{position:relative}
-@media(min-width:900px){.mainnav,[data-theme=light] .mainnav{position:relative}}
+/* inset:auto — jasny motyw na telefonie ustawia left:50% i bottom:16px; przy position:relative przesuwałyby pigułkę */
+@media(min-width:900px){.mainnav,[data-theme=light] .mainnav{position:relative;inset:auto}}
 .ind{position:absolute;left:0;top:0;z-index:0;width:var(--ind-w,0);height:var(--ind-h,0);transform:translate(var(--ind-x,0),var(--ind-y,0));opacity:var(--ind-o,0);pointer-events:none}
 .ind::before{content:"";position:absolute;inset:0;border-radius:var(--r-md);background:var(--sec)}
 [data-ind=ready] .ind{transition:transform var(--t-move),width var(--t-move),height var(--t-move),opacity var(--t-hover)}

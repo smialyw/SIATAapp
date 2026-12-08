@@ -9,6 +9,7 @@ import { supabase } from '../../lib/supabase';
 import './admin.css';
 import { closeDetailsSmoothly, usePresence } from '../../lib/usePresence';
 import { AdminTabs, DaySwitch } from '../../components/AdminSwitches';
+import { useKeyboardAware } from '../../lib/useKeyboardAware';
 import { billing, isEnded, money } from '../../lib/schedule';
 
 const WARSAW = 'Europe/Warsaw';
@@ -224,7 +225,7 @@ function SessionCard({ item, roster, ended, onChanged }) {
       </div>}
       {ended && error && <div className="adm-msg" role="alert">{error}</div>}
 
-      <div className="adm-section">
+      <div className="adm-section adm-billing">
         <div className="adm-between">
           <label htmlFor={`cost-${item.id}`}>Koszt całego treningu (zł)</label>
           <input id={`cost-${item.id}`} className="adm-input adm-cost" type="number" min="0" step="1" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} onBlur={save} />
@@ -1009,6 +1010,7 @@ export default function AdminPage() {
   const [error, setError] = useState('');
 
   const isAdmin = profile?.role === 'admin' && !profile?.blocked;
+  useKeyboardAware();
   const [counts, setCounts] = useState({});
   const setCount = useCallback((id, value) => setCounts((all) => (all[id] === value ? all : { ...all, [id]: value })), []);
 
@@ -1068,7 +1070,7 @@ export default function AdminPage() {
       {loading ? <p className="adm-muted is-loading">Ładowanie treningów…</p> : (
         <div key={tab} className="tab-in">
           {tab === 'current' && (
-            <div className="adm-two">
+            <div className="adm-two adm-week">
               {[week.monday, week.tuesday].map((item, i) => (
                 <div key={item?.id || i} className={`adm-col ${day === i ? '' : 'adm-day-off'} ${dayTouched ? 'day-in' : ''}`} style={{ '--dx': i ? '1' : '-1' }}>
                   {item

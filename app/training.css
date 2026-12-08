@@ -120,17 +120,9 @@
 @media(min-width:900px){.refresh-button{display:none}.training-toolbar{display:none}}
 
 /* ---- Dopasowanie do ekranów Stitch (Mniej Zaokrąglone / Jasny — Szkło) ---- */
-/* Przełącznik dni na telefonie: ciemny = segmenty z licznikiem, jasny = podkreślenie */
-.day-switcher{gap:6px;padding:4px;border:1px solid var(--navb);border-radius:var(--r-lg);background:var(--nav)}
-.day-switcher button{min-height:40px;padding:6px 10px;margin:0;border:0;border-radius:var(--r-md);gap:6px;font-size:12px;line-height:16px;font-weight:500;color:var(--tv)}
-.day-switcher button.active{background:var(--sec);color:var(--onsec)}
-.day-switcher .day-count{padding:2px 8px;border-radius:var(--r-sm);background:var(--bg);color:var(--tx);font-size:11px;line-height:14px}
-[data-theme=light] .day-switcher{gap:0;padding:0;border:0;border-bottom:1px solid rgba(22,42,44,.15);border-radius:0;background:none}
-[data-theme=light] .day-switcher button{padding:4px 0 10px;margin-bottom:-1px;border-radius:0;border-bottom:2px solid transparent;font-size:14px;line-height:20px;font-weight:600;color:rgba(22,42,44,.7)}
-[data-theme=light] .day-switcher button.active{background:none;color:var(--tx);border-bottom-color:var(--tx)}
-[data-theme=light] .day-switcher .day-count{padding:0;background:none;color:var(--tv);font-size:12px;line-height:16px}
-.training-toolbar{align-items:center}
-[data-theme=light] .training-toolbar{align-items:flex-end}
+/* Przełącznik dni na telefonie: w obu motywach podkreślenie (wybór 8.12.2026). Style bazowe są na górze pliku. */
+[data-theme=light] .day-switcher{border-bottom-color:rgba(22,42,44,.15)}
+[data-theme=light] .day-switcher button:not(.active){color:rgba(22,42,44,.7)}
 
 /* Karta treningu: ciemny telefon 16 px / odstęp 12, jasny telefon 20 / 16 */
 .training-card{padding:16px;gap:12px}

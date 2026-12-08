@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IconCalendar, IconUser, IconShield } from './Icons';
+import { IconCalendar, IconUser, IconShield, IconCrown } from './Icons';
 import { supabase } from '../lib/supabase';
 import Background from './Background';
 
@@ -40,6 +40,7 @@ export default function Shell({ children }) {
     if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
   }, []);
 
+  const isAdmin = profile?.role === 'admin' && !profile.blocked;
   const ini = (profile?.nick || '?').split(/\s+/).map((s) => s[0]).slice(0, 2).join('').toUpperCase();
 
   return (
@@ -60,8 +61,10 @@ export default function Shell({ children }) {
           )}
           {profile && (
             <div className="row">
-              {profile.role === 'admin' && !profile.blocked && <span className="chip mode">TRYB: ADMIN</span>}
-              <Link href="/profil" className={`avt ${profile.avatar_url ? 'has-img' : ''}`} aria-label={`Profil: ${profile.nick}`} title="Profil">{profile.avatar_url ? <img src={profile.avatar_url} alt="" width="40" height="40" referrerPolicy="no-referrer" /> : ini}</Link>
+              <span className="avt-wrap">
+                <Link href="/profil" className={`avt ${profile.avatar_url ? 'has-img' : ''}`} aria-label={`Profil: ${profile.nick}${isAdmin ? ' (administrator)' : ''}`} title={isAdmin ? 'Profil · administrator' : 'Profil'}>{profile.avatar_url ? <img src={profile.avatar_url} alt="" width="40" height="40" referrerPolicy="no-referrer" /> : ini}</Link>
+                {isAdmin && <IconCrown className="avt-crown" />}
+              </span>
             </div>
           )}
         </header>

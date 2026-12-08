@@ -168,6 +168,11 @@ Zatwierdzone na klikalnym prototypie, wdrożone w gałęzi `claude/admin-przelac
   zdjęcie albo litera gracza, wolne miejsca przerywane, rezerwa jako małe pola.
 - Komponent `components/SpotStack.js`.
 
+## Przełącznik dni i korona administratora (8.12.2026)
+
+- Przełącznik poniedziałek/wtorek na telefonie wygląda tak samo w obu motywach: podkreślenie i licznik tekstem (dotąd ciemny motyw miał segmenty).
+- Zniknęła plakietka „TRYB: ADMIN”. Administratora oznacza mała przechylona korona na rogu awatara; czytnik ekranu słyszy „(administrator)” w nazwie linku do profilu.
+
 ## Wycofane
 
 - **Reakcje emoji** na informacji o treningu: PR #25 zmergowany, cofnięty

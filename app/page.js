@@ -9,6 +9,7 @@ import { usePresence } from '../lib/usePresence';
 import { pickForDay, weekdayKey } from '../lib/schedule';
 import Countdown from '../components/Countdown';
 import { useIndicator } from '../lib/useIndicator';
+import SpotStack from '../components/SpotStack';
 
 const WARSAW = 'Europe/Warsaw';
 
@@ -77,9 +78,6 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
   const cancelled = training.status === 'cancelled';
   const full = main.length >= training.max_spots;
   const free = Math.max(0, training.max_spots - main.length);
-  const percent = training.max_spots > 0
-    ? Math.min(100, Math.round((main.length / training.max_spots) * 100))
-    : 0;
   const notYet = training.status === 'open' && new Date(training.signup_opens_at) > now;
   const start = `start ${shortWeekday(training.signup_opens_at)} ${formatTime(training.signup_opens_at)}`;
   const listsFull = signups.length >= training.max_spots + RESERVE_LIMIT;
@@ -132,9 +130,7 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
                   : `${free} ${plural(free, 'wolne miejsce', 'wolne miejsca', 'wolnych miejsc')}`}
               </span>}
             </div>
-            <div className="progress-track" role="progressbar" aria-valuenow={percent} aria-valuemin="0" aria-valuemax="100" aria-label="Zapełnienie listy głównej">
-              <span className={full ? 'is-full' : ''} style={{ width: `${percent}%` }} />
-            </div>
+            <SpotStack main={main} reserve={reserve} spots={training.max_spots} reserveLimit={RESERVE_LIMIT} currentUserId={currentUserId} ended={ended} />
             <div className="signup-meta">
               <span>{statusLine}</span>
               {!ended && <span className="num">zamknięcie {formatTime(training.signup_closes_at)}</span>}

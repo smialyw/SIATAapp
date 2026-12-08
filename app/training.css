@@ -36,9 +36,6 @@
 .capacity-main{display:flex;align-items:baseline;gap:8px}
 .capacity-number{font-family:var(--f-unb),sans-serif;font-weight:800;font-size:32px;line-height:1;letter-spacing:-.75px}
 .capacity-caption{color:var(--tv);font-size:12px;line-height:16px;font-weight:500}
-.progress-track{height:6px;border-radius:var(--r);background:var(--track);overflow:hidden}
-.progress-track span{display:block;height:100%;border-radius:var(--r);background:var(--pr);transition:width var(--t-enter)}
-.progress-track span.is-full{background:var(--sec)}
 .signup-meta{display:flex;justify-content:space-between;gap:12px;color:var(--tv);font-size:11px;line-height:14px;font-weight:500}
 
 .training-cancelled{display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--tv);font-size:14px;line-height:20px}
@@ -181,7 +178,6 @@
 .badge-ended{background:var(--sec);color:var(--onsec);border-color:transparent}
 .training-card.is-ended>:not(.training-actions):not(.training-head),
 .training-card.is-ended .training-head-text{opacity:.55}
-.training-card.is-ended .progress-track span{background:var(--tv)}
 .training-block.is-ended .roster{opacity:.7}
 .training-block.is-ended .training-actions{border-top-color:var(--line)}
 .btn-countdown{cursor:default;user-select:none;opacity:.72}
@@ -201,3 +197,25 @@
 @media(prefers-reduced-motion:reduce){.info-band,.info-band svg{animation:none}}
 /* Notatka bywa długa: obie karty na komputerze mają jedną wysokość, przyciski trzymają się dołu. */
 @media(min-width:900px){.desktop-day-column .training-card{align-self:stretch}.desktop-day-column .training-actions{margin-top:auto}}
+
+/* Stan zapisów: stos kółek. Rozmiar wynika z szerokości karty i liczby miejsc,
+   więc przy 12 kółkach litery nie chowają się pod sąsiadami (także na telefonie). */
+.spots{container-type:inline-size}
+.spots-row{--r:.85;--max:48px;--face:#2C4447;--ring:#1F373A;--size:24px;--size:min(var(--max),calc(100cqw / (1 + (var(--c) - 1) * var(--r))));display:flex;align-items:center;min-height:var(--max)}
+.spots-row.is-crowded{--r:.74}
+[data-theme=light] .spots-row{--face:#DDE3E1;--ring:#F8F5ED}
+@media(min-width:900px){.spots-row{--max:54px}}
+.spot{flex:0 1 calc(var(--size) * var(--r));min-width:0;height:var(--size);position:relative}
+.spot:last-child{flex:0 0 var(--size)}
+.spot.is-mine{z-index:1}
+.spot-face{position:absolute;left:0;top:0;width:var(--size);height:var(--size);overflow:hidden;display:grid;place-items:center;border-radius:50%;border:2px solid var(--ring);background:var(--face);color:var(--tx);font-size:min(15px,calc(var(--size) * .36));font-weight:700;line-height:1;animation:spot-in 550ms var(--spring) var(--d) backwards}
+.spot-face img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.spot.is-mine .spot-face{background:var(--sec);border-color:var(--sec);color:var(--onsec)}
+.spot.is-free .spot-face{background:var(--ring);border:1.5px dashed color-mix(in srgb,var(--tx) 30%,transparent);animation:none}
+@keyframes spot-in{from{opacity:0;transform:translateX(calc(24px * var(--m))) scale(.5)}}
+.spots-reserve{display:flex;align-items:center;gap:6px;font-size:11px;line-height:14px;color:var(--tv)}
+.spots-reserve span{margin-right:4px}
+.spots-reserve i{width:14px;height:14px;border-radius:var(--r-sm);border:1px dashed color-mix(in srgb,var(--tx) 30%,transparent)}
+.spots-reserve i.is-taken{border:0;background:var(--tv)}
+.spots-reserve i.is-mine{background:var(--pr)}
+@media(prefers-reduced-motion:reduce){.spot-face{animation:none}}

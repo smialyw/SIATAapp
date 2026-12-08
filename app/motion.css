@@ -11,7 +11,6 @@
 @keyframes day-in{from{opacity:0;transform:translateX(calc(var(--dx, 1) * 18px * var(--m)))}}
 @keyframes row-in{from{opacity:0;transform:translateY(calc(4px * var(--m)))}}
 @keyframes num-in{from{opacity:0;transform:translateY(calc(8px * var(--m)))}}
-@keyframes fill-in{from{transform:scaleX(0)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes breathe{0%,100%{opacity:.45}50%{opacity:1}}
 
@@ -49,7 +48,6 @@
 /* ---- Treningi: lista pojawia się wiersz po wierszu, liczba i pasek reagują na zapis ---- */
 .roster-list .signup-row{animation:row-in 280ms var(--e-io) backwards;animation-delay:calc(min(var(--i, 0), 16) * 22ms)}
 .capacity .capacity-number{animation:num-in var(--t-move) backwards}
-.capacity .progress-track span{transform-origin:left center;transition:width 520ms var(--e-io),background-color var(--t-hover);animation:fill-in 640ms var(--e-io) 120ms backwards}
 .training-actions>*{animation:fade-in var(--t-enter) backwards}
 .training-card .status-dot{transition:background-color var(--t-move),opacity var(--t-move)}
 .signup-row.is-mine,.signup-row .signup-avatar{transition:background-color var(--t-move),color var(--t-move)}
@@ -86,6 +84,5 @@
   :root{--m:0}
   *,*::before,*::after{transition-property:opacity,color,background-color,border-color,box-shadow,text-underline-offset!important}
   .info-button svg,.btn[aria-busy=true] svg,.refresh-button[aria-busy=true] svg,.training-loading,.is-loading{animation:none!important}
-  .capacity .progress-track span{animation:none}
   .btn:hover,.btn:active,.refresh-button:hover,.refresh-button:active,.btn svg,.modal-close svg,.refresh-button svg,.avt img,button:active{transform:none!important}
 }

@@ -44,6 +44,9 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
   (RPC `sign_up` / `leave_session`) z oknem potwierdzenia wypisu, data i adres
   nad tytułem, pasek INFO i okno informacji pokazujące tylko notatkę
   administratora (PR #4, #15–#17, #30).
+- **Odliczanie do zapisów**: zanim ruszą zapisy, zablokowany przycisk
+  pokazuje „zapisy ruszają za HH:mm:ss” (czas z `sessions.signup_opens_at`,
+  zegar co sekundę); po dojściu do zera lista odświeża się sama.
 - **Logowanie** (`/login`, `/reset`) wg Stitch (PR #2).
 - **Nagłówek i menu** wg Stitch: Treningi / Profil / Panel Admina, plakietka
   „TRYB: ADMIN”, ikony, siatka 2×2 na telefonie, wylogowanie w Profilu
@@ -106,7 +109,7 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
 ## Zakończony trening, profil i BLIK (8 grudnia 2026, ADR 0016)
 
 - Treningi gracza: zakończony trening zostaje (wygaszony, „Zakończony”) do otwarcia
-  kolejnych zapisów; przycisk „Zapisy ruszają za HH:mm:ss”; po poniedziałku
+  kolejnych zapisów; przycisk „zapisy ruszają za HH:mm:ss” (połączone z odliczaniem z PR #44); po poniedziałku
   domyślnie wtorek.
 - Admin: aktualny tydzień przełącza się w czwartek 00:00; zakończone treningi
   z przyciskami Zapłacił / Nieobecny; zakładka „Poprzednie treningi” z oznaczaniem

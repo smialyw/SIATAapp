@@ -155,7 +155,7 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
         <div className={`training-actions ${mine && !ended ? '' : 'is-cta'}`}>
           {countdownTo ? (
             <div className="btn s btn-join btn-countdown" role="timer" aria-live="off">
-              <span>Zapisy ruszają za <Countdown to={countdownTo} onDone={onElapsed} /></span>
+              <span className="join-countdown">zapisy ruszają za <Countdown to={countdownTo} onDone={onElapsed} /></span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9 2h6" /></svg>
             </div>
           ) : ended ? (

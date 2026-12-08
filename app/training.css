@@ -48,6 +48,8 @@
 .saved-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--r-sm);background:var(--pr);color:var(--onpr);font-size:12px;line-height:16px;font-weight:500}
 .btn-leave{width:auto;min-height:44px;padding:10px 16px;justify-content:space-between}
 .btn-join{min-height:54px;padding:14px 24px;justify-content:space-between}
+.join-countdown{display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.join-countdown .num{font-weight:700;letter-spacing:.02em}
 .btn[aria-busy=true]{cursor:progress}
 .btn[aria-busy=true] svg{animation:info-pulse 1.2s ease-in-out infinite}
 .action-msg{font-size:12px;line-height:16px;font-weight:500;color:var(--tv);animation:fade-in var(--t-enter)}
@@ -194,6 +196,6 @@
 .training-card.is-ended .progress-track span{background:var(--tv)}
 .training-block.is-ended .roster{opacity:.7}
 .training-block.is-ended .training-actions{border-top-color:var(--line)}
-.btn-countdown{cursor:default;user-select:none}
+.btn-countdown{cursor:default;user-select:none;opacity:.72}
 .btn-countdown:active{transform:none}
 .btn-countdown .num{font-variant-numeric:tabular-nums;letter-spacing:.02em}

@@ -6,7 +6,8 @@ import { IconPencil, IconShield } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../components/Shell';
 import AvatarCropper from '../../components/AvatarCropper';
-import ProfileTrainings from '../../components/ProfileTrainings';
+import ProfileTrainings, { ProfileStats } from '../../components/ProfileTrainings';
+import { useMyTrainings } from '../../lib/trainings';
 import { usePresence } from '../../lib/usePresence';
 import { loadAvatar, removeAvatar, renderAvatar, uploadAvatarBlob } from '../../lib/avatar';
 import './profil.css';
@@ -20,6 +21,7 @@ export default function Profil() {
   const [cropShown, cropClosing] = usePresence(cropBitmap);
   const router = useRouter();
   const [theme, setTheme] = useState('dark');
+  const trainings = useMyTrainings(session?.user.id);
 
   useEffect(() => { if (session === null) router.replace('/login'); }, [session, router]);
   useEffect(() => { setTheme((localStorage.getItem('siata-theme') || document.documentElement.dataset.theme) === 'light' ? 'light' : 'dark'); }, []);
@@ -72,7 +74,8 @@ export default function Profil() {
   const admin = profile.role === 'admin';
   return (
     <section className="profil">
-      {/* Lewa kolumna: dane zawodnika (Stitch: Profil — karta zawodnika) */}
+      {/* Lewa kolumna: dane zawodnika (Stitch: Profil — karta zawodnika) i statystyki */}
+      <div className="profil-left">
       <article className="profil-card profil-id" aria-label="Dane zawodnika">
         <div className="profil-who">
           <div className="profil-avatar-wrap">
@@ -102,10 +105,12 @@ export default function Profil() {
           </button>
         </div>
       </article>
+        <ProfileStats data={trainings} />
+      </div>
 
       {/* Prawa kolumna: moje treningi, płatności, preferencje */}
       <div className="profil-side">
-        <ProfileTrainings userId={session.user.id} />
+        <ProfileTrainings userId={session.user.id} data={trainings} />
         <div className="profil-group">
           <h2>preferencje</h2>
           <div className="profil-card profil-pref">

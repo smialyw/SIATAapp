@@ -26,7 +26,7 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
   00:00 w poprzednim tygodniu (ADR 0003).
 - Gości dodaje tylko administrator, bez limitu; gość trafia na pierwsze wolne
   miejsce, także na rezerwę (ADR 0007, 0011).
-- Koszt treningu dzielą obecni z listy głównej (rezerwa nie płaci). Kwota na
+- Koszt treningu dzielą obecni z listy głównej (rezerwa nie płaci); nieobecny ma zaległość koszt / lista główna (ADR 0016). Kwota na
   osobę liczy się sama i jest zaokrąglana do grosza; nie da się jej wpisać
   ręcznie (ADR 0005, 0006, 0011, PR #23).
 - Administrator to `profiles.role = 'admin'`, sprawdzany przez `is_admin()`
@@ -65,7 +65,7 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
     ze wzorem koszt / lokalizacja / notatka (`admin_save_weekly`), lokalizacja
     jako tekst z ołówkiem, przycisk „Wstrzymaj następny trening” z powodem
     (PR #13, #14, #21).
-  - *Poprzednie tygodnie*: rozliczenia minionych treningów.
+  - *Poprzednie treningi* (dawniej „Poprzednie tygodnie”): rozliczenia minionych treningów.
   - *Użytkownicy*: lista kont z e-mailami (`admin_list_users`) i
     blokowanie/odblokowanie (w aplikacji przez `admin_set_blocked` po id
     użytkownika z listy) (PR #15).
@@ -105,6 +105,18 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
   (bez usunięć przez admina; kto zapisał się ponownie, znika z sekcji),
   plakietka „Wypis <6h” (na telefonie „<6h”).
 - Okno statystyk gracza: „Wypisał się: N razy” obok „Treningów łącznie”.
+
+## Zakończony trening, profil i BLIK (8 grudnia 2026, ADR 0016)
+
+- Treningi gracza: zakończony trening zostaje (wygaszony, „Zakończony”) do otwarcia
+  kolejnych zapisów; przycisk „zapisy ruszają za HH:mm:ss” (połączone z odliczaniem z PR #44); po poniedziałku
+  domyślnie wtorek.
+- Admin: aktualny tydzień przełącza się w czwartek 00:00; zakończone treningi
+  z przyciskami Zapłacił / Nieobecny; zakładka „Poprzednie treningi” z oznaczaniem
+  płatności; pole „Numer do BLIK” w „Zarządzaj treningami”.
+- Rozliczenie: nieobecny ma zaległość koszt / lista główna, obecni dzielą koszt.
+- Profil: zapisane treningi, zakończone treningi, moje płatności.
+- Baza: `settings.blik_phone` + `blik_phone()` (`20261208_blik_phone.sql`, zastosowane).
 
 ## Wycofane
 

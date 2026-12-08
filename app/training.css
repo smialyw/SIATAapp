@@ -48,7 +48,6 @@
 .saved-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--r-sm);background:var(--pr);color:var(--onpr);font-size:12px;line-height:16px;font-weight:500}
 .btn-leave{width:auto;min-height:44px;padding:10px 16px;justify-content:space-between}
 .btn-join{min-height:54px;padding:14px 24px;justify-content:space-between}
-.btn-join.is-countdown:disabled{opacity:.72}
 .join-countdown{display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .join-countdown .num{font-weight:700;letter-spacing:.02em}
 .btn[aria-busy=true]{cursor:progress}
@@ -189,3 +188,14 @@
   .desktop-day-column{display:grid;grid-row:span 3;grid-template-rows:subgrid;gap:16px;align-items:start}
   .desktop-day-column>.training-block{display:contents}
 }
+
+/* ---- Zakończony trening (8 grudnia 2026): karta wygaszona, plakietka, odliczanie do kolejnych zapisów ---- */
+.badge-ended{background:var(--sec);color:var(--onsec);border-color:transparent}
+.training-card.is-ended>:not(.training-actions):not(.training-head),
+.training-card.is-ended .training-head-text{opacity:.55}
+.training-card.is-ended .progress-track span{background:var(--tv)}
+.training-block.is-ended .roster{opacity:.7}
+.training-block.is-ended .training-actions{border-top-color:var(--line)}
+.btn-countdown{cursor:default;user-select:none;opacity:.72}
+.btn-countdown:active{transform:none}
+.btn-countdown .num{font-variant-numeric:tabular-nums;letter-spacing:.02em}

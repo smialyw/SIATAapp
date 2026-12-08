@@ -304,3 +304,12 @@
   .adm-stats-totals.has-two > div + div{padding-left:0;border-left:0;padding-top:10px;border-top:1px solid var(--line)}
 }
 @media (hover:hover) and (pointer:fine){.adm-rows>.adm-left-row:hover{background:transparent}}
+
+/* ---- Zakończony trening w aktualnym tygodniu i „Poprzednie treningi” (8 grudnia 2026) ---- */
+.adm-pill.is-ended,[data-theme=light] .adm-pill.is-ended{background:var(--sec);color:var(--onsec);border-color:transparent}
+.adm-card.is-ended>.adm-head>div,.adm-card.is-ended .adm-summary{opacity:.6}
+.adm-col.is-ended .adm-list-head{opacity:.7}
+.adm-archive-row{align-items:center;padding:4px 0}
+.adm-archive-row .adm-who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.adm-blik{padding:16px}
+@media(min-width:900px){.adm-blik{padding:20px 24px}}

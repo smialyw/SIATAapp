@@ -22,7 +22,6 @@
 .adm-banner{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:var(--r-md);background:var(--sec);color:var(--onsec);font-size:14px;line-height:20px}
 .adm-section{display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
 .adm-label{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:16px;font-weight:500;color:var(--tv)}
-.adm-i{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--cta);color:var(--cta);font-size:11px;font-weight:700}
 .adm-input{font-family:inherit;width:100%;min-height:40px;padding:8px 14px;border-radius:var(--r);background:var(--field);border:1px solid var(--cb);color:var(--tx);font-size:14px;line-height:20px}
 .adm-input:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
 .adm-cost{width:112px;text-align:right;font-family:var(--f-unb);font-weight:600;font-variant-numeric:tabular-nums}
@@ -166,7 +165,7 @@
 .adm-loc-cancel{background:var(--bg);color:var(--tv);border:1px solid var(--cb)}
 [data-theme=light] .adm-loc-cancel{background:rgba(254,252,246,.85);border-color:var(--btnb)}
 .adm-loc-btn:disabled{opacity:.5;cursor:default}
-/* Notatka pod ikonką „i”: tekst + ołówek, edycja w polu z przyciskami (wg Stitch „Zarządzaj treningami”) */
+/* Notatka na karcie treningu: tekst + ołówek, edycja w polu z przyciskami (wg Stitch „Zarządzaj treningami”) */
 .adm-note-row{display:flex;align-items:flex-start;gap:8px;min-height:36px}
 .adm-note-text{padding-top:4px;font-size:15px;line-height:22px;font-weight:600;color:var(--tx);overflow-wrap:anywhere;white-space:pre-line}
 .adm-note-text.is-empty{font-size:14px;line-height:20px;font-weight:400;font-style:italic;color:var(--tv);opacity:.75}

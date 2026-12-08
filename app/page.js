@@ -55,14 +55,6 @@ function plural(n, one, few, many) {
   return d >= 2 && d <= 4 && (t < 12 || t > 14) ? few : many;
 }
 
-function InfoIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.6v.1" />
-    </svg>
-  );
-}
-
 const RESERVE_LIMIT = 5;
 
 // Funkcje sign_up / leave_session zwracają po polsku komunikaty z bazy
@@ -75,7 +67,7 @@ function actionError(error) {
   return 'Coś poszło nie tak. Spróbuj ponownie.';
 }
 
-function TrainingBlock({ training, ended = false, opensAt = null, signups, currentUserId, onInfo, onAction, onElapsed, busy, feedback }) {
+function TrainingBlock({ training, ended = false, opensAt = null, signups, currentUserId, onAction, onElapsed, busy, feedback }) {
   const main = signups.slice(0, training.max_spots);
   const reserve = signups.slice(training.max_spots);
   const mine = signups.find((signup) => signup.user_id === currentUserId);
@@ -104,6 +96,12 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
   return (
     <div className={`training-block ${ended ? 'is-ended' : ''}`}>
       <article className={`training-card ${ended ? 'is-ended' : ''}`}>
+        {infoText && (
+          <div className="info-band" role="note" aria-label="Notatka od administratora">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10v4h4l9 5V5L7 10H3zM19 9a4 4 0 0 1 0 6M8 15l1 5h3l-1-4" /></svg>
+            <p>{infoText}</p>
+          </div>
+        )}
         <header className="training-head">
           <div className="training-head-text">
             <div className="training-topline">
@@ -115,15 +113,6 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
           </div>
           {ended && <span className="badge badge-ended">Zakończony</span>}
         </header>
-
-        {infoText && (
-          <button className="info-strip" type="button" onClick={() => onInfo(training)} aria-label={`Informacja o treningu: ${infoText}`}>
-            <span className="info-tag">INFO</span>
-            <span className="info-sep" aria-hidden="true" />
-            <span className="info-text">{infoText}</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-          </button>
-        )}
 
         {cancelled ? (
           <div className="training-cancelled">
@@ -251,13 +240,11 @@ export default function Home() {
   const [selectedDay, setSelectedDay] = useState('monday');
   const [dayChosen, setDayChosen] = useState(false);
   const [tick, setTick] = useState(0);
-  const [infoSession, setInfoSession] = useState(null);
   const [busy, setBusy] = useState({});
   const [feedback, setFeedback] = useState({});
   const [leaving, setLeaving] = useState(null);
   const feedbackTimers = useRef({});
   const dayRef = useIndicator(`${selectedDay}|${session ? 1 : 0}`);
-  const [infoShown, infoClosing] = usePresence(infoSession);
   const [leavingShown, leavingClosing] = usePresence(leaving);
 
   useEffect(() => {
@@ -408,7 +395,7 @@ export default function Home() {
   };
 
   const block = ({ item, ended, opensAt }) => (
-    <TrainingBlock key={item.id} training={item} ended={ended} opensAt={opensAt} onElapsed={() => load({ silent: true })} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onInfo={setInfoSession} onAction={(id, kind) => (kind === 'leave' ? setLeaving(id) : act(id, kind))} busy={busy[item.id]} feedback={feedback[item.id]} />
+    <TrainingBlock key={item.id} training={item} ended={ended} opensAt={opensAt} onElapsed={() => load({ silent: true })} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onAction={(id, kind) => (kind === 'leave' ? setLeaving(id) : act(id, kind))} busy={busy[item.id]} feedback={feedback[item.id]} />
   );
 
   const emptyDay = (label) => (
@@ -452,20 +439,6 @@ export default function Home() {
         </>
       )}
 
-      {infoShown && (
-        <div className={`modal-backdrop ${infoClosing ? 'is-closing' : ''}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setInfoSession(null); }}>
-          <section className="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
-            <div className="modal-head">
-              <h2 id="info-title">informacja o treningu</h2>
-              <button className="modal-close" type="button" onClick={() => setInfoSession(null)} aria-label="Zamknij">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
-              </button>
-            </div>
-            <p className="modal-note">{infoShown.cancel_reason || infoShown.note || 'Brak dodatkowych informacji od administratora.'}</p>
-            <button className="btn t" type="button" onClick={() => setInfoSession(null)}>zamknij</button>
-          </section>
-        </div>
-      )}
       {leavingShown && (() => {
         const target = sessions.find((item) => item.id === leavingShown);
         const mins = target ? Math.max(0, Math.round((new Date(target.starts_at) - new Date()) / 60000)) : 0;

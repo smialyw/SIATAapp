@@ -243,7 +243,7 @@ function SessionCard({ item, roster, ended, onChanged }) {
         <div className={`adm-overlay ${noteClosing ? 'is-closing' : ''}`} role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setNoteOpen(false); }}>
           <section className="adm-modal" role="dialog" aria-modal="true" aria-labelledby={`note-t-${item.id}`}>
             <h2 id={`note-t-${item.id}`}>Notatka do treningu</h2>
-            <p className="adm-muted">Notatka pokazuje się graczom w pasku INFO. Zostaw puste, aby ją usunąć.</p>
+            <p className="adm-muted">Notatka pokazuje się graczom na górze karty treningu. Zostaw puste, aby ją usunąć.</p>
             <textarea className="adm-input" rows={4} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} aria-label="Notatka do treningu" />
             <div className="adm-end">
               <button className="adm-btn adm-btn-back" type="button" onClick={() => setNoteOpen(false)}>Wróć</button>
@@ -666,8 +666,8 @@ function WeeklyCard({ title, day, current, onChanged }) {
         <p className="adm-muted">Te ustawienia obowiązują wszystkie nadchodzące {title === 'Poniedziałek' ? 'poniedziałki' : 'wtorki'} i nowe terminy.</p>
         <div className="adm-loc">
           {editingNote
-            ? <label className="adm-label" htmlFor={`w-note-${day}`}><span className="adm-i" aria-hidden="true">i</span> Notatka pod ikonką „i”</label>
-            : <span className="adm-label"><span className="adm-i" aria-hidden="true">i</span> Notatka pod ikonką „i”</span>}
+            ? <label className="adm-label" htmlFor={`w-note-${day}`}>Notatka na karcie treningu</label>
+            : <span className="adm-label">Notatka na karcie treningu</span>}
           {editingNote ? (
             <div className="adm-note-edit">
               <textarea

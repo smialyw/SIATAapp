@@ -125,13 +125,12 @@ textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px so
 .info-modal,.adm-modal,.crop-modal{background:#1F373A;border:1px solid rgba(214,224,226,.15);box-shadow:0 20px 44px -18px rgba(0,0,0,.45)}
 [data-theme=light] .info-modal,[data-theme=light] .adm-modal,[data-theme=light] .crop-modal{background:var(--card);background-color:#FEFCF6;border:1px solid rgba(22,42,44,.1);box-shadow:inset 0 1px 0 0 rgba(254,252,246,.85),0 20px 25px -5px rgba(22,42,44,.12)}
 /* 20: płynna zmiana koloru przy najechaniu (token state-change 120 ms) */
-.btn,.refresh-button,.info-strip,.modal-close,.guest-pill,.day-switcher button,.link{transition:transform var(--t-state),background-color var(--t-hover),border-color var(--t-hover),color var(--t-hover)}
+.btn,.refresh-button,.modal-close,.guest-pill,.day-switcher button,.link{transition:transform var(--t-state),background-color var(--t-hover),border-color var(--t-hover),color var(--t-hover)}
 .signup-row{transition:background-color var(--t-hover)}
 @media (hover:hover) and (pointer:fine){
   .btn.s:not(:disabled):hover{background:color-mix(in srgb,var(--cta) 90%,var(--oncta))}
   .btn.t:not(:disabled):hover{background:color-mix(in srgb,var(--sec) 90%,var(--onsec))}
-  .btn.g:not(:disabled):hover,.refresh-button:not(:disabled):hover,.info-strip:hover,.modal-close:hover{border-color:color-mix(in srgb,var(--tx) 40%,transparent)}
-  .info-strip:hover{border-left-color:var(--accent)}
+  .btn.g:not(:disabled):hover,.refresh-button:not(:disabled):hover,.modal-close:hover{border-color:color-mix(in srgb,var(--tx) 40%,transparent)}
   .modal-close:hover{color:var(--tx)}
   .guest-pill:not(:disabled):hover{background:color-mix(in srgb,var(--guest) 88%,var(--onguest))}
   .mainnav a:not(.on):hover{color:var(--tx);background:color-mix(in srgb,var(--tx) 6%,transparent)}
@@ -139,7 +138,7 @@ textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px so
   .signup-row:not(.is-mine):hover{background:color-mix(in srgb,var(--tx) 5%,transparent)}
   .link:hover{color:var(--tx)}
   /* 21: przycisk unosi się o 1 px, wciśnięcie dalej skaluje do .98 */
-  .btn:not(:disabled):hover:not(:active),.refresh-button:not(:disabled):hover:not(:active),.info-strip:hover:not(:active){transform:translateY(-1px)}
+  .btn:not(:disabled):hover:not(:active),.refresh-button:not(:disabled):hover:not(:active){transform:translateY(-1px)}
 }
 /* iOS (Safari/Chrome) przybliża stronę przy fokusie na polu z tekstem < 16px i nie oddala po zamknięciu. Na ekranach dotykowych pola mają 16px; desktop zostaje przy body-md 14px. Zoom użytkownika nie jest blokowany. */
 @media (hover:none) and (pointer:coarse){

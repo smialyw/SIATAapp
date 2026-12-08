@@ -32,10 +32,10 @@
 /* Gdy wskaźnik działa, aktywny element nie ma własnego tła ani podkreślenia */
 .day-switcher[data-ind] button.active{background:transparent!important}
 .day-switcher[data-ind] button,.lg-tabs[data-ind] button{transition:color var(--t-move),opacity var(--t-move),background-color var(--t-hover),transform var(--t-state)}
-/* Podkreślenie: przełącznik dni w jasnym motywie i zakładki logowania */
-[data-theme=light] .day-switcher .ind::before,.lg-tabs .ind::before{inset:auto 0 0 0;height:2px;border-radius:0;background:var(--tx)}
+/* Podkreślenie: przełącznik dni i zakładki logowania */
+.day-switcher .ind::before,.lg-tabs .ind::before{inset:auto 0 0 0;height:2px;border-radius:0;background:var(--tx)}
 .lg-tabs .ind::before{background:var(--sec)}
-[data-theme=light] .day-switcher[data-ind] button.active,.lg-tabs[data-ind] button.on{border-bottom-color:transparent!important}
+.day-switcher[data-ind] button.active,.lg-tabs[data-ind] button.on{border-bottom-color:transparent!important}
 
 /* ---- Zmiana dnia na telefonie: treść wjeżdża z kierunku wybranego dnia ---- */
 .mobile-training-grid.day-in,.adm-col.day-in{animation:day-in var(--t-move) backwards}

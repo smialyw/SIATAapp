@@ -2,6 +2,7 @@ const P = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: '
 export const IconCalendar = () => <svg {...P}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>;
 export const IconUser = () => <svg {...P}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>;
 export const IconShield = () => <svg {...P}><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></svg>;
+export const IconCrown = ({ className }) => <svg className={className} viewBox="0 0 24 18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M2.6 5.2 7.4 8.6 12 2l4.6 6.6 4.8-3.4-1.9 10.8h-15z" /></svg>;
 export const IconHistory = () => <svg {...P}><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></svg>;
 export const IconPlus = () => <svg {...P}><path d="M12 5v14M5 12h14" /></svg>;
 export const IconBars = () => <svg {...P}><path d="M6 20V10M12 20V4M18 20v-7" /></svg>;

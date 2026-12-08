@@ -78,7 +78,6 @@ ul.plain li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;b
 .blocked-card{max-width:420px;margin:48px auto 0}
 .blocked-card h2{font-size:22px;line-height:28px;font-weight:700}
 /* Nawigacja główna wg Stitch: desktop w nagłówku, telefon na dole ekranu */
-.chip.mode{background:var(--nav);border-color:var(--navb);color:var(--tv);backdrop-filter:var(--navblur);-webkit-backdrop-filter:var(--navblur);padding:4px 10px;letter-spacing:.025em}
 /* Kapsuła: w pełni zaokrąglone końce (wybór 8.12.2026). Wybrana pozycja rozsuwa nazwę, pozostałe to same ikony. Telefon: pływający dok, komputer: nagłówek. */
 .mainnav{position:fixed;z-index:40;left:0;right:0;margin-inline:auto;width:max-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;max-width:calc(100vw - 24px);border-radius:999px;background:rgba(31,55,58,.92);border:1px solid var(--navb);box-shadow:0 14px 30px -14px rgba(0,0,0,.6);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 [data-theme=light] .mainnav{background:rgba(254,252,246,.92);box-shadow:0 14px 30px -16px rgba(22,42,44,.35)}
@@ -95,7 +94,6 @@ ul.plain li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;b
 .avt{width:32px;height:32px}
 .top{padding:16px 0 8px}
 @media(min-width:900px){
-  .chip.mode{padding:6px 12px}
   .mainnav,[data-theme=light] .mainnav{position:static;margin:0;max-width:none;background:var(--nav);border-color:var(--navb);box-shadow:none;backdrop-filter:var(--navblur);-webkit-backdrop-filter:var(--navblur)}
   .mainnav a{min-width:44px;min-height:40px}
   .mainnav a svg{width:18px;height:18px}
@@ -105,6 +103,11 @@ ul.plain li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;b
 }
 
 /* ---- Poprawki wyglądu (przegląd 2026-12-07) ---- */
+/* Administrator: mała, przechylona korona na rogu awatara (zamiast plakietki w nagłówku).
+   Obrys w kolorze tła oddziela ją od zdjęcia w obu motywach. */
+.avt-wrap{position:relative;display:inline-flex}
+.avt-crown{position:absolute;top:-9px;right:-7px;width:20px;height:15px;overflow:visible;color:var(--tx);stroke:var(--bg);stroke-width:3.5;stroke-linejoin:round;paint-order:stroke;transform:rotate(22deg);pointer-events:none}
+@media(min-width:900px){.avt-crown{top:-10px;right:-8px;width:23px;height:17px}}
 /* 1: inicjały w awatarze bez podkreślenia linku */
 .avt{text-decoration:none}
 /* 2: jeden pierścień fokusu w całej aplikacji */

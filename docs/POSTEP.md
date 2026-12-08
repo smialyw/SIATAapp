@@ -150,6 +150,13 @@ Zatwierdzone na klikalnym prototypie, wdrożone w gałęzi `claude/admin-przelac
   dialogowe mieszczą się nad klawiaturą (`lib/useKeyboardAware.js`).
   Sprawdzone tylko na symulacji; do potwierdzenia na prawdziwym telefonie.
 
+## Notatka na karcie treningu (8 grudnia 2026)
+
+- Wybrany wariant C: ogłoszenie w kolorze szałwii na całą szerokość u góry
+  karty, z pełną treścią. Zastępuje pasek „INFO” i okno „informacja o treningu”.
+- Na komputerze karty obu dni mają tę samą wysokość.
+- Teksty w panelu admina mówią teraz o „karcie treningu”.
+
 ## Wycofane
 
 - **Reakcje emoji** na informacji o treningu: PR #25 zmergowany, cofnięty

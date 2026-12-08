@@ -120,13 +120,6 @@
   .signup-row{gap:10px}
 }
 
-/* Pasek INFO (jak w Stitch): lokalizacja i notatka, klik otwiera szczegóły */
-.info-strip{width:100%;text-align:left;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--cb);border-left:2px solid var(--pr);color:var(--tx);transition:transform var(--t-state)}
-.info-strip:active{transform:scale(.99)}
-.info-tag{flex:0 0 auto;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.12em;color:var(--pr)}
-.info-sep{flex:0 0 1px;height:14px;background:var(--line)}
-.info-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:20px;opacity:.85}
-.info-strip svg{flex:0 0 auto;color:var(--pr)}
 @media(min-width:900px){.refresh-button{display:none}.training-toolbar{display:none}}
 
 /* ---- Dopasowanie do ekranów Stitch (Mniej Zaokrąglone / Jasny — Szkło) ---- */
@@ -153,11 +146,6 @@
 .training-block{gap:12px}
 [data-theme=light] .training-block{gap:16px}
 
-/* Pasek INFO: akcent piaskowy w ciemnym, szałwiowy w jasnym */
-.info-strip{gap:10px;padding:8px 12px;background:var(--strip);border:1px solid var(--line);border-left:2px solid var(--accent)}
-.info-tag,.info-strip svg{color:var(--accent)}
-.info-text{opacity:1;color:var(--tv)}
-[data-theme=light] .info-text{color:rgba(22,42,44,.8)}
 
 /* Wypisz się: obrys jak w Stitch */
 .btn-leave{border-color:var(--btnb)}
@@ -178,7 +166,6 @@
   .training-topline,[data-theme=light] .training-topline{font-size:12px;line-height:16px}
   .capacity{gap:10px}
   .training-block,[data-theme=light] .training-block{gap:16px}
-  .info-strip{padding:10px 14px}
   .btn-leave{padding:10px 20px}
   .roster-list,[data-theme=light] .roster-list{row-gap:4px}
 }
@@ -200,3 +187,17 @@
 .btn-countdown{cursor:default;user-select:none;opacity:.72}
 .btn-countdown:active{transform:none}
 .btn-countdown .num{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
+/* Notatka od administratora: ogłoszenie na całą szerokość u góry karty.
+   --pad powtarza wewnętrzny margines karty, żeby pas dochodził do krawędzi. */
+.training-card{--pad:16px}
+[data-theme=light] .training-card{--pad:20px}
+@media(min-width:900px){.training-card,[data-theme=light] .training-card{--pad:24px}}
+.info-band{display:flex;align-items:flex-start;gap:12px;margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;padding:14px var(--pad);border-radius:calc(var(--r-xl) - 1px) calc(var(--r-xl) - 1px) 0 0;background:var(--pr);color:var(--onpr);font-size:14px;line-height:20px;font-weight:500;animation:band-unroll 550ms cubic-bezier(.2,.8,.2,1) both}
+.info-band p{min-width:0;white-space:pre-line;overflow-wrap:anywhere}
+.info-band svg{flex:0 0 auto;margin-top:1px;transform-origin:50% 20%;animation:band-ring 700ms 450ms ease-in-out}
+@keyframes band-unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes band-ring{25%{transform:rotate(-14deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.info-band,.info-band svg{animation:none}}
+/* Notatka bywa długa: obie karty na komputerze mają jedną wysokość, przyciski trzymają się dołu. */
+@media(min-width:900px){.desktop-day-column .training-card{align-self:stretch}.desktop-day-column .training-actions{margin-top:auto}}

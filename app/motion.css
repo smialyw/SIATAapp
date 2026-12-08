@@ -59,14 +59,13 @@
 .pt-chev{transition:transform var(--t-move),color var(--t-hover)}
 
 /* ---- Najechanie: ikony w przyciskach podpowiadają, co się stanie ---- */
-.btn svg,.info-strip svg,.modal-close svg,.refresh-button svg,.avt img{transition:transform var(--t-hover)}
+.btn svg,.modal-close svg,.refresh-button svg,.avt img{transition:transform var(--t-hover)}
 .avt{transition:background-color var(--t-hover),color var(--t-hover)}
 .link,.profil-link,.pt-more{text-underline-offset:2px;transition:color var(--t-hover),text-underline-offset var(--t-hover)}
 @media (hover:hover) and (pointer:fine){
   .lg .btn:not(:disabled):hover svg{transform:translateX(3px)}
   button.btn-join:not(:disabled):hover svg{transform:scale(1.1)}
   .btn-leave:not(:disabled):hover svg{transform:translateX(2px)}
-  .info-strip:hover svg{transform:translateX(3px)}
   .modal-close:hover svg{transform:rotate(90deg)}
   .refresh-button:not(:disabled):hover svg{transform:rotate(45deg)}
   .avt:hover img{transform:scale(1.08)}
@@ -88,5 +87,5 @@
   *,*::before,*::after{transition-property:opacity,color,background-color,border-color,box-shadow,text-underline-offset!important}
   .info-button svg,.btn[aria-busy=true] svg,.refresh-button[aria-busy=true] svg,.training-loading,.is-loading{animation:none!important}
   .capacity .progress-track span{animation:none}
-  .btn:hover,.btn:active,.refresh-button:hover,.refresh-button:active,.info-strip:hover,.info-strip:active,.btn svg,.info-strip svg,.modal-close svg,.refresh-button svg,.avt img,button:active{transform:none!important}
+  .btn:hover,.btn:active,.refresh-button:hover,.refresh-button:active,.btn svg,.modal-close svg,.refresh-button svg,.avt img,button:active{transform:none!important}
 }

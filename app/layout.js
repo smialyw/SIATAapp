@@ -1,6 +1,7 @@
 import localFont from 'next/font/local';
 import Shell from '../components/Shell';
 import './globals.css';
+import './motion.css';
 
 // Czcionki są w repo (app/fonts), żeby budowanie nie zależało od pobierania z Google.
 const unb = localFont({

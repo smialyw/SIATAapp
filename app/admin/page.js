@@ -8,6 +8,7 @@ import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote
 import { supabase } from '../../lib/supabase';
 import './admin.css';
 import { closeDetailsSmoothly, usePresence } from '../../lib/usePresence';
+import { useIndicator } from '../../lib/useIndicator';
 import { billing, isEnded, money } from '../../lib/schedule';
 
 const WARSAW = 'Europe/Warsaw';
@@ -342,7 +343,7 @@ function Roster({ roster, itemId, ended }) {
     if (await roster.addGuest(name)) setGuest('');
   }
 
-  if (loading) return <p className="adm-muted">Ładowanie listy…</p>;
+  if (loading) return <p className="adm-muted is-loading">Ładowanie listy…</p>;
 
   return (
     <div className="adm-roster">
@@ -436,7 +437,7 @@ function ArchiveItem({ item }) {
       </summary>
       <div className="adm-archive-body">
         {cancelled && <p>Powód: {item.cancel_reason}</p>}
-        {!cancelled && !rows && <p className="adm-muted">Ładowanie…</p>}
+        {!cancelled && !rows && <p className="adm-muted is-loading">Ładowanie…</p>}
         {error && <div className="adm-msg" role="alert">{error}</div>}
         {!cancelled && rows && !rows.length && <p className="adm-muted">Nikt nie był zapisany.</p>}
         {!cancelled && rows && rows.map((r) => (
@@ -933,7 +934,7 @@ function UsersTab({ meId }) {
       <label className="adm-label" htmlFor="users-search">Szukaj po nicku lub e-mailu</label>
       <input id="users-search" className="adm-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
       {error && <div className="adm-msg" role="alert">{error}</div>}
-      {!users ? <p className="adm-muted">Ładowanie użytkowników…</p> : (
+      {!users ? <p className="adm-muted is-loading">Ładowanie użytkowników…</p> : (
         <div className="adm-card adm-users">
           {shown.map((u) => {
             const mine = games?.[u.id] || [];
@@ -983,6 +984,7 @@ export default function AdminPage() {
   const router = useRouter();
   const [tab, setTab] = useState('current');
   const [day, setDay] = useState(0); // telefon: 0 = poniedziałek, 1 = wtorek
+  const [dayTouched, setDayTouched] = useState(false); // przejście między dniami tylko po wyborze
   const [upcoming, setUpcoming] = useState([]);
   const [recent, setRecent] = useState([]);
   const [past, setPast] = useState([]);
@@ -990,6 +992,8 @@ export default function AdminPage() {
   const [error, setError] = useState('');
 
   const isAdmin = profile?.role === 'admin' && !profile?.blocked;
+  const tabsRef = useIndicator(`${tab}|${isAdmin ? 1 : 0}`);
+  const dayRef = useIndicator(`${day}|${tab}|${isAdmin ? 1 : 0}`);
 
   useEffect(() => {
     if (session === null) router.replace('/login');
@@ -1029,7 +1033,8 @@ export default function AdminPage() {
   return (
     <section className={`adm-page ${tab === 'current' ? 'has-dayswitch' : ''}`}>
       <div className="adm-topbar">
-        <div className="adm-tabs" role="tablist" aria-label="Sekcje panelu admina">
+        <div ref={tabsRef} className="adm-tabs" role="tablist" aria-label="Sekcje panelu admina">
+          <span className="ind" aria-hidden="true" />
           {TABS.map(([key, text]) => (
             <button key={key} type="button" role="tab" aria-selected={tab === key} className={tab === key ? 'active' : ''} onClick={() => setTab(key)}>{TAB_ICON[key]}{text}</button>
           ))}
@@ -1038,21 +1043,22 @@ export default function AdminPage() {
 
       {tab === 'current' && (
         <div className="adm-dayswitch">
-          <div role="tablist" aria-label="Wybierz trening do edycji">
+          <div ref={dayRef} role="tablist" aria-label="Wybierz trening do edycji">
+            <span className="ind" aria-hidden="true" />
             {['Poniedziałek', 'Wtorek'].map((label, i) => (
-              <button key={label} type="button" role="tab" aria-selected={day === i} className={day === i ? 'active' : ''} onClick={() => setDay(i)}>{label}</button>
+              <button key={label} type="button" role="tab" aria-selected={day === i} className={day === i ? 'active' : ''} onClick={() => { setDayTouched(true); setDay(i); }}>{label}</button>
             ))}
           </div>
         </div>
       )}
 
       {error && <div className="adm-msg" role="alert">Nie udało się pobrać treningów: {error}</div>}
-      {loading ? <p className="adm-muted">Ładowanie treningów…</p> : (
-        <>
+      {loading ? <p className="adm-muted is-loading">Ładowanie treningów…</p> : (
+        <div key={tab} className="tab-in">
           {tab === 'current' && (
             <div className="adm-two">
               {[week.monday, week.tuesday].map((item, i) => (
-                <div key={item?.id || i} className={`adm-col ${day === i ? '' : 'adm-day-off'}`}>
+                <div key={item?.id || i} className={`adm-col ${day === i ? '' : 'adm-day-off'} ${dayTouched ? 'day-in' : ''}`} style={{ '--dx': i ? '1' : '-1' }}>
                   {item
                     ? <DayColumn item={item} onChanged={load} />
                     : <div className="adm-card"><h1>{i ? 'wtorek' : 'poniedziałek'}</h1><p className="adm-muted">Brak terminu. Dodaj go w zakładce „Zarządzaj treningami”.</p></div>}
@@ -1082,7 +1088,7 @@ export default function AdminPage() {
               </div>
             </div>
           )}
-        </>
+        </div>
       )}
     </section>
   );

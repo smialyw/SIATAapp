@@ -17,7 +17,7 @@
 .lg-f label{font-size:12px;line-height:16px;font-weight:500;color:var(--tv)}
 .lg-f .lbl{display:flex;justify-content:space-between;align-items:center}
 .lg-f .lbl button{font-size:12px;color:var(--tv)}
-.lg-f input{width:100%;padding:12px 0;font-size:16px;line-height:24px;background:transparent;border:0;border-bottom:1.5px solid var(--ul);border-radius:0;color:var(--tx);transition:border-color var(--t-state)}
+.lg-f input{width:100%;padding:12px 0;font-size:16px;line-height:24px;background:transparent;border:0;border-bottom:1.5px solid var(--ul);border-radius:0;color:var(--tx);transition:border-color var(--t-hover)}
 .lg-f input::placeholder{color:var(--tv);opacity:.75}
 .lg-f input:focus{border-bottom-color:var(--tx);outline:none}
 .lg-f input:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
@@ -41,7 +41,7 @@
 .lg-f .lbl button{position:relative}
 .lg-f .lbl button::after{content:"";position:absolute;inset:-15px -8px}
 /* 20: najechanie */
-.lg-tabs button,.lg-f .lbl button,.lg-sub button{transition:color var(--t-state),opacity var(--t-state)}
+.lg-tabs button,.lg-f .lbl button,.lg-sub button{transition:color var(--t-hover),opacity var(--t-hover)}
 @media (hover:hover) and (pointer:fine){
   .lg-tabs button:not(.on):hover{opacity:1}
   .lg-f .lbl button:hover{opacity:1;color:var(--tx)}

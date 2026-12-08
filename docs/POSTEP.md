@@ -157,6 +157,17 @@ Zatwierdzone na klikalnym prototypie, wdrożone w gałęzi `claude/admin-przelac
 - Na komputerze karty obu dni mają tę samą wysokość.
 - Teksty w panelu admina mówią teraz o „karcie treningu”.
 
+## Menu główne w kształcie kapsuły (8 grudnia 2026)
+
+- Menu w nagłówku i dok na telefonie mają w pełni zaokrąglone końce
+  (wariant A). Pozostałe przełączniki bez zmian.
+
+## Stan zapisów jako stos kółek (8 grudnia 2026)
+
+- Płaski pasek zastąpiony stosem kółek (wariant E z wolnymi miejscami):
+  zdjęcie albo litera gracza, wolne miejsca przerywane, rezerwa jako małe pola.
+- Komponent `components/SpotStack.js`.
+
 ## Wycofane
 
 - **Reakcje emoji** na informacji o treningu: PR #25 zmergowany, cofnięty

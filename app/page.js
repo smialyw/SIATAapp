@@ -62,6 +62,25 @@ function InfoIcon() {
 
 const RESERVE_LIMIT = 5;
 
+// Odliczanie do otwarcia zapisów: HH:mm:ss (godziny mogą przekroczyć 24).
+function countdown(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+  return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
+}
+
+// Zegar odświeżany co sekundę, tylko gdy jest do czego odliczać.
+function useTicker(active) {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    if (!active) return undefined;
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, [active]);
+  return now;
+}
+
 // Funkcje sign_up / leave_session zwracają po polsku komunikaty z bazy
 // (raise exception). Błędy sieci i nieoczekiwane odpowiedzi tłumaczymy tutaj.
 function actionError(error) {
@@ -72,12 +91,14 @@ function actionError(error) {
   return 'Coś poszło nie tak. Spróbuj ponownie.';
 }
 
-function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, busy, feedback }) {
+function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, onOpened, busy, feedback }) {
   const main = signups.slice(0, training.max_spots);
   const reserve = signups.slice(training.max_spots);
   const mine = signups.find((signup) => signup.user_id === currentUserId);
   const parts = dateParts(training.starts_at);
-  const now = new Date();
+  const opensAt = new Date(training.signup_opens_at);
+  const waiting = training.status === 'open' && opensAt > new Date();
+  const now = useTicker(waiting);
   const open = isOpen(training, now);
   const cancelled = training.status === 'cancelled';
   const full = main.length >= training.max_spots;
@@ -85,7 +106,15 @@ function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, bus
   const percent = training.max_spots > 0
     ? Math.min(100, Math.round((main.length / training.max_spots) * 100))
     : 0;
-  const notYet = training.status === 'open' && new Date(training.signup_opens_at) > now;
+  const notYet = training.status === 'open' && opensAt > now;
+  const opensIn = opensAt - now;
+
+  // Gdy odliczanie dobiegnie końca, pobieramy świeże dane (zapisy ruszyły).
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const id = setTimeout(() => onOpened?.(), Math.max(0, opensAt - Date.now()) + 1000);
+    return () => clearTimeout(id);
+  }, [waiting, training.signup_opens_at, onOpened]);
   const start = `start ${shortWeekday(training.signup_opens_at)} ${formatTime(training.signup_opens_at)}`;
   const listsFull = signups.length >= training.max_spots + RESERVE_LIMIT;
   const canLeave = !!mine && new Date(training.signup_closes_at) > now;
@@ -158,8 +187,12 @@ function TrainingBlock({ training, signups, currentUserId, onInfo, onAction, bus
               </button>
             </>
           ) : (
-            <button className="btn s btn-join" type="button" disabled={!open || cancelled || listsFull || !!busy} aria-busy={busy === 'join'} onClick={() => onAction(training.id, 'join')}>
-              <span>{busy === 'join' ? 'zapisywanie…' : listsFull ? 'brak miejsc' : full ? 'dołącz do rezerwy' : 'zapisz się'}</span>
+            <button className={`btn s btn-join ${notYet ? 'is-countdown' : ''}`} type="button" disabled={!open || cancelled || listsFull || !!busy} aria-busy={busy === 'join'} onClick={() => onAction(training.id, 'join')} aria-label={notYet ? `Zapisy ruszają ${shortWeekday(training.signup_opens_at)} o ${formatTime(training.signup_opens_at)}` : undefined}>
+              {notYet && !listsFull ? (
+                <span className="join-countdown">zapisy ruszają za <span className="num">{countdown(opensIn)}</span></span>
+              ) : (
+                <span>{busy === 'join' ? 'zapisywanie…' : listsFull ? 'brak miejsc' : full ? 'dołącz do rezerwy' : 'zapisz się'}</span>
+              )}
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4" /><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6" /></svg>
             </button>
           )}
@@ -303,6 +336,7 @@ export default function Home() {
   }, [session]);
 
   useEffect(() => { load(); }, [load]);
+  const reloadSilently = useCallback(() => load({ silent: true }), [load]);
 
   // Zapis / wypis przez funkcje SQL (ADR 0008). Termin 30 min, limit rezerwy
   // i blokady pilnuje baza; po akcji odświeżamy listę bez migania ekranu.
@@ -354,7 +388,7 @@ export default function Home() {
   };
 
   const block = (item) => (
-    <TrainingBlock key={item.id} training={item} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onInfo={setInfoSession} onAction={(id, kind) => (kind === 'leave' ? setLeaving(id) : act(id, kind))} busy={busy[item.id]} feedback={feedback[item.id]} />
+    <TrainingBlock key={item.id} training={item} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onInfo={setInfoSession} onAction={(id, kind) => (kind === 'leave' ? setLeaving(id) : act(id, kind))} onOpened={reloadSilently} busy={busy[item.id]} feedback={feedback[item.id]} />
   );
 
   const emptyDay = (label) => (

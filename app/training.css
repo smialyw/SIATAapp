@@ -48,6 +48,9 @@
 .saved-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--r-sm);background:var(--pr);color:var(--onpr);font-size:12px;line-height:16px;font-weight:500}
 .btn-leave{width:auto;min-height:44px;padding:10px 16px;justify-content:space-between}
 .btn-join{min-height:54px;padding:14px 24px;justify-content:space-between}
+.btn-join.is-countdown:disabled{opacity:.72}
+.join-countdown{display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.join-countdown .num{font-weight:700;letter-spacing:.02em}
 .btn[aria-busy=true]{cursor:progress}
 .btn[aria-busy=true] svg{animation:info-pulse 1.2s ease-in-out infinite}
 .action-msg{font-size:12px;line-height:16px;font-weight:500;color:var(--tv);animation:fade-in var(--t-enter)}

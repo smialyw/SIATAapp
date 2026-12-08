@@ -95,7 +95,7 @@ ul.plain li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;b
 .top{padding:16px 0 8px}
 @media(min-width:900px){
   .chip.mode{padding:6px 12px}
-  .mainnav,[data-theme=light] .mainnav{position:static;transform:none;display:flex;gap:4px;padding:4px;border:1px solid var(--navb);border-radius:var(--r-lg);background:var(--nav);box-shadow:none;backdrop-filter:var(--navblur);-webkit-backdrop-filter:var(--navblur)}
+  .mainnav,[data-theme=light] .mainnav{position:static;inset:auto;transform:none;display:flex;gap:4px;padding:4px;border:1px solid var(--navb);border-radius:var(--r-lg);background:var(--nav);box-shadow:none;backdrop-filter:var(--navblur);-webkit-backdrop-filter:var(--navblur)}
   .mainnav a,[data-theme=light] .mainnav a{width:auto;min-height:40px;padding:8px 16px;flex-direction:row;gap:8px;font-size:12px;line-height:16px;letter-spacing:.1px;color:var(--tv);border-radius:var(--r-md)}
   .mainnav a svg,[data-theme=light] .mainnav a svg{width:18px;height:18px;fill:none}
   .mainnav a.on,[data-theme=light] .mainnav a.on{background:var(--sec);color:var(--onsec)}

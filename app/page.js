@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../components/Shell';
 import { supabase } from '../lib/supabase';
@@ -180,7 +180,7 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
           )}
         </div>
         {feedback && (
-          <div className={`msg action-msg ${feedback.type === 'error' ? 'is-error' : ''}`} role={feedback.type === 'error' ? 'alert' : 'status'}>
+          <div className={`msg action-msg ${feedback.type === 'error' ? 'is-error' : ''} ${feedback.out ? 'is-out' : ''}`} role={feedback.type === 'error' ? 'alert' : 'status'}>
             {feedback.text}
           </div>
         )}
@@ -255,6 +255,7 @@ export default function Home() {
   const [busy, setBusy] = useState({});
   const [feedback, setFeedback] = useState({});
   const [leaving, setLeaving] = useState(null);
+  const feedbackTimers = useRef({});
   const dayRef = useIndicator(`${selectedDay}|${session ? 1 : 0}`);
   const [infoShown, infoClosing] = usePresence(infoSession);
   const [leavingShown, leavingClosing] = usePresence(leaving);
@@ -330,7 +331,16 @@ export default function Home() {
 
   // Zapis / wypis przez funkcje SQL (ADR 0008). Termin 30 min, limit rezerwy
   // i blokady pilnuje baza; po akcji odświeżamy listę bez migania ekranu.
+  // Potwierdzenie zapisu/wypisu znika samo po kilku sekundach (z wygaszeniem);
+  // komunikat o błędzie zostaje do następnej akcji.
+  const clearFeedbackTimers = (sessionId) => {
+    (feedbackTimers.current[sessionId] || []).forEach(clearTimeout);
+    delete feedbackTimers.current[sessionId];
+  };
+  useEffect(() => () => Object.values(feedbackTimers.current).flat().forEach(clearTimeout), []);
+
   const act = useCallback(async (sessionId, kind) => {
+    clearFeedbackTimers(sessionId);
     setBusy((prev) => ({ ...prev, [sessionId]: kind }));
     setFeedback((prev) => ({ ...prev, [sessionId]: null }));
     const fn = kind === 'join' ? 'sign_up' : 'leave_session';
@@ -350,6 +360,15 @@ export default function Home() {
     await load({ silent: true });
     setFeedback((prev) => ({ ...prev, [sessionId]: next }));
     setBusy((prev) => ({ ...prev, [sessionId]: null }));
+    if (next.type === 'ok') {
+      feedbackTimers.current[sessionId] = [
+        setTimeout(() => setFeedback((prev) => (prev[sessionId] === next ? { ...prev, [sessionId]: { ...next, out: true } } : prev)), 5000),
+        setTimeout(() => {
+          setFeedback((prev) => (prev[sessionId]?.text === next.text && prev[sessionId]?.out ? { ...prev, [sessionId]: null } : prev));
+          delete feedbackTimers.current[sessionId];
+        }, 5200),
+      ];
+    }
   }, [load, sessions]);
 
   const days = useMemo(() => {

@@ -88,19 +88,20 @@ function EndedItem({ t, userId }) {
       </summary>
       <div className="pt-players">
         <span className="pt-label">lista główna</span>
-        <ol>
+        <ol style={{ '--rows': Math.ceil(t.main.length / 2) }}>
           {t.main.map((r) => (
             <li key={r.id} className={`${r.user_id === userId ? 'is-mine' : ''} ${r.absent ? 'is-absent' : ''}`}>
               <span>{r.name}{r.user_id === userId ? ' (Ty)' : ''}</span>
-              {r.guest_name && <em>Gość</em>}
-              {r.absent && <em>Nieob.</em>}
+              {(r.guest_name || r.absent) && (
+                <span className="pt-tags">{r.absent && <em>Nieob.</em>}{r.guest_name && <em>Gość</em>}</span>
+              )}
             </li>
           ))}
         </ol>
         {!!t.reserve.length && (
           <>
             <span className="pt-label">lista rezerwowa</span>
-            <ol>{t.reserve.map((r) => <li key={r.id} className={r.user_id === userId ? 'is-mine' : ''}><span>{r.name}{r.user_id === userId ? ' (Ty)' : ''}</span>{r.guest_name && <em>Gość</em>}</li>)}</ol>
+            <ol style={{ '--rows': Math.ceil(t.reserve.length / 2) }}>{t.reserve.map((r) => <li key={r.id} className={r.user_id === userId ? 'is-mine' : ''}><span>{r.name}{r.user_id === userId ? ' (Ty)' : ''}</span>{r.guest_name && <span className="pt-tags"><em>Gość</em></span>}</li>)}</ol>
           </>
         )}
       </div>

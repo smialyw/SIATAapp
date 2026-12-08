@@ -117,3 +117,9 @@
 .pt-toast{margin-top:8px;padding:8px 12px;border-radius:var(--r-md);background:var(--sec);color:var(--onsec);font-size:12px;line-height:16px;animation:fade-in var(--t-enter)}
 .pt-toast.is-closing{animation:fade-out var(--t-exit) forwards}
 @media(min-width:900px){.pt-card{padding:8px 24px}.pt-due-sum strong{font-size:40px;line-height:46px;letter-spacing:-1px}}
+/* Skład zakończonego treningu: kolumny o ograniczonej szerokości, nazwa do lewej,
+   plakietki do prawej (równo pod sobą); numeracja z góry na dół jak na liście głównej */
+.pt-players ol{grid-template-columns:repeat(2,minmax(0,200px));grid-auto-flow:column;grid-template-rows:repeat(var(--rows,1),auto);column-gap:24px}
+.pt-players li span:first-of-type{flex:1;min-width:0}
+.pt-players .pt-tags{flex:0 0 auto;display:inline-flex;gap:4px;margin-left:auto}
+.pt-players li.is-absent .pt-tags{text-decoration:none;opacity:1}

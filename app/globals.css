@@ -138,3 +138,7 @@ textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px so
   /* 21: przycisk unosi się o 1 px, wciśnięcie dalej skaluje do .98 */
   .btn:not(:disabled):hover:not(:active),.refresh-button:not(:disabled):hover:not(:active),.info-strip:hover:not(:active){transform:translateY(-1px)}
 }
+/* iOS (Safari/Chrome) przybliża stronę przy fokusie na polu z tekstem < 16px i nie oddala po zamknięciu. Na ekranach dotykowych pola mają 16px; desktop zostaje przy body-md 14px. Zoom użytkownika nie jest blokowany. */
+@media (hover:none) and (pointer:coarse){
+  :is(input,textarea,select):not([type=range]):not([type=file]):not([type=checkbox]):not([type=radio]){font-size:16px}
+}

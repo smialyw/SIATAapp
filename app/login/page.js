@@ -1,7 +1,8 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
+import { useAuth } from '../../components/Shell';
 import './login.css';
 
 const MAP = {
@@ -12,6 +13,7 @@ const MAP = {
 
 export default function Login() {
   const router = useRouter();
+  const { session } = useAuth();
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
@@ -19,6 +21,12 @@ export default function Login() {
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+
+  // Zalogowana osoba nie ma tu czego szukać (menu i awatar są już widoczne): odsyłamy na stronę główną.
+  // Wyjątek: zaproszona osoba, która nie ustawiła jeszcze hasła, trafia na /zaproszenie (robi to Shell).
+  const mustFinish = !!session?.user?.invited_at && !session.user.user_metadata?.haslo_ustawione;
+  const signedIn = !!session && !mustFinish;
+  useEffect(() => { if (signedIn) router.replace('/'); }, [signedIn, router]);
 
   const to = (m) => { setMode(m); setErr(''); setMsg(''); };
 
@@ -38,6 +46,8 @@ export default function Login() {
   }
 
   const label = mode === 'login' ? 'Zaloguj się' : 'Wyślij link';
+
+  if (session === undefined || signedIn) return null; // sprawdzamy sesję / trwa przekierowanie, formularz nie miga
 
   return (
     <div className="lg">

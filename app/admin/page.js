@@ -10,15 +10,30 @@ import './admin.css';
 import { usePresence } from '../../lib/usePresence';
 import { AdminTabs, DaySwitch } from '../../components/AdminSwitches';
 import { useKeyboardAware } from '../../lib/useKeyboardAware';
-import { billing, isEnded, money } from '../../lib/schedule';
+import { billing, isEnded, money, signupState, pickForDay } from '../../lib/schedule';
 
 const WARSAW = 'Europe/Warsaw';
 const RESERVE = 5;
 
+// Data terminu (Warszawa) + godzina HH:MM czasu warszawskiego → ISO (z uwzględnieniem czasu letniego).
+function warsawIso(dayIso, hhmm) {
+  const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: WARSAW, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(dayIso)).split('-').map(Number);
+  const [h, min] = hhmm.split(':').map(Number);
+  const offsetAt = (ms) => {
+    const t = new Intl.DateTimeFormat('en-US', { timeZone: WARSAW, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(ms));
+    const g = (type) => Number(t.find((x) => x.type === type).value);
+    return Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute')) - ms;
+  };
+  const guess = Date.UTC(y, m - 1, d, h, min);
+  let ms = guess - offsetAt(guess);
+  ms = guess - offsetAt(ms);
+  return new Date(ms).toISOString();
+}
+
 function parts(iso) {
   const d = new Date(iso);
   const f = (opts) => new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, ...opts }).format(d);
-  return { weekday: f({ weekday: 'long' }), date: f({ day: 'numeric', month: 'long' }) };
+  return { weekday: f({ weekday: 'long' }), date: f({ day: 'numeric', month: 'long' }), time: f({ hour: '2-digit', minute: '2-digit' }), end: new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, hour: '2-digit', minute: '2-digit' }).format(new Date(d.getTime() + 90 * 60000)) };
 }
 
 function weekdayKey(iso) {
@@ -59,7 +74,7 @@ function whenLeft(iso) {
 /* Kwoty liczy billing() z lib/schedule.js: obecni dzielą koszt między siebie,
    nieobecny ma zaległość koszt / liczba osób na liście głównej, rezerwa nie płaci. */
 
-const SESSION_FIELDS = 'id, starts_at, signup_opens_at, status, max_spots, cost, location, note, cancel_reason';
+const SESSION_FIELDS = 'id, starts_at, signup_opens_at, signup_closes_at, status, max_spots, cost, location, note, cancel_reason';
 
 /* ---------- dane listy graczy jednego treningu ---------- */
 
@@ -141,9 +156,16 @@ function useRoster(item) {
 
 /* ---------- karta treningu (nagłówek, notatka, koszt, podsumowanie) ---------- */
 
+// Ten sam stan co w widoku gracza (signupState w lib/schedule.js), żeby panel nie rozjeżdżał się z listą.
+const STATE_LABEL = { cancelled: 'Odwołany', ended: 'Zakończony', soon: 'Zapisy wkrótce', open: 'Zapisy otwarte', closed: 'Zapisy zamknięte' };
+
 function SessionCard({ item, roster, ended, onChanged }) {
+  const signup = signupState(item);
   const [cost, setCost] = useState(item.cost ?? '');
   const [note, setNote] = useState(item.note ?? '');
+  const [timeOpen, setTimeOpen] = useState(false);
+  const [tStart, setTStart] = useState('');
+  const [tClose, setTClose] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
@@ -175,6 +197,22 @@ function SessionCard({ item, roster, ended, onChanged }) {
     if (await update({ note: note.trim() || null })) setNoteOpen(false);
   }
 
+  // Godziny tylko tego jednego treningu (wzór w „Zarządzaj treningami” się nie zmienia).
+  function openTimes() {
+    setError('');
+    setTStart(parts(item.starts_at).time);
+    setTClose(item.signup_closes_at ? parts(item.signup_closes_at).time : '19:30');
+    setTimeOpen(true);
+  }
+  async function saveTimes() {
+    if (!tStart || !tClose) { setError('Podaj obie godziny.'); return; }
+    if (tClose >= tStart) { setError('Zamknięcie zapisów musi być przed startem treningu.'); return; }
+    const startsAt = warsawIso(item.starts_at, tStart);
+    const closesAt = warsawIso(item.starts_at, tClose);
+    if (new Date(startsAt) <= new Date()) { setError('Start treningu musi być w przyszłości.'); return; }
+    if (await update({ starts_at: startsAt, signup_closes_at: closesAt })) setTimeOpen(false);
+  }
+
   async function confirmCancel() {
     const text = reason.trim();
     if (text.length < 3) return;
@@ -186,10 +224,24 @@ function SessionCard({ item, roster, ended, onChanged }) {
       <div className="adm-head">
         <div>
           <h1>{p.weekday}</h1>
-          <span className="adm-muted adm-tab">{p.date} · 20:00–21:30{ended ? '' : <> · <span className="adm-nowrap">zamknięcie 19:30</span></>}</span>
+          <span className="adm-muted adm-tab">{p.date} · {timeOpen ? (
+            <span className="adm-times">
+              <input className="adm-input adm-time" type="time" value={tStart} onChange={(e) => setTStart(e.target.value)} aria-label="Start treningu" />
+              <span>zamknięcie</span>
+              <input className="adm-input adm-time" type="time" value={tClose} onChange={(e) => setTClose(e.target.value)} aria-label="Zamknięcie zapisów" />
+              <button type="button" className="adm-chip adm-chip-save" disabled={busy} onClick={saveTimes}><IconCheck />Zapisz</button>
+              <button type="button" className="adm-chip" disabled={busy} onClick={() => setTimeOpen(false)}><IconClose />Anuluj</button>
+            </span>
+          ) : (ended || cancelled ? <>{p.time}–{p.end}</> : (
+            <button type="button" className="adm-timebtn" onClick={openTimes} aria-label="Zmień godziny tego treningu">
+              {p.time}–{p.end} · <span className="adm-nowrap">zamknięcie {item.signup_closes_at ? parts(item.signup_closes_at).time : '19:30'}</span><IconPencil />
+            </button>
+          ))}</span>
         </div>
-        <span className={`adm-pill ${cancelled ? 'is-cancelled' : ended ? 'is-ended' : ''}`}>{cancelled ? 'Odwołany' : ended ? 'Zakończony' : 'Zapisy otwarte'}</span>
+        <span className={`adm-pill ${cancelled ? 'is-cancelled' : ended || signup === 'closed' ? 'is-ended' : ''}`}>{STATE_LABEL[signup]}</span>
       </div>
+
+      {item.note && <p className="adm-note-text adm-info">{item.note}</p>}
 
       {cancelled && (
         <div className="adm-banner">
@@ -202,7 +254,7 @@ function SessionCard({ item, roster, ended, onChanged }) {
         {cancelled
           ? <button className="adm-btn adm-btn-icon" type="button" disabled={busy} onClick={() => update({ status: 'open', cancel_reason: null })}><IconCalendar />Przywróć trening</button>
           : <button className="adm-btn adm-btn-icon" type="button" disabled={busy} onClick={() => setCancelOpen(true)}><IconCalendarX />Odwołaj trening</button>}
-        <button className="adm-btn adm-btn-icon adm-btn-ghost" type="button" disabled={busy} onClick={() => setNoteOpen(true)}><IconNote />{item.note ? 'Edytuj notatkę' : 'Dodaj notatkę'}</button>
+        <button className="adm-btn adm-btn-icon adm-btn-ghost" type="button" disabled={busy} onClick={() => { setNote(item.note ?? ''); setNoteOpen(true); }}><IconNote />{item.note ? 'Edytuj powiadomienie' : 'Dodaj powiadomienie'}</button>
         {error && <div className="adm-msg" role="alert">{error}</div>}
       </div>}
       {ended && error && <div className="adm-msg" role="alert">{error}</div>}
@@ -224,9 +276,9 @@ function SessionCard({ item, roster, ended, onChanged }) {
       {noteShown && createPortal((
         <div className={`adm-overlay ${noteClosing ? 'is-closing' : ''}`} role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setNoteOpen(false); }}>
           <section className="adm-modal" role="dialog" aria-modal="true" aria-labelledby={`note-t-${item.id}`}>
-            <h2 id={`note-t-${item.id}`}>Notatka do treningu</h2>
-            <p className="adm-muted">Notatka pokazuje się graczom na górze karty treningu. Zostaw puste, aby ją usunąć.</p>
-            <textarea className="adm-input" rows={4} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} aria-label="Notatka do treningu" />
+            <h2 id={`note-t-${item.id}`}>Powiadomienie do treningu</h2>
+            <p className="adm-muted">Powiadomienie pokazuje się graczom na górze karty treningu. Zostaw puste, aby je usunąć.</p>
+            <textarea className="adm-input" rows={4} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} aria-label="Powiadomienie do treningu" />
             <div className="adm-end">
               <button className="adm-btn adm-btn-back" type="button" onClick={() => setNoteOpen(false)}>Wróć</button>
               <button className="adm-btn adm-btn-save" type="button" disabled={busy} onClick={saveNote}>Zapisz</button>
@@ -990,8 +1042,12 @@ export default function AdminPage() {
     return () => clearInterval(timer);
   }, []);
 
-  // Najbliższe treningi: dwa najbliższe, które się jeszcze nie skończyły (trwający też).
-  const nearest = useMemo(() => recent.filter((s) => !isEnded(s)).slice(0, 2), [recent, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Aktualny tydzień: poniedziałek i wtorek dokładnie tak jak na stronie głównej gracza (pickForDay w lib/schedule.js).
+  const nearest = useMemo(() => {
+    const now = new Date();
+    const forDay = (key) => pickForDay(recent.filter((s) => weekdayKey(s.starts_at) === key), now)?.item;
+    return [forDay('monday'), forDay('tuesday')];
+  }, [recent, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   // Zakończone treningi (bez odwołanych), od najnowszego.
   const ended = useMemo(() => {
     const all = new Map();
@@ -1008,7 +1064,7 @@ export default function AdminPage() {
   const shownPair = tab === 'ended' ? endedPair : [nearest[0], nearest[1]];
   const capital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const days = shownPair.map((item, i) => {
-    if (!item) return { label: tab === 'ended' ? (i ? 'Nowszy' : 'Starszy') : (i ? 'Kolejny' : 'Najbliższy'), detail: 'brak terminu' };
+    if (!item) return { label: tab === 'ended' ? (i ? 'Nowszy' : 'Starszy') : (i ? 'Wtorek' : 'Poniedziałek'), detail: 'brak terminu' };
     const p = parts(item.starts_at);
     const extra = item.status === 'cancelled' ? 'odwołany' : counts[item.id];
     return { label: capital(p.weekday), detail: [p.date, extra].filter(Boolean).join(' · ') };
@@ -1041,7 +1097,7 @@ export default function AdminPage() {
       {loading ? <p className="adm-muted is-loading">Ładowanie treningów…</p> : (
         <div key={tab} className="tab-in">
           {tab === 'current' && (
-            <TrainingPair items={[nearest[0], nearest[1]]} labels={['najbliższy trening', 'kolejny trening']}
+            <TrainingPair items={[nearest[0], nearest[1]]} labels={['poniedziałek', 'wtorek']}
               empty="Brak terminu. Dodaj go w zakładce „Zarządzaj treningami”." day={day} animate={dayTouched} onChanged={load} onCount={setCount} />
           )}
 

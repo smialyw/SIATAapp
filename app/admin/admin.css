@@ -402,3 +402,11 @@ html.kb-open .mainnav,html.kb-open .adm-dayswitch{visibility:hidden}
   .adm-pager-btn{order:1}
   .adm-pager-btn.is-next{order:3}
 }
+
+/* Karta treningu: powiadomienie i edycja godzin w miejscu */
+.adm-info{margin:0}
+.adm-timebtn{display:inline-flex;align-items:center;gap:6px;padding:4px 0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.adm-timebtn svg{width:14px;height:14px;opacity:.7;flex:0 0 auto}
+@media(hover:hover) and (pointer:fine){.adm-timebtn:hover{color:var(--tx)}.adm-timebtn:hover svg{opacity:1}}
+.adm-times{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.adm-time{width:auto;min-height:36px;padding:4px 8px;font-size:14px}

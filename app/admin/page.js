@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import InviteForm from '../../components/InviteForm';
+import InvitePanel, { useCanInvite } from '../../components/InviteForm';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../../components/Shell';
@@ -1031,6 +1031,8 @@ function GuestsSection() {
 }
 
 function UsersTab({ meId }) {
+  const canInvite = useCanInvite();
+  const [inviteOpen, setInviteOpen] = useState(false);
   const [users, setUsers] = useState(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
@@ -1098,16 +1100,20 @@ function UsersTab({ meId }) {
     && (filter === 'all' || (filter === 'admin' ? u.role === 'admin' : !!u.blocked)));
   const usersFiltered = !!q || filter !== 'all';
 
+  const countText = users ? (usersFiltered ? `znaleziono ${shown.length} z ${users.length}` : `${users.length} ${users.length === 1 ? 'konto' : (users.length % 10 >= 2 && users.length % 10 <= 4 && !(users.length % 100 >= 12 && users.length % 100 <= 14)) ? 'konta' : 'kont'}`) : '';
+
   return (
     <div className="adm-manage">
       <div className="adm-between">
         <div>
           <h1>użytkownicy</h1>
-          <p className="adm-muted">Kliknij wiersz gracza, aby zobaczyć podsumowanie jego obecności i płatności.</p>
+          <p className="adm-muted">Kliknij wiersz gracza, aby zobaczyć podsumowanie jego obecności i płatności.{canInvite && countText ? ` · ${countText}` : ''}</p>
         </div>
-        <span className="adm-muted adm-tab">{users ? (usersFiltered ? `znaleziono ${shown.length} z ${users.length}` : `${users.length} ${users.length === 1 ? 'konto' : (users.length % 10 >= 2 && users.length % 10 <= 4 && !(users.length % 100 >= 12 && users.length % 100 <= 14)) ? 'konta' : 'kont'}`) : ''}</span>
+        {canInvite
+          ? <button type="button" className="adm-btn adm-btn-primary adm-btn-icon adm-head-invite" aria-expanded={inviteOpen} aria-controls="inv-panel" onClick={() => setInviteOpen((o) => !o)}><IconPlus /><span>Zaproś osobę</span></button>
+          : <span className="adm-muted adm-tab">{countText}</span>}
       </div>
-      <InviteForm />
+      {canInvite && <InvitePanel open={inviteOpen} onClose={() => setInviteOpen(false)} />}
       <SearchBar id="users-search" value={query} onChange={(v) => { setQuery(v); setLimit(PAGE); }} placeholder="Szukaj po nicku lub e-mailu"
         filters={[['all', 'Wszyscy'], ['admin', 'Admini'], ['blocked', 'Zablokowani']]} filter={filter} onFilter={(f) => { setFilter(f); setLimit(PAGE); }} />
       {error && <div className="adm-msg" role="alert">{error}</div>}

@@ -101,9 +101,11 @@ function useRoster(item) {
       .order('left_at', { ascending: false });
     const ids = [...new Set([...(data || []), ...(leftData || [])].map((r) => r.user_id).filter(Boolean))];
     let nicks = {};
+    let avatars = {};
     if (ids.length) {
-      const { data: people } = await supabase.from('profiles').select('id, nick').in('id', ids);
+      const { data: people } = await supabase.from('profiles').select('id, nick, avatar_url').in('id', ids);
       nicks = Object.fromEntries((people || []).map((p) => [p.id, p.nick]));
+      avatars = Object.fromEntries((people || []).map((p) => [p.id, p.avatar_url]));
     }
     const active = new Set((data || []).map((r) => r.user_id).filter(Boolean));
     const seen = new Set();
@@ -114,7 +116,7 @@ function useRoster(item) {
       seen.add(key);
       return true;
     });
-    setRows((data || []).map((r) => ({ ...r, name: r.guest_name || nicks[r.user_id] || 'Użytkownik' })));
+    setRows((data || []).map((r) => ({ ...r, name: r.guest_name || nicks[r.user_id] || 'Użytkownik', avatar_url: avatars[r.user_id] || null })));
     setLeft(recent.map((r) => ({ ...r, name: r.guest_name || nicks[r.user_id] || 'Użytkownik' })));
     setError('');
     setLoading(false);
@@ -348,6 +350,7 @@ function PlayerRow({ r, index, roster, ended }) {
   return (
     <div className={`adm-row ${r.absent ? 'is-absent' : ''}`}>
       <span className="adm-num">{index + 1}</span>
+      <span className={`adm-av ${r.avatar_url ? 'has-img' : ''} ${r.guest_name ? 'is-guest' : ''}`} aria-hidden="true">{r.avatar_url ? <img src={r.avatar_url} alt="" width="32" height="32" loading="lazy" referrerPolicy="no-referrer" /> : initialsOf(r.name)}</span>
       <div className="adm-who">
         <div className="adm-name"><span>{r.name}</span>{r.guest_name && <em className="adm-guest">Gość</em>}</div>
         <span className={`adm-amount ${r.paid ? 'is-paid' : ''}`} aria-label={`${r.absent ? 'Nieobecny, zaległość' : 'Kwota'} dla ${r.name}: ${money(amount)}`}>

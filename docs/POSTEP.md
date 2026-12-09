@@ -189,6 +189,11 @@ Zatwierdzone na klikalnym prototypie, wdrożone w gałęzi `claude/admin-przelac
 - Płótno tła ma wysokość „dużego” okna (`100lvh`), więc chowanie paska adresu na telefonie nie zmienia jego rozmiaru podczas przewijania.
 - Jasny motyw: karty bez `backdrop-filter` (rozmycie pod ruchomym tłem liczyło się co klatkę).
 
+## Płynność animacji interfejsu na telefonie (9.12.2026)
+
+- Zdjęte `backdrop-filter` z dolnej nawigacji, pływającego przełącznika dni w panelu admina i teł okien: rozmycie pod ruchomym tłem liczyło się przy każdej klatce. Zamiast tego tła są prawie pełne.
+- Tło animowane stoi ok. 0,9 s po dotknięciu, kliknięciu i klawiszu, czyli na czas animacji zmiany ekranu lub dnia.
+
 ## Wycofane
 
 - **Reakcje emoji** na informacji o treningu: PR #25 zmergowany, cofnięty

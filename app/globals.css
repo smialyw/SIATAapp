@@ -31,7 +31,7 @@
   --cardb:1px solid rgba(22,42,44,.1);
   --cardsh:inset 0 1px 0 0 rgba(254,252,246,.85),0 18px 40px -20px rgba(22,42,44,.14);
   --blur:none; /* rozmycie pod kartami przeliczałoby się przy każdej klatce tła; wygląd prawie ten sam, a GPU oszczędza */
-  --nav:rgba(244,239,230,.75);--navb:rgba(22,42,44,.1);--navblur:blur(12px);
+  --nav:rgba(244,239,230,.75);--navb:rgba(22,42,44,.1);--navblur:none;
   --accent:#5E6C58;--strip:rgba(254,252,246,.75);--btnb:rgba(22,42,44,.15);--paidtx:#5E6C58;
   --track:rgba(22,42,44,.1);--field:rgba(254,252,246,.75);--av:#F4EFE6;--scrim:rgba(254,252,246,.85)
 }
@@ -80,8 +80,8 @@ ul.plain li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;b
 .blocked-card h2{font-size:22px;line-height:28px;font-weight:700}
 /* Nawigacja główna wg Stitch: desktop w nagłówku, telefon na dole ekranu */
 /* Kapsuła: w pełni zaokrąglone końce (wybór 8.12.2026). Wybrana pozycja rozsuwa nazwę, pozostałe to same ikony. Telefon: pływający dok, komputer: nagłówek. */
-.mainnav{position:fixed;z-index:40;left:0;right:0;margin-inline:auto;width:max-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;max-width:calc(100vw - 24px);border-radius:999px;background:rgba(31,55,58,.92);border:1px solid var(--navb);box-shadow:0 14px 30px -14px rgba(0,0,0,.6);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-[data-theme=light] .mainnav{background:rgba(254,252,246,.92);box-shadow:0 14px 30px -16px rgba(22,42,44,.35)}
+.mainnav{position:fixed;z-index:40;left:0;right:0;margin-inline:auto;width:max-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;max-width:calc(100vw - 24px);border-radius:999px;background:rgba(31,55,58,.97);border:1px solid var(--navb);box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
+[data-theme=light] .mainnav{background:rgba(254,252,246,.97);box-shadow:0 14px 30px -16px rgba(22,42,44,.35)}
 .mainnav a{display:flex;align-items:center;justify-content:center;min-width:58px;min-height:48px;padding:8px 12px;border-radius:999px;color:var(--tv);font-size:12px;line-height:16px;font-weight:500;letter-spacing:.1px;text-decoration:none;white-space:nowrap;transition:background-color var(--t-hover),color var(--t-hover),padding 550ms var(--spring)}
 .mainnav a svg{width:20px;height:20px;flex:0 0 auto;transition:transform 350ms var(--spring)}
 .mainnav a:active svg{transform:scale(.84)}

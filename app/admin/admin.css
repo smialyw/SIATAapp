@@ -410,3 +410,18 @@ html.kb-open .mainnav,html.kb-open .adm-dayswitch{visibility:hidden}
 @media(hover:hover) and (pointer:fine){.adm-timebtn:hover{color:var(--tx)}.adm-timebtn:hover svg{opacity:1}}
 .adm-times{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
 .adm-time{width:auto;min-height:36px;padding:4px 8px;font-size:14px}
+
+/* Użytkownicy i goście: „Wczytaj więcej” i notatka o gościu */
+.adm-more{align-self:center;margin-top:12px;gap:6px}
+.adm-guests{margin-top:32px}
+.vc-item{border-top:1px solid var(--cb)}
+.vc-item:first-child{border-top:0}
+.vc-head{width:100%;display:flex;align-items:center;gap:12px;padding:12px 16px;text-align:left;min-height:56px;color:inherit}
+.vc-head .adm-who{flex:1;min-width:0}
+.vc-flag{flex:0 0 auto;font-size:11px;line-height:14px;color:var(--tv);opacity:.8;padding:4px 8px;border-radius:var(--r-sm);border:1px dashed var(--cb);white-space:nowrap}
+.vc-flag.has{opacity:1;border-style:solid;color:var(--tx);background:var(--chip)}
+.vc-chev{flex:0 0 auto;display:grid;place-items:center;transition:transform var(--t-state)}
+.vc-head[aria-expanded=true] .vc-chev{transform:rotate(180deg)}
+.vc-body{padding:0 16px 14px;display:flex;flex-direction:column;gap:8px}
+@media(hover:hover) and (pointer:fine){.vc-head:hover .adm-name{text-decoration:underline;text-underline-offset:3px}}
+@media(prefers-reduced-motion:reduce){.vc-chev{transition:none}}

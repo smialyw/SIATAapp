@@ -12,6 +12,7 @@ import { usePresence } from '../../lib/usePresence';
 import { AdminTabs, DaySwitch } from '../../components/AdminSwitches';
 import { useKeyboardAware } from '../../lib/useKeyboardAware';
 import { billing, isEnded, money, signupState, pickForDay } from '../../lib/schedule';
+import Countdown from '../../components/Countdown';
 
 const WARSAW = 'Europe/Warsaw';
 const RESERVE = 5;
@@ -287,6 +288,13 @@ function SessionCard({ item, roster, ended, onChanged }) {
           </div>
         )}
       </div>
+
+      {signup === 'soon' && (
+        <div className="adm-countdown" role="timer" aria-live="off">
+          <span>zapisy ruszają za <Countdown to={item.signup_opens_at} onDone={onChanged} /></span>
+          <IconClock />
+        </div>
+      )}
 
       {noteShown && createPortal((
         <div className={`adm-overlay ${noteClosing ? 'is-closing' : ''}`} role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setNoteOpen(false); }}>
@@ -1158,7 +1166,7 @@ function UsersTab({ meId }) {
 
 const TAB_ICON = { current: <IconCalendar />, manage: <IconPlus />, ended: <IconHistory />, users: <IconUsers /> };
 const TABS = [
-  ['current', 'Aktualny tydzień'],
+  ['current', 'Najbliższe treningi'],
   ['manage', 'Zarządzaj treningami'],
   ['ended', 'Zakończone treningi'],
   ['users', 'Użytkownicy'],
@@ -1210,10 +1218,14 @@ export default function AdminPage() {
     return () => clearInterval(timer);
   }, []);
 
-  // Aktualny tydzień: poniedziałek i wtorek dokładnie tak jak na stronie głównej gracza (pickForDay w lib/schedule.js).
+  // Najbliższe treningi: dla każdego dnia najbliższy trening, który jeszcze się nie skończył (także gdy zapisy dopiero ruszą,
+  // wtedy karta pokazuje odliczanie). Gdy nie ma żadnego nadchodzącego, zostaje ostatni zakończony (pickForDay w lib/schedule.js).
   const nearest = useMemo(() => {
     const now = new Date();
-    const forDay = (key) => pickForDay(recent.filter((s) => weekdayKey(s.starts_at) === key), now)?.item;
+    const forDay = (key) => {
+      const list = recent.filter((s) => weekdayKey(s.starts_at) === key);
+      return list.find((s) => !isEnded(s, now)) || pickForDay(list, now)?.item;
+    };
     return [forDay('monday'), forDay('tuesday')];
   }, [recent, tick]); // eslint-disable-line react-hooks/exhaustive-deps
   // Zakończone treningi (bez odwołanych), od najnowszego.

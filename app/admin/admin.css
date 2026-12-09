@@ -481,3 +481,8 @@ html.kb-open .mainnav,html.kb-open .adm-dayswitch{visibility:hidden}
 @keyframes inv-rot{to{transform:rotate(360deg)}}
 @media(min-width:560px){.inv-actions .adm-btn{width:auto}}
 @media(prefers-reduced-motion:reduce){.inv-wrap,.inv-res,.inv-linkbox{transition:none;animation:none}.inv-spin{animation:none}}
+
+/* Odliczanie do otwarcia zapisów na karcie najbliższego treningu */
+.adm-countdown{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:var(--r-xl);background:var(--sec);color:var(--onsec);font-size:13px;line-height:18px;font-weight:600}
+.adm-countdown .num{font-weight:700;letter-spacing:.02em}
+.adm-countdown svg{flex:0 0 auto;width:20px;height:20px;opacity:.85}

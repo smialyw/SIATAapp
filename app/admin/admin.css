@@ -448,3 +448,10 @@ html.kb-open .mainnav,html.kb-open .adm-dayswitch{visibility:hidden}
 .adm-filter[aria-pressed=true]{background:var(--sec);color:var(--onsec);border-color:transparent}
 @media(hover:hover) and (pointer:fine){.adm-filter:not([aria-pressed=true]):hover{color:var(--tx);border-color:color-mix(in srgb,var(--tx) 40%,transparent)}}
 .adm-empty{padding:20px 16px;text-align:center}
+
+/* Zaproszenia (układ roboczy, do przeprojektowania) */
+.adm-invite { display: grid; gap: 10px; }
+.adm-invite-form { display: grid; gap: 8px; max-width: 420px; }
+.adm-invite-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.adm-invite-link { display: flex; gap: 8px; align-items: center; }
+.adm-invite-link input { flex: 1; min-width: 0; }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import InviteForm from '../../components/InviteForm';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../../components/Shell';
@@ -1106,6 +1107,7 @@ function UsersTab({ meId }) {
         </div>
         <span className="adm-muted adm-tab">{users ? (usersFiltered ? `znaleziono ${shown.length} z ${users.length}` : `${users.length} ${users.length === 1 ? 'konto' : (users.length % 10 >= 2 && users.length % 10 <= 4 && !(users.length % 100 >= 12 && users.length % 100 <= 14)) ? 'konta' : 'kont'}`) : ''}</span>
       </div>
+      <InviteForm />
       <SearchBar id="users-search" value={query} onChange={(v) => { setQuery(v); setLimit(PAGE); }} placeholder="Szukaj po nicku lub e-mailu"
         filters={[['all', 'Wszyscy'], ['admin', 'Admini'], ['blocked', 'Zablokowani']]} filter={filter} onFilter={(f) => { setFilter(f); setLimit(PAGE); }} />
       {error && <div className="adm-msg" role="alert">{error}</div>}

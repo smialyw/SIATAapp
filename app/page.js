@@ -206,6 +206,18 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
 /* Otwieranie okna gracza z dowolnej listy bez przekazywania przez kolejne komponenty. */
 const OpenPlayer = createContext(() => {});
 
+/* Stan okna trzyma osobny komponent: dzieci (cała strona) są tym samym elementem,
+   więc otwarcie i zamknięcie okna nie renderuje od nowa list z zapisami. */
+function PlayerHost({ children }) {
+  const [player, setPlayer] = useState(null);
+  return (
+    <OpenPlayer.Provider value={setPlayer}>
+      {children}
+      {player && <PlayerModal player={player} onClosed={() => setPlayer(null)} />}
+    </OpenPlayer.Provider>
+  );
+}
+
 function SignupRow({ signup, index, mine, reserve = false }) {
   const name = signup.guest_name || signup.profile?.nick || (signup.user_id ? 'Użytkownik' : 'Gość');
   const openPlayer = useContext(OpenPlayer);
@@ -242,7 +254,6 @@ export default function Home() {
   const [busy, setBusy] = useState({});
   const [feedback, setFeedback] = useState({});
   const [leaving, setLeaving] = useState(null);
-  const [player, setPlayer] = useState(null);
   const feedbackTimers = useRef({});
   const dayRef = useIndicator(`${selectedDay}|${session ? 1 : 0}`);
   const [leavingShown, leavingClosing] = usePresence(leaving);
@@ -407,7 +418,7 @@ export default function Home() {
   );
 
   return (
-    <OpenPlayer.Provider value={setPlayer}>
+    <PlayerHost>
     <section className="training-page" aria-label={`Treningi${profile?.nick ? ` — ${profile.nick}` : ''}`}>
       <div className="training-toolbar">
         <div ref={dayRef} className="day-switcher" role="tablist" aria-label="Wybierz dzień treningu">
@@ -457,8 +468,7 @@ export default function Home() {
           </div>
         );
       })()}
-      {player && <PlayerModal player={player} onClosed={() => setPlayer(null)} />}
     </section>
-    </OpenPlayer.Provider>
+    </PlayerHost>
   );
 }

@@ -1,0 +1,82 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+
+// Ukryty panel pomiarowy (adres z ?diag): liczba klatek na sekundę i najgorsza klatka
+// w ostatnich 5 s oraz przełączniki, które po kolei wyłączają podejrzane efekty.
+// Dzięki temu na prawdziwym telefonie widać, co szarpie, bez zgadywania.
+export const DIAG_KEY = 'siata-diag';
+
+const TOGGLES = [
+  ['bg', 'Tło (gradient)', '#bg{display:none!important}'],
+  ['grain', 'Ziarno', '#grain{display:none!important}'],
+  ['anim', 'Animacje wejścia', '*:not([data-diag] *){animation:none!important}'],
+  ['trans', 'Przejścia i hovery', '*:not([data-diag] *){transition:none!important}'],
+  ['dock', 'Animacja dolnego menu', '.mainnav a,.nav-label,.nav-label>span,.mainnav svg{transition:none!important}'],
+  ['shadow', 'Cienie', '*:not([data-diag] *){box-shadow:none!important}'],
+];
+
+export default function Diag({ onClose }) {
+  const [off, setOff] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem(`${DIAG_KEY}-off`) || '[]'); } catch { return []; }
+  });
+  const [stats, setStats] = useState({ fps: 0, worst: 0, slow: 0 });
+  const [open, setOpen] = useState(true);
+  const frames = useRef([]);
+
+  useEffect(() => {
+    let raf;
+    let last = performance.now();
+    let shownAt = last;
+    const tick = (now) => {
+      raf = requestAnimationFrame(tick);
+      const dt = now - last;
+      last = now;
+      if (dt < 1000) frames.current.push([now, dt]);
+      const from = now - 5000;
+      while (frames.current.length && frames.current[0][0] < from) frames.current.shift();
+      if (now - shownAt >= 500) {
+        shownAt = now;
+        const list = frames.current;
+        const lastSec = list.filter(([t]) => t > now - 1000);
+        setStats({
+          fps: lastSec.length,
+          worst: Math.round(Math.max(0, ...list.map(([, d]) => d))),
+          slow: list.filter(([, d]) => d > 33).length,
+        });
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const toggle = (key) => {
+    const next = off.includes(key) ? off.filter((k) => k !== key) : [...off, key];
+    setOff(next);
+    try { sessionStorage.setItem(`${DIAG_KEY}-off`, JSON.stringify(next)); } catch {}
+  };
+  const css = TOGGLES.filter(([key]) => off.includes(key)).map(([, , rule]) => rule).join('\n');
+
+  return (
+    <>
+      <style>{css}</style>
+      <aside data-diag style={{ position: 'fixed', top: 'calc(env(safe-area-inset-top, 0px) + 8px)', left: 8, zIndex: 99999, width: open ? 250 : 'auto', padding: 10, borderRadius: 12, background: 'rgba(8,16,17,.92)', color: '#FEFCF6', fontSize: 12, lineHeight: '16px', boxShadow: '0 6px 20px rgba(0,0,0,.4)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+          <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{stats.fps} kl./s · najgorsza {stats.worst} ms · wolne {stats.slow}</strong>
+          <button type="button" onClick={() => setOpen(!open)} style={{ minWidth: 44, minHeight: 32, color: 'inherit', textDecoration: 'underline' }}>{open ? 'zwiń' : 'więcej'}</button>
+        </div>
+        {open && (
+          <>
+            <p style={{ margin: '6px 0 8px', opacity: .75 }}>Zaznacz, co wyłączyć, i sprawdź, czy płynniej. Okno 5 s, „wolne” = klatki dłuższe niż 33 ms. Ekran {Math.round(innerWidth)}×{Math.round(innerHeight)} @{devicePixelRatio}x.</p>
+            {TOGGLES.map(([key, label]) => (
+              <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 36 }}>
+                <input type="checkbox" checked={off.includes(key)} onChange={() => toggle(key)} style={{ width: 20, height: 20 }} />
+                wyłącz: {label}
+              </label>
+            ))}
+            <button type="button" onClick={onClose} style={{ marginTop: 6, minHeight: 36, color: 'inherit', textDecoration: 'underline' }}>zamknij panel</button>
+          </>
+        )}
+      </aside>
+    </>
+  );
+}

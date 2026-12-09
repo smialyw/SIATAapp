@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { IconCalendar, IconUser, IconShield, IconCrown } from './Icons';
 import { supabase } from '../lib/supabase';
 import Background from './Background';
+import Diag, { DIAG_KEY } from './Diag';
 
 const Ctx = createContext({ session: undefined, profile: null, reloadProfile: () => {} });
 export const useAuth = () => useContext(Ctx);
@@ -34,6 +35,13 @@ export default function Shell({ children }) {
 
   useEffect(() => { reloadProfile(); }, [reloadProfile]);
 
+  // Panel pomiarowy płynności: włącza go ?diag w adresie, zostaje do końca karty.
+  const [diag, setDiag] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has('diag')) sessionStorage.setItem(DIAG_KEY, '1');
+    setDiag(sessionStorage.getItem(DIAG_KEY) === '1');
+  }, []);
+
   // Zapamiętany motyw (jasny/ciemny)
   useEffect(() => {
     const t = localStorage.getItem('siata-theme');
@@ -47,6 +55,7 @@ export default function Shell({ children }) {
     <Ctx.Provider value={{ session, profile, reloadProfile }}>
       <Background />
       <div id="grain" aria-hidden="true" />
+      {diag && <Diag onClose={() => { sessionStorage.removeItem(DIAG_KEY); setDiag(false); }} />}
       <div className="wrap">
         <header className="top">
           <Link href="/" className="logo">SIATA</Link>

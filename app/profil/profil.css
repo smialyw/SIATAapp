@@ -106,9 +106,20 @@
 .pt-label{color:var(--tv);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px}
 .pt-empty{padding:12px 0;color:var(--tv);font-size:12px;line-height:16px}
 .pt-more{align-self:center;min-height:44px;padding:8px 16px;color:var(--tx);font-size:12px;line-height:16px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.pt-due{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding:12px 0 16px;border-bottom:1px solid var(--line)}
-.pt-due-sum,.pt-blik{display:flex;flex-direction:column;gap:4px;min-width:0}
-.pt-due-sum strong{font-family:var(--f-unb),sans-serif;font-size:28px;line-height:32px;font-weight:700;letter-spacing:-.5px}
+/* Rozliczenie na górze historii: cicha linijka, gdy wszystko opłacone, jasny panel z BLIK-iem, gdy jest dług */
+.pt-right{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pt-amt{font-size:14px;line-height:18px;font-weight:600}
+.pt-quiet{display:inline-flex;align-items:center;gap:4px;color:var(--tv);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px}
+.pt-clear{display:flex;align-items:center;gap:12px;padding:14px 0 16px;border-bottom:1px solid var(--line)}
+.pt-clear-mark{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;border-radius:9999px;background:var(--pr);color:var(--onpr)}
+.pt-clear>span:last-child{display:flex;flex-direction:column;gap:2px}
+.pt-clear strong{font-size:14px;line-height:20px;font-weight:600}
+.pt-clear small{color:var(--tv);font-size:12px;line-height:16px}
+.pt-owe{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:8px 0 4px;padding:16px;border-radius:var(--r-lg);background:var(--sec);color:var(--onsec)}
+.pt-owe .pt-label,.pt-owe .pt-sub{color:inherit;opacity:.8}
+.pt-owe-sum,.pt-owe-blik{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pt-owe-sum strong{font-family:var(--f-unb),sans-serif;font-size:32px;line-height:36px;font-weight:700;letter-spacing:-.8px}
+.pt-owe .pt-copy{background:transparent;border-color:color-mix(in srgb,var(--onsec) 35%,transparent);color:var(--onsec)}
 .pt-blik-row{display:inline-flex;align-items:center;gap:8px}
 .pt-blik-num{font-size:16px;line-height:22px;font-weight:600}
 .pt-copy{position:relative;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--cb);color:var(--tx);transition:transform var(--t-state)}
@@ -116,7 +127,7 @@
 .pt-copy:active{transform:scale(.94)}
 .pt-toast{margin-top:8px;padding:8px 12px;border-radius:var(--r-md);background:var(--sec);color:var(--onsec);font-size:12px;line-height:16px;animation:fade-in var(--t-enter)}
 .pt-toast.is-closing{animation:fade-out var(--t-exit) forwards}
-@media(min-width:900px){.pt-card{padding:8px 24px}.pt-due-sum strong{font-size:40px;line-height:46px;letter-spacing:-1px}}
+@media(min-width:900px){.pt-card{padding:8px 24px}.pt-owe-sum strong{font-size:40px;line-height:46px;letter-spacing:-1px}}
 /* Skład zakończonego treningu: kolumny o ograniczonej szerokości, nazwa do lewej,
    plakietki do prawej (równo pod sobą); numeracja z góry na dół jak na liście głównej */
 .pt-players ol{grid-template-columns:repeat(2,minmax(0,200px));grid-auto-flow:column;grid-template-rows:repeat(var(--rows,1),auto);column-gap:24px}

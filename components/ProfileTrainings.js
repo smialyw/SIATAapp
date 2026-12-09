@@ -21,18 +21,29 @@ function CopyIcon() {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></svg>;
 }
 
+function Check() {
+  return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12 5 5L20 7" /></svg>;
+}
+
+// Wiersz historii: jeden trening, jedna data. Po prawej kwota i status płatności
+// (zapłacone ścicha do tekstu z ptaszkiem, kolor ma tylko dług) albo „rezerwa”, gdy nie było płatności.
 function EndedItem({ t, userId }) {
-  const status = t.status === 'cancelled' ? 'odwołany'
-    : !t.onMain ? `rezerwa #${t.position}`
-    : t.me?.absent ? 'nieobecny' : 'obecny';
+  const absent = t.onMain && t.me?.absent;
   return (
     <details className="pt-item pt-ended">
       <summary onClick={closeDetailsSmoothly}>
         <span className="pt-main">
           <span className="pt-title">{dateLine(t.starts_at)}</span>
-          <span className="pt-sub num">{time(t.starts_at)}{t.location ? ` · ${t.location}` : ''} · {t.main.length}/{t.max_spots ?? 12}</span>
+          <span className="pt-sub num">{time(t.starts_at)}{t.location ? ` · ${t.location}` : ''} · {t.main.length}/{t.max_spots ?? 12}{absent ? ' · nieobecny' : ''}</span>
         </span>
-        <span className={`pt-tag ${status === 'obecny' ? 'is-on' : ''}`}>{status}</span>
+        {t.onMain ? (
+          <span className="pt-right">
+            <span className="num pt-amt">{money(t.amount)}</span>
+            {t.me?.paid
+              ? <span className="pt-quiet"><Check />zapłacone</span>
+              : <span className="pt-tag is-due">niezapłacone</span>}
+          </span>
+        ) : <span className="pt-tag">{`rezerwa #${t.position}`}</span>}
         <span className="pt-chev"><Chevron /></span>
       </summary>
       <div className="pt-players">
@@ -111,7 +122,9 @@ export default function ProfileTrainings({ userId, data }) {
   const upcoming = (items || []).filter((t) => !isEnded(t, now));
   const ended = (items || []).filter((t) => isEnded(t, now) && t.status !== 'cancelled').reverse();
   const payments = ended.filter((t) => t.onMain);
-  const due = payments.filter((t) => !t.me?.paid).reduce((sum, t) => sum + t.amount, 0);
+  const owed = payments.filter((t) => !t.me?.paid);
+  const due = owed.reduce((sum, t) => sum + t.amount, 0);
+  const unpaid = owed.length;
 
   return (
     <>
@@ -136,48 +149,38 @@ export default function ProfileTrainings({ userId, data }) {
       </div>
 
       <div className="profil-group">
-        <h2>zakończone treningi</h2>
+        <h2>historia gier i płatności</h2>
         <div className="profil-card pt-card">
-          {items && !ended.length && !error && <p className="pt-empty">Nie masz jeszcze zakończonych treningów.</p>}
           {!items && <p className="pt-empty is-loading">Ładowanie…</p>}
+          {error && <p className="pt-empty" role="alert">{error}</p>}
+          {items && !error && due > 0 && (
+            <div className="pt-owe">
+              <div className="pt-owe-sum">
+                <span className="pt-label">do zapłaty · {unpaid} {plural(unpaid, 'trening', 'treningi', 'treningów')}</span>
+                <strong className="num">{money(due)}</strong>
+              </div>
+              <div className="pt-owe-blik">
+                <span className="pt-label">BLIK na telefon</span>
+                {blik ? (
+                  <span className="pt-blik-row">
+                    <span className="num pt-blik-num">{blik}</span>
+                    <button type="button" className="pt-copy" onClick={copy} aria-label={`Kopiuj numer do BLIK ${blik}`} title="Kopiuj numer"><CopyIcon /></button>
+                  </span>
+                ) : <span className="pt-sub">{blik === null ? 'Ładowanie…' : 'Administrator nie podał jeszcze numeru.'}</span>}
+              </div>
+            </div>
+          )}
+          {items && !error && due === 0 && payments.length > 0 && (
+            <div className="pt-clear">
+              <span className="pt-clear-mark"><Check /></span>
+              <span><strong>Wszystko opłacone</strong><small>Nic nie czeka na zapłatę.</small></span>
+            </div>
+          )}
+          {copiedShown && <div className={`pt-toast ${copiedClosing ? 'is-closing' : ''}`} role="status">{copiedShown}</div>}
+          {items && !ended.length && !error && <p className="pt-empty">Nie masz jeszcze zakończonych treningów. Rozliczenia pojawią się po pierwszym treningu z listy głównej.</p>}
           {ended.slice(0, shown).map((t) => <EndedItem key={t.id} t={t} userId={userId} />)}
           {ended.length > shown && (
             <button type="button" className="pt-more" onClick={() => setShown((n) => n + PAGE)}>pokaż więcej ({ended.length - shown})</button>
-          )}
-        </div>
-      </div>
-
-      <div className="profil-group">
-        <h2>moje płatności</h2>
-        <div className="profil-card pt-card">
-          <div className="pt-due">
-            <div className="pt-due-sum">
-              <span className="pt-label">do zapłaty</span>
-              <strong className="num">{money(due)}</strong>
-            </div>
-            <div className="pt-blik">
-              <span className="pt-label">BLIK na telefon</span>
-              {blik ? (
-                <span className="pt-blik-row">
-                  <span className="num pt-blik-num">{blik}</span>
-                  <button type="button" className="pt-copy" onClick={copy} aria-label={`Kopiuj numer do BLIK ${blik}`} title="Kopiuj numer"><CopyIcon /></button>
-                </span>
-              ) : <span className="pt-sub">{blik === null ? 'Ładowanie…' : 'Administrator nie podał jeszcze numeru.'}</span>}
-            </div>
-          </div>
-          {copiedShown && <div className={`pt-toast ${copiedClosing ? 'is-closing' : ''}`} role="status">{copiedShown}</div>}
-          {items && !payments.length && !error && <p className="pt-empty">Brak rozliczeń. Pojawią się po pierwszym treningu z listy głównej.</p>}
-          {payments.slice(0, shown).map((t) => (
-            <div key={t.id} className="pt-item pt-row">
-              <span className="pt-main">
-                <span className="pt-title">{shortDate(t.starts_at)} · {fmt(t.starts_at, { weekday: 'long' })}</span>
-                <span className="pt-sub num">{money(t.amount)}{t.me?.absent ? ' · zaległość za nieobecność' : ''}</span>
-              </span>
-              <span className={`pt-tag ${t.me?.paid ? 'is-on' : 'is-due'}`}>{t.me?.paid ? 'zapłacone' : 'niezapłacone'}</span>
-            </div>
-          ))}
-          {payments.length > shown && (
-            <button type="button" className="pt-more" onClick={() => setShown((n) => n + PAGE)}>pokaż więcej ({payments.length - shown})</button>
           )}
         </div>
       </div>

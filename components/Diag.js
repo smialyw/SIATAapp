@@ -21,6 +21,7 @@ export default function Diag({ onClose }) {
   });
   const [stats, setStats] = useState({ fps: 0, worst: 0, slow: 0 });
   const [open, setOpen] = useState(true);
+  const [long, setLong] = useState([]);
   const frames = useRef([]);
 
   useEffect(() => {
@@ -46,7 +47,23 @@ export default function Diag({ onClose }) {
       }
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    // Chrome: długie klatki z rozbiciem na skrypty, styl+układ i resztę (malowanie, GPU).
+    let observer;
+    try {
+      observer = new PerformanceObserver((list) => {
+        const rows = list.getEntries().map((e) => {
+          const scripts = Math.round(e.scripts.reduce((n, x) => n + x.duration, 0));
+          const layout = e.styleAndLayoutStart ? Math.round(e.startTime + e.duration - e.styleAndLayoutStart) : 0;
+          const top = [...e.scripts].sort((a, b) => b.duration - a.duration)[0];
+          const who = top ? (top.sourceFunctionName || top.invoker || '').slice(0, 28) : '';
+          const total = Math.round(e.duration);
+          return `${total} ms = skrypty ${scripts} + styl/układ ${layout} + reszta ${Math.max(0, total - scripts - layout)}${who ? ` (${who})` : ''}`;
+        });
+        setLong((old) => [...rows.reverse(), ...old].slice(0, 5));
+      });
+      observer.observe({ type: 'long-animation-frame', buffered: false });
+    } catch { /* Safari i starsze przeglądarki nie mają tego API */ }
+    return () => { cancelAnimationFrame(raf); observer?.disconnect(); };
   }, []);
 
   const toggle = (key) => {
@@ -73,6 +90,8 @@ export default function Diag({ onClose }) {
                 wyłącz: {label}
               </label>
             ))}
+            <p style={{ margin: '8px 0 2px', opacity: .75 }}>Najdłuższe klatki (Chrome):</p>
+            {long.length ? long.map((row, i) => <div key={i} style={{ fontSize: 11, lineHeight: '14px', fontVariantNumeric: 'tabular-nums' }}>{row}</div>) : <div style={{ opacity: .6 }}>brak (albo przeglądarka tego nie wspiera)</div>}
             <button type="button" onClick={onClose} style={{ marginTop: 6, minHeight: 36, color: 'inherit', textDecoration: 'underline' }}>zamknij panel</button>
           </>
         )}

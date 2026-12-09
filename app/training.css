@@ -229,7 +229,6 @@
 .player-who{display:flex;align-items:center;gap:16px;padding-right:48px}
 .player-face{width:64px;height:64px;flex:0 0 64px;display:grid;place-items:center;overflow:hidden;border-radius:9999px;background:var(--off);color:var(--tx);font-family:var(--f-unb),sans-serif;font-size:20px;font-weight:600}
 .player-face img{width:100%;height:100%;object-fit:cover;display:block}
-.player-face.is-flying{position:fixed;z-index:61;pointer-events:none;transform-origin:0 0;background:var(--sheet)}
 .player-name{min-width:0}
 .player-name h2{font-size:20px;line-height:26px;font-weight:700;letter-spacing:-.25px;overflow-wrap:anywhere}
 .player-name p{margin-top:4px;color:var(--tv);font-size:12px;line-height:16px;min-height:16px}
@@ -245,7 +244,8 @@
 .player-grid em,.player-grid time{color:var(--tv);font-style:normal;font-size:11px;line-height:14px}
 .player-grid em{grid-column:1}
 .player-grid time{grid-row:3;white-space:nowrap}
-.player-cell{height:100%;border-radius:var(--r);background:var(--off);animation:cell-in 360ms cubic-bezier(.2,0,0,1) backwards;animation-delay:var(--d)}
+.player-cell{height:100%;border-radius:var(--r);background:var(--off)}
+.player-cell.is-in{animation:cell-in 360ms cubic-bezier(.2,0,0,1) backwards;animation-delay:var(--d)}
 .player-cell.is-played{background:var(--pr)}
 .player-cell.is-streak{background:var(--sec)}
 .player-cell.is-before{background:none;border:1px dashed var(--line)}

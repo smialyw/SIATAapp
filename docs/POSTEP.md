@@ -179,7 +179,7 @@ Zatwierdzone na klikalnym prototypie, wdrożone w gałęzi `claude/admin-przelac
 
 ## Okno gracza (8.12.2026)
 
-- Wiersz na liście treningu otwiera okno gracza (wariant B z prototypu): awatar przelatuje z listy, trzy statystyki, 8 tygodni pon./wt. (ADR 0017).
+- Wiersz na liście treningu otwiera okno gracza (wariant B z prototypu): trzy statystyki, 8 tygodni pon./wt. (ADR 0017).
 - Plakietka „Gość” nie jest już przyciskiem; „dodany przez” jest w oknie.
 - Dane gracza i statystyki są wspólne dla profilu i okna (`lib/trainings.js`).
 

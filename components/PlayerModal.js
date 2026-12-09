@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '../lib/supabase';
 import { WARSAW, money, recentWeeks } from '../lib/schedule';
@@ -11,42 +11,32 @@ const hidden = () => (wide() ? { transform: 'translateY(16px) scale(.96)', opaci
 const SHOWN = { transform: 'none', opacity: 1 };
 const shortDate = (key) => new Intl.DateTimeFormat('pl-PL', { timeZone: 'UTC', day: 'numeric', month: '2-digit' }).format(new Date(`${key}T00:00:00Z`));
 
-/* Awatar „przelatuje” między wierszem listy a oknem: leci kopia, oryginał czeka ukryty. */
-function fly(face, from, to, ms, easing) {
-  const copy = face.cloneNode(true);
-  copy.classList.add('is-flying');
-  Object.assign(copy.style, { visibility: 'visible', left: `${to.left}px`, top: `${to.top}px` });
-  face.closest('.player-layer').appendChild(copy);
-  const size = face.offsetWidth; // kopia ma rozmiar awatara w oknie, skala liczona względem niego
-  copy.style.width = copy.style.height = `${size}px`;
-  const start = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / size})`;
-  const end = `scale(${to.width / size})`;
-  const animation = copy.animate([{ transform: start }, { transform: end }], { duration: ms, easing, fill: 'both' });
-  return { copy, animation };
-}
-
+// Licznik zapisuje tekst bezpośrednio w węźle: bez renderu Reacta w każdej klatce.
 function CountUp({ value }) {
-  const [shown, setShown] = useState(0);
+  const node = useRef(null);
   useEffect(() => {
-    if (still()) { setShown(value); return undefined; }
+    const el = node.current;
+    if (!el) return undefined;
+    if (still()) { el.textContent = value; return undefined; }
     let frame;
     const start = performance.now();
     const step = (t) => {
       const k = Math.min(1, (t - start) / 500);
-      setShown(Math.round(value * (1 - (1 - k) ** 3)));
+      el.textContent = Math.round(value * (1 - (1 - k) ** 3));
       if (k < 1) frame = requestAnimationFrame(step);
     };
+    el.textContent = 0;
     frame = requestAnimationFrame(step);
-    const done = setTimeout(() => setShown(value), 700); // karta w tle nie dostaje klatek
+    const done = setTimeout(() => { el.textContent = value; }, 700); // karta w tle nie dostaje klatek
     return () => { cancelAnimationFrame(frame); clearTimeout(done); };
   }, [value]);
-  return shown;
+  return <span ref={node}>0</span>;
 }
 
 function Stats({ userId }) {
-  const data = useMyTrainings(userId);
-  const { ready, played, spent, streak } = playerStats(data);
-  const weeks = recentWeeks(data.calendar, data.items || []);
+  const data = useMyTrainings(userId, 420); // wynik dopiero po animacji wejścia okna
+  const { ready, played, spent, streak } = useMemo(() => playerStats(data), [data]);
+  const weeks = useMemo(() => recentWeeks(data.calendar, data.items || []), [data]);
   const total = weeks.reduce((n, w) => n + w.days.filter(Boolean).length, 0);
   if (data.error) return <p className="player-empty" role="alert">Nie udało się pobrać statystyk. Zamknij okno i spróbuj ponownie.</p>;
   return (
@@ -71,8 +61,8 @@ function Stats({ userId }) {
           <em style={{ gridRow: 1 }}>pon</em>
           <em style={{ gridRow: 2 }}>wt</em>
           {weeks.map((week, i) => week.days.map((on, day) => (
-            <span key={`${week.key}-${day}-${ready}`} style={{ gridColumn: i + 2, gridRow: day + 1, '--d': `${240 + i * 45}ms` }}
-              className={`player-cell ${ready && week.before ? 'is-before' : ''} ${on ? 'is-played' : ''} ${on && week.streak ? 'is-streak' : ''}`} />
+            <span key={`${week.key}-${day}`} style={{ gridColumn: i + 2, gridRow: day + 1, '--d': `${i * 45}ms` }}
+              className={`player-cell ${ready ? 'is-in' : ''} ${ready && week.before ? 'is-before' : ''} ${on ? 'is-played' : ''} ${on && week.streak ? 'is-streak' : ''}`} />
           )))}
           <time style={{ gridColumn: '2 / span 3' }}>{shortDate(weeks[0].key)}</time>
           <time style={{ gridColumn: '7 / span 3', justifySelf: 'end' }}>{shortDate(weeks[weeks.length - 1].key)}</time>
@@ -101,43 +91,32 @@ export default function PlayerModal({ player, onClosed }) {
     });
   }, [guest, signup.user_id]);
 
-  const parts = () => {
-    const root = layer.current;
-    return {
-      scrim: root.querySelector('.player-scrim'),
-      win: root.querySelector('.player-win'),
-      face: root.querySelector('.player-face'),
-      source: origin.parentElement?.querySelector('.signup-avatar'),
-    };
-  };
+  const parts = () => ({
+    scrim: layer.current.querySelector('.player-scrim'),
+    win: layer.current.querySelector('.player-win'),
+  });
 
   useLayoutEffect(() => {
-    const { scrim, win, face, source } = parts();
+    const { scrim, win } = parts();
     const page = document.querySelector('.wrap');
     const root = document.documentElement;
     const overflow = root.style.overflow;
-    root.style.overflow = 'hidden';
-    if (page) page.inert = true;
+    let locked = false;
+    // Blokada tła (inert + brak przewijania) przelicza całe drzewo strony, więc dopiero po animacji wejścia.
+    const lock = () => { if (locked) return; locked = true; root.style.overflow = 'hidden'; if (page) page.inert = true; };
 
     const running = [];
-    let flying;
     if (!still()) {
-      const to = face.getBoundingClientRect(); // pomiar przed animacją okna
-      if (source) {
-        face.style.visibility = 'hidden';
-        const spring = getComputedStyle(root).getPropertyValue('--spring').trim();
-        flying = fly(face, source.getBoundingClientRect(), to, 520, spring);
-        flying.animation.onfinish = () => { flying.copy.remove(); face.style.visibility = ''; };
-      }
       running.push(scrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' }));
-      running.push(win.animate([hidden(), SHOWN], { duration: 360, easing: 'cubic-bezier(.2,0,0,1)' }));
-    }
+      const entering = win.animate([hidden(), SHOWN], { duration: 360, easing: 'cubic-bezier(.2,0,0,1)' });
+      running.push(entering);
+      entering.finished.then(lock, () => {});
+    } else lock();
     win.focus({ preventScroll: true });
 
     return () => {
       running.forEach((a) => a.cancel());
-      flying?.copy.remove();
-      face.style.visibility = '';
+      locked = true;
       root.style.overflow = overflow;
       if (page) page.inert = false;
       if (origin.isConnected) origin.focus({ preventScroll: true });
@@ -148,12 +127,7 @@ export default function PlayerModal({ player, onClosed }) {
     if (closing.current) return;
     closing.current = true;
     if (still()) return onClosed();
-    const { scrim, win, face, source } = parts();
-    if (source?.isConnected) {
-      const flying = fly(face, face.getBoundingClientRect(), source.getBoundingClientRect(), 260, 'cubic-bezier(.4,0,.2,1)');
-      face.style.visibility = 'hidden';
-      flying.animation.onfinish = () => flying.copy.remove();
-    }
+    const { scrim, win } = parts();
     scrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' });
     win.animate([SHOWN, hidden()], { duration: 240, easing: 'cubic-bezier(.3,0,1,1)', fill: 'forwards' });
     setTimeout(onClosed, 260);

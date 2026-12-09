@@ -34,7 +34,7 @@ function CountUp({ value }) {
 }
 
 function Stats({ userId }) {
-  const data = useMyTrainings(userId, 420); // wynik dopiero po animacji wejścia okna
+  const data = useMyTrainings(userId, 420, true); // wynik dopiero po animacji wejścia okna
   const { ready, played, spent, streak } = useMemo(() => playerStats(data), [data]);
   const weeks = useMemo(() => recentWeeks(data.calendar, data.items || []), [data]);
   const total = weeks.reduce((n, w) => n + w.days.filter(Boolean).length, 0);
@@ -80,16 +80,17 @@ export default function PlayerModal({ player, onClosed }) {
   const { signup, name, initials, origin } = player;
   const guest = !!signup.guest_name || !signup.user_id;
   const avatar = guest ? null : signup.profile?.avatar_url;
-  const [since, setSince] = useState('');
+  const month = (iso) => new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, month: 'long', year: 'numeric' }).format(new Date(iso));
+  const [since, setSince] = useState(() => (signup.profile?.created_at ? month(signup.profile.created_at) : ''));
   const layer = useRef(null);
   const closing = useRef(false);
 
   useEffect(() => {
-    if (guest) return;
+    if (guest || since) return; // zwykle data jest już w danych listy; pytamy bazę tylko, gdy jej brakuje
     supabase.from('profiles').select('created_at').eq('id', signup.user_id).maybeSingle().then(({ data }) => {
-      if (data?.created_at) setSince(new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, month: 'long', year: 'numeric' }).format(new Date(data.created_at)));
+      if (data?.created_at) setSince(month(data.created_at));
     });
-  }, [guest, signup.user_id]);
+  }, [guest, signup.user_id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const parts = () => ({
     scrim: layer.current.querySelector('.player-scrim'),

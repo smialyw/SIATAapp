@@ -305,7 +305,7 @@ export default function Home() {
     const userIds = [...new Set((signupRows || []).map((row) => row.user_id).filter(Boolean))];
     let profilesById = {};
     if (userIds.length) {
-      const { data: people } = await supabase.from('profiles').select('id, nick, avatar_url').in('id', userIds);
+      const { data: people } = await supabase.from('profiles').select('id, nick, avatar_url, created_at').in('id', userIds);
       profilesById = Object.fromEntries((people || []).map((person) => [person.id, person]));
     }
 

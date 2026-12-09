@@ -22,16 +22,20 @@ export default function Shell({ children }) {
   const path = usePathname();
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    // supabase-js ponawia zdarzenie z nowym obiektem sesji przy odświeżeniu tokenu i powrocie na kartę.
+    // Dla tej samej osoby zostawiamy poprzedni obiekt, żeby nie odpalać od nowa pobierania profilu i listy treningów.
+    const keep = (next) => setSession((prev) => (prev && next && prev.user?.id === next.user?.id ? prev : next));
+    supabase.auth.getSession().then(({ data }) => keep(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => keep(s));
     return () => data.subscription.unsubscribe();
   }, []);
 
+  const userId = session?.user?.id;
   const reloadProfile = useCallback(async () => {
-    if (!session) return setProfile(null);
-    const { data } = await supabase.from('profiles').select('*').eq('id', session.user.id).single();
+    if (!userId) return setProfile(null);
+    const { data } = await supabase.from('profiles').select('*').eq('id', userId).single();
     setProfile(data);
-  }, [session]);
+  }, [userId]);
 
   useEffect(() => { reloadProfile(); }, [reloadProfile]);
 

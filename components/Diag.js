@@ -13,6 +13,8 @@ const TOGGLES = [
   ['trans', 'Przejścia i hovery', '*:not([data-diag] *){transition:none!important}'],
   ['dock', 'Animacja dolnego menu', '.mainnav a,.nav-label,.nav-label>span,.mainnav svg{transition:none!important}'],
   ['shadow', 'Cienie', '*:not([data-diag] *){box-shadow:none!important}'],
+  // Próba ruchu tła bez WebGL: nieruchomy obraz powoli dryfuje samym transformem (działa poza głównym wątkiem).
+  ['drift', 'powolny dryf tła (próba)', '@keyframes siata-drift{from{transform:translate3d(-3%,-2%,0) scale(1.18) rotate(-1deg)}to{transform:translate3d(3%,2%,0) scale(1.28) rotate(2deg)}}#bg{animation:siata-drift 45s ease-in-out infinite alternate;will-change:transform}', 'włącz'],
 ];
 
 export default function Diag({ onClose }) {
@@ -84,10 +86,10 @@ export default function Diag({ onClose }) {
         {open && (
           <>
             <p style={{ margin: '6px 0 8px', opacity: .75 }}>Zaznacz, co wyłączyć, i sprawdź, czy płynniej. Okno 5 s, „wolne” = klatki dłuższe niż 33 ms. Ekran {Math.round(innerWidth)}×{Math.round(innerHeight)} @{devicePixelRatio}x.</p>
-            {TOGGLES.map(([key, label]) => (
+            {TOGGLES.map(([key, label, , verb = 'wyłącz']) => (
               <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 36 }}>
                 <input type="checkbox" checked={off.includes(key)} onChange={() => toggle(key)} style={{ width: 20, height: 20 }} />
-                wyłącz: {label}
+                {verb}: {label}
               </label>
             ))}
             <p style={{ margin: '8px 0 2px', opacity: .75 }}>Najdłuższe klatki (Chrome):</p>

@@ -52,7 +52,7 @@ export default function Zaproszenie() {
       const { error } = await supabase.from('profiles').update({ nick: n }).eq('id', session.user.id);
       if (error) { setBusy(false); return setErr('Nie udało się zapisać nazwy użytkownika. Spróbuj ponownie.'); }
     }
-    const { error } = await supabase.auth.updateUser({ password: pw });
+    const { error } = await supabase.auth.updateUser({ password: pw, data: { haslo_ustawione: true } });
     setBusy(false);
     if (error) return setErr(MAP[error.message] || error.message);
     setDone(true);

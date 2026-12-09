@@ -183,6 +183,12 @@ Zatwierdzone na klikalnym prototypie, wdrożone w gałęzi `claude/admin-przelac
 - Plakietka „Gość” nie jest już przyciskiem; „dodany przez” jest w oknie.
 - Dane gracza i statystyki są wspólne dla profilu i okna (`lib/trainings.js`).
 
+## Płynność na słabszych urządzeniach (9.12.2026)
+
+- Tło rysuje się najwyżej 30 razy na sekundę (24 na telefonie), na płótnie 0,3 MP zamiast ok. 1 MP. Podczas przewijania stoi. Gdy strona zaczyna szarpać, schodzi o stopień niżej (24 → 15 klatek), a na końcu zostaje nieruchoma klatka. Wybrany stopień trzyma się do końca sesji karty.
+- Płótno tła ma wysokość „dużego” okna (`100lvh`), więc chowanie paska adresu na telefonie nie zmienia jego rozmiaru podczas przewijania.
+- Jasny motyw: karty bez `backdrop-filter` (rozmycie pod ruchomym tłem liczyło się co klatkę).
+
 ## Wycofane
 
 - **Reakcje emoji** na informacji o treningu: PR #25 zmergowany, cofnięty

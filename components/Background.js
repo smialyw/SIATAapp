@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { GrainGradient } from '@paper-design/shaders-react';
 
 // Tło aplikacji: animowany GrainGradient (Paper Shaders) w kolorach z siata_design_system.md.
@@ -11,13 +11,34 @@ const THEMES = {
   light: { colorBack: '#FEFCF6', colors: ['#D6E0E2', '#FEFCF6', '#F4EFE6', '#C4CFCD'] },
 };
 
-// Na telefonach ogranicza rozdzielczość płótna (tło i tak jest miękkie), żeby nie męczyć GPU.
-const MAX_PIXELS = 1280 * 800;
+// Tło jest miękkie, więc nie potrzebuje ani pełnej rozdzielczości, ani 60 klatek na sekundę.
+// Rysujemy je sami (speed={0} + setFrame), bo biblioteka odświeża tyle razy, ile ma ekran (u kogoś 120–144 Hz).
+// Stopnie jakości: liczba klatek na sekundę i liczba pikseli płótna. Gdy strona zaczyna szarpać,
+// przechodzimy na niższy stopień, a po ostatnim zostaje nieruchoma klatka.
+const TIERS = [
+  { fps: 30, px: 300000 },
+  { fps: 24, px: 160000 },
+  { fps: 15, px: 80000 },
+];
 const STILL_FRAME = 6000;
+const SPEED = 0.6;
+const STORE = 'siata-bg-tier';
+
+// Telefony i słabsze komputery od razu zaczynają od drugiego stopnia; zapamiętany stopień ma pierwszeństwo.
+function startTier() {
+  try {
+    const saved = Number(sessionStorage.getItem(STORE));
+    if (sessionStorage.getItem(STORE) !== null && saved >= 0 && saved <= TIERS.length) return saved;
+  } catch {}
+  const weak = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  return weak ? 1 : 0;
+}
 
 export default function Background() {
   const [theme, setTheme] = useState('dark');
   const [still, setStill] = useState(false);
+  const [tier, setTier] = useState(() => (typeof window === 'undefined' ? 0 : startTier()));
+  const saver = useRef(false);
 
   // Kolory idą za atrybutem data-theme na <html> (przełącza go zapamiętany motyw siata-theme).
   useEffect(() => {
@@ -38,6 +59,58 @@ export default function Background() {
     return () => mq.removeEventListener('change', read);
   }, []);
 
+  // Własna pętla: rysujemy najwyżej TIERS[tier].fps razy na sekundę, nie rysujemy podczas przewijania
+  // i schodzimy o stopień niżej, gdy co dziesiąta klatka przeglądarki trwa ponad 50 ms.
+  const frozen = still || tier >= TIERS.length;
+  useEffect(() => {
+    saver.current = !!navigator.connection?.saveData;
+    if (frozen || saver.current) return undefined;
+    const el = document.getElementById('bg');
+    const interval = 1000 / TIERS[tier].fps;
+    let raf;
+    let time = STILL_FRAME;
+    let last = performance.now();
+    let drawn = last;
+    let pausedUntil = 0;
+    let frames = 0;
+    let slow = 0;
+    const tick = (now) => {
+      raf = requestAnimationFrame(tick);
+      const mount = el?.paperShaderMount;
+      const dt = now - last;
+      last = now;
+      if (!mount || dt > 1000) return; // jeszcze się ładuje albo karta wróciła z tła
+      if (now < pausedUntil) return;
+      frames += 1;
+      if (dt > 50) slow += 1;
+      if (frames >= 120) {
+        if (slow >= 12) {
+          const next = tier + 1;
+          try { sessionStorage.setItem(STORE, String(next)); } catch {}
+          setTier(next);
+          return;
+        }
+        frames = 0;
+        slow = 0;
+      }
+      if (now - drawn < interval - 4) return;
+      time += Math.min(now - drawn, 100) * SPEED;
+      drawn = now;
+      mount.setFrame(time);
+    };
+    const pause = () => { pausedUntil = performance.now() + 200; };
+    raf = requestAnimationFrame(tick);
+    addEventListener('scroll', pause, { passive: true, capture: true });
+    addEventListener('wheel', pause, { passive: true });
+    addEventListener('touchmove', pause, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      removeEventListener('scroll', pause, { capture: true });
+      removeEventListener('wheel', pause);
+      removeEventListener('touchmove', pause);
+    };
+  }, [tier, frozen]);
+
   const p = THEMES[theme];
   return (
     <GrainGradient
@@ -51,10 +124,10 @@ export default function Background() {
       noise={0}
       scale={1.17}
       rotation={-296}
-      speed={still ? 0 : 0.6}
+      speed={0}
       frame={STILL_FRAME}
       minPixelRatio={1}
-      maxPixelCount={MAX_PIXELS}
+      maxPixelCount={TIERS[Math.min(tier, TIERS.length - 1)].px}
     />
   );
 }

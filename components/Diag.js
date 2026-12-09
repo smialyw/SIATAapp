@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { BG_ANIM_KEY, BG_ANIM_EVENT } from './Background';
 
 // Ukryty panel pomiarowy (adres z ?diag): liczba klatek na sekundę i najgorsza klatka
 // w ostatnich 5 s oraz przełączniki, które po kolei wyłączają podejrzane efekty.
@@ -21,6 +22,7 @@ export default function Diag({ onClose }) {
   });
   const [stats, setStats] = useState({ fps: 0, worst: 0, slow: 0 });
   const [open, setOpen] = useState(true);
+  const [moving, setMoving] = useState(() => { try { return sessionStorage.getItem(BG_ANIM_KEY) === '1'; } catch { return false; } });
   const [long, setLong] = useState([]);
   const frames = useRef([]);
 
@@ -71,6 +73,13 @@ export default function Diag({ onClose }) {
     setOff(next);
     try { sessionStorage.setItem(`${DIAG_KEY}-off`, JSON.stringify(next)); } catch {}
   };
+  // Ruchome tło: domyślnie nieruchome, tu można je włączyć na czas pomiaru (do końca karty).
+  const setMotion = (on) => {
+    setMoving(on);
+    try { if (on) sessionStorage.setItem(BG_ANIM_KEY, '1'); else sessionStorage.removeItem(BG_ANIM_KEY); } catch {}
+    dispatchEvent(new Event(BG_ANIM_EVENT));
+  };
+  const close = () => { if (moving) setMotion(false); onClose(); };
   const css = TOGGLES.filter(([key]) => off.includes(key)).map(([, , rule]) => rule).join('\n');
 
   return (
@@ -90,9 +99,13 @@ export default function Diag({ onClose }) {
                 {verb}: {label}
               </label>
             ))}
+            <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 36 }}>
+              <input type="checkbox" checked={moving} onChange={(e) => setMotion(e.target.checked)} style={{ width: 20, height: 20 }} />
+              włącz: Ruchome tło
+            </label>
             <p style={{ margin: '8px 0 2px', opacity: .75 }}>Najdłuższe klatki (Chrome):</p>
             {long.length ? long.map((row, i) => <div key={i} style={{ fontSize: 11, lineHeight: '14px', fontVariantNumeric: 'tabular-nums' }}>{row}</div>) : <div style={{ opacity: .6 }}>brak (albo przeglądarka tego nie wspiera)</div>}
-            <button type="button" onClick={onClose} style={{ marginTop: 6, minHeight: 36, color: 'inherit', textDecoration: 'underline' }}>zamknij panel</button>
+            <button type="button" onClick={close} style={{ marginTop: 6, minHeight: 36, color: 'inherit', textDecoration: 'underline' }}>zamknij panel</button>
           </>
         )}
       </aside>

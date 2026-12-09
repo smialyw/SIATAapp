@@ -21,12 +21,14 @@ const TIERS = [
   { fps: 15, px: 80000 },
 ];
 const STILL_FRAME = 6000;
-// Przełącznik próbny (9.12.2026): false = tło nieruchome, rysowane raz. Żeby przywrócić ruch, wpisz true.
-const ANIMATED = false;
+// Domyślnie tło jest nieruchome (rysowane raz). Ruch włącza się tylko w panelu pomiarowym (adres z ?diag),
+// przełącznik „Ruchome tło”, i trwa do końca karty (sessionStorage, zdarzenie BG_ANIM_EVENT).
+export const BG_ANIM_KEY = 'siata-bg-anim';
+export const BG_ANIM_EVENT = 'siata-bg-anim';
 // Nieruchome tło rysuje się raz i trafia do obrazu, więc może mieć prawie natywną rozdzielczość
 // (bez tego na ekranie 2× miękki gradient wyglądał na rozpikselowany).
 const STILL_PX = 2200000;
-const SPEED = 0.6;
+const SPEED = 0.7;
 const STORE = 'siata-bg-tier';
 
 // Telefony i słabsze komputery od razu zaczynają od drugiego stopnia; zapamiętany stopień ma pierwszeństwo.
@@ -42,6 +44,7 @@ function startTier() {
 export default function Background() {
   const [theme, setTheme] = useState('dark');
   const [still, setStill] = useState(false);
+  const [animated, setAnimated] = useState(false);
   const [tier, setTier] = useState(() => (typeof window === 'undefined' ? 0 : startTier()));
   const saver = useRef(false);
   // Nieruchome tło jako zwykłe obrazy, po jednym na motyw: { dark, light, ratio }.
@@ -57,6 +60,19 @@ export default function Background() {
     return () => mo.disconnect();
   }, []);
 
+  // Ruchome tło włączone z panelu ?diag. Przy włączeniu próbujemy od najwyższego stopnia jakości (zapamiętany stopień kasujemy).
+  useEffect(() => {
+    const read = () => {
+      let on = false;
+      try { on = sessionStorage.getItem(BG_ANIM_KEY) === '1'; } catch {}
+      if (on) { try { sessionStorage.removeItem(STORE); } catch {} setTier(startTier()); }
+      setAnimated(on);
+    };
+    read();
+    addEventListener(BG_ANIM_EVENT, read);
+    return () => removeEventListener(BG_ANIM_EVENT, read);
+  }, []);
+
   // prefers-reduced-motion: zatrzymana, statyczna klatka.
   useEffect(() => {
     const mq = matchMedia('(prefers-reduced-motion: reduce)');
@@ -68,7 +84,7 @@ export default function Background() {
 
   // Własna pętla: rysujemy najwyżej TIERS[tier].fps razy na sekundę, nie rysujemy podczas przewijania
   // (a także ok. 0,9 s po dotknięciu, żeby nie ścigać się z animacjami interfejsu) i schodzimy o stopień niżej, gdy co dziesiąta klatka przeglądarki trwa ponad 50 ms.
-  const frozen = !ANIMATED || still || tier >= TIERS.length;
+  const frozen = !animated || still || tier >= TIERS.length;
   useEffect(() => {
     saver.current = !!navigator.connection?.saveData;
     if (frozen || saver.current) return undefined;

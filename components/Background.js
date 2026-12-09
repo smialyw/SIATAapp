@@ -21,6 +21,8 @@ const TIERS = [
   { fps: 15, px: 80000 },
 ];
 const STILL_FRAME = 6000;
+// Przełącznik próbny (9.12.2026): false = tło nieruchome, rysowane raz. Żeby przywrócić ruch, wpisz true.
+const ANIMATED = false;
 const SPEED = 0.6;
 const STORE = 'siata-bg-tier';
 
@@ -61,7 +63,7 @@ export default function Background() {
 
   // Własna pętla: rysujemy najwyżej TIERS[tier].fps razy na sekundę, nie rysujemy podczas przewijania
   // (a także ok. 0,9 s po dotknięciu, żeby nie ścigać się z animacjami interfejsu) i schodzimy o stopień niżej, gdy co dziesiąta klatka przeglądarki trwa ponad 50 ms.
-  const frozen = still || tier >= TIERS.length;
+  const frozen = !ANIMATED || still || tier >= TIERS.length;
   useEffect(() => {
     saver.current = !!navigator.connection?.saveData;
     if (frozen || saver.current) return undefined;

@@ -23,6 +23,9 @@ const TIERS = [
 const STILL_FRAME = 6000;
 // Przełącznik próbny (9.12.2026): false = tło nieruchome, rysowane raz. Żeby przywrócić ruch, wpisz true.
 const ANIMATED = false;
+// Nieruchome tło rysuje się raz i trafia do obrazu, więc może mieć prawie natywną rozdzielczość
+// (bez tego na ekranie 2× miękki gradient wyglądał na rozpikselowany).
+const STILL_PX = 2200000;
 const SPEED = 0.6;
 const STORE = 'siata-bg-tier';
 
@@ -136,7 +139,9 @@ export default function Background() {
       const el = document.getElementById('bg');
       const mount = el?.paperShaderMount;
       const canvas = el?.querySelector?.('canvas');
-      if (!mount || !canvas || !canvas.width) { raf = requestAnimationFrame(attempt); return; }
+      // Płótno zaczyna od domyślnych 300×150; czekamy, aż biblioteka dopasuje je do ekranu (ten sam kształt co tło).
+      const sized = canvas && Math.abs(canvas.width / canvas.height - el.clientWidth / el.clientHeight) < 0.05 && canvas.width > 300;
+      if (!mount || !sized) { raf = requestAnimationFrame(attempt); return; }
       mount.setFrame(STILL_FRAME); // rysuje od razu; w tym samym zadaniu bufor da się jeszcze odczytać
       canvas.toBlob((blob) => {
         if (dead) return;
@@ -179,7 +184,7 @@ export default function Background() {
       speed={0}
       frame={STILL_FRAME}
       minPixelRatio={1}
-      maxPixelCount={TIERS[Math.min(tier, TIERS.length - 1)].px}
+      maxPixelCount={frozen ? STILL_PX : TIERS[Math.min(tier, TIERS.length - 1)].px}
     />
   );
 }

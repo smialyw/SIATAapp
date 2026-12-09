@@ -6,19 +6,39 @@ export const dynamic = 'force-dynamic';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const fail = (error, status) => NextResponse.json({ error }, { status });
 
+// Zaproszenia może tworzyć wyłącznie konto admina o adresie z ZAPROSZENIA_ADMIN_EMAIL
+// (zmienna serwera, kilka adresów po przecinku). Bez zmiennej nikt nie ma dostępu.
+function allowedEmails() {
+  return (process.env.ZAPROSZENIA_ADMIN_EMAIL || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+}
+
+// Zwraca { admin } albo { res } z gotową odpowiedzią błędu.
+async function authorize(req) {
+  const admin = supabaseAdmin();
+  if (!admin) return { res: fail('Zaproszenia nie są jeszcze skonfigurowane na serwerze.', 503) };
+
+  const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!token) return { res: fail('Brak autoryzacji.', 401) };
+  const { data: u, error: uErr } = await admin.auth.getUser(token);
+  if (uErr || !u?.user) return { res: fail('Sesja wygasła. Zaloguj się ponownie.', 401) };
+
+  const { data: me } = await admin.from('profiles').select('role, blocked').eq('id', u.user.id).single();
+  if (!me || me.role !== 'admin' || me.blocked) return { res: fail('Brak uprawnień.', 403) };
+  if (!allowedEmails().includes(String(u.user.email || '').toLowerCase())) return { res: fail('Brak uprawnień.', 403) };
+  return { admin };
+}
+
+// GET /api/zaproszenia  → 200 { ok: true } gdy wywołujący może zapraszać (panel używa tego do pokazania sekcji)
+export async function GET(req) {
+  const { res } = await authorize(req);
+  return res || NextResponse.json({ ok: true });
+}
+
 // POST /api/zaproszenia  { email, tryb: 'email' | 'link' }
 // Nagłówek: Authorization: Bearer <access_token zalogowanego admina>
 export async function POST(req) {
-  const admin = supabaseAdmin();
-  if (!admin) return fail('Zaproszenia nie są jeszcze skonfigurowane na serwerze.', 503);
-
-  const token = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!token) return fail('Brak autoryzacji.', 401);
-  const { data: u, error: uErr } = await admin.auth.getUser(token);
-  if (uErr || !u?.user) return fail('Sesja wygasła. Zaloguj się ponownie.', 401);
-
-  const { data: me } = await admin.from('profiles').select('role, blocked').eq('id', u.user.id).single();
-  if (!me || me.role !== 'admin' || me.blocked) return fail('Brak uprawnień.', 403);
+  const { admin, res } = await authorize(req);
+  if (res) return res;
 
   let body;
   try { body = await req.json(); } catch { return fail('Nieprawidłowe dane.', 400); }

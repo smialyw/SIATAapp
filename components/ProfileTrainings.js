@@ -7,6 +7,17 @@ import { closeDetailsSmoothly, usePresence } from '../lib/usePresence';
 
 const PAGE = 10;
 
+const initials = (name = '?') => name.trim().split(/s+/).slice(0, 2).map((p) => p[0] || '').join('').toUpperCase();
+
+// Mały awatar w skali tekstu listy (20 px przy 14 px tekstu); gość i brak zdjęcia: inicjały.
+function Av({ r }) {
+  return (
+    <b className={`pt-av ${r.avatar_url ? 'has-img' : ''}`} aria-hidden="true">
+      {r.avatar_url ? <img src={r.avatar_url} alt="" width="20" height="20" loading="lazy" referrerPolicy="no-referrer" /> : initials(r.name)}
+    </b>
+  );
+}
+
 function fmt(iso, opts) {
   return new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, ...opts }).format(new Date(iso));
 }
@@ -50,7 +61,8 @@ function EndedItem({ t, userId }) {
         <span className="pt-label">lista główna</span>
         <ol style={{ '--rows': Math.ceil(t.main.length / 2) }}>
           {t.main.map((r) => (
-            <li key={r.id} className={`${r.user_id === userId ? 'is-mine' : ''} ${r.absent ? 'is-absent' : ''}`}>
+            <li key={r.id} className={`${r.user_id === userId ? 'is-mine' : ''} ${r.absent ? 'is-absent' : ''} ${r.guest_name ? 'is-guest' : ''}`}>
+              <Av r={r} />
               <span>{r.name}{r.user_id === userId ? ' (Ty)' : ''}</span>
               {(r.guest_name || r.absent) && (
                 <span className="pt-tags">{r.absent && <em>Nieob.</em>}{r.guest_name && <em>Gość</em>}</span>
@@ -61,7 +73,7 @@ function EndedItem({ t, userId }) {
         {!!t.reserve.length && (
           <>
             <span className="pt-label">lista rezerwowa</span>
-            <ol style={{ '--rows': Math.ceil(t.reserve.length / 2) }}>{t.reserve.map((r) => <li key={r.id} className={r.user_id === userId ? 'is-mine' : ''}><span>{r.name}{r.user_id === userId ? ' (Ty)' : ''}</span>{r.guest_name && <span className="pt-tags"><em>Gość</em></span>}</li>)}</ol>
+            <ol style={{ '--rows': Math.ceil(t.reserve.length / 2) }}>{t.reserve.map((r) => <li key={r.id} className={`${r.user_id === userId ? 'is-mine' : ''} ${r.guest_name ? 'is-guest' : ''}`}><Av r={r} /><span>{r.name}{r.user_id === userId ? ' (Ty)' : ''}</span>{r.guest_name && <span className="pt-tags"><em>Gość</em></span>}</li>)}</ol>
           </>
         )}
       </div>

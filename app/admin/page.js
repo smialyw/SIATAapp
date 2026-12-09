@@ -30,10 +30,10 @@ function warsawIso(dayIso, hhmm) {
   return new Date(ms).toISOString();
 }
 
-function parts(iso) {
+function parts(iso, minutes = 90) {
   const d = new Date(iso);
   const f = (opts) => new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, ...opts }).format(d);
-  return { weekday: f({ weekday: 'long' }), date: f({ day: 'numeric', month: 'long' }), time: f({ hour: '2-digit', minute: '2-digit' }), end: new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, hour: '2-digit', minute: '2-digit' }).format(new Date(d.getTime() + 90 * 60000)) };
+  return { weekday: f({ weekday: 'long' }), date: f({ day: 'numeric', month: 'long' }), time: f({ hour: '2-digit', minute: '2-digit' }), end: new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, hour: '2-digit', minute: '2-digit' }).format(new Date(d.getTime() + minutes * 60000)) };
 }
 
 function weekdayKey(iso) {
@@ -74,7 +74,7 @@ function whenLeft(iso) {
 /* Kwoty liczy billing() z lib/schedule.js: obecni dzielą koszt między siebie,
    nieobecny ma zaległość koszt / liczba osób na liście głównej, rezerwa nie płaci. */
 
-const SESSION_FIELDS = 'id, starts_at, signup_opens_at, signup_closes_at, status, max_spots, cost, location, note, cancel_reason';
+const SESSION_FIELDS = 'id, starts_at, signup_opens_at, signup_closes_at, duration_min, status, max_spots, cost, location, note, cancel_reason';
 
 /* ---------- dane listy graczy jednego treningu ---------- */
 
@@ -165,6 +165,7 @@ function SessionCard({ item, roster, ended, onChanged }) {
   const [note, setNote] = useState(item.note ?? '');
   const [timeOpen, setTimeOpen] = useState(false);
   const [tStart, setTStart] = useState('');
+  const [tEnd, setTEnd] = useState('');
   const [tClose, setTClose] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -175,7 +176,7 @@ function SessionCard({ item, roster, ended, onChanged }) {
   const [noteShown, noteClosing] = usePresence(noteOpen);
   const [reason, setReason] = useState('');
   const cancelled = item.status === 'cancelled';
-  const p = parts(item.starts_at);
+  const p = parts(item.starts_at, item.duration_min || 90);
 
   async function update(values, markSaved) {
     setBusy(true); setError(''); setSaved(false);
@@ -200,17 +201,26 @@ function SessionCard({ item, roster, ended, onChanged }) {
   // Godziny tylko tego jednego treningu (wzór w „Zarządzaj treningami” się nie zmienia).
   function openTimes() {
     setError('');
-    setTStart(parts(item.starts_at).time);
+    setTStart(p.time);
+    setTEnd(p.end);
     setTClose(item.signup_closes_at ? parts(item.signup_closes_at).time : '19:30');
     setTimeOpen(true);
   }
   async function saveTimes() {
-    if (!tStart || !tClose) { setError('Podaj obie godziny.'); return; }
+    if (!tStart || !tEnd || !tClose) { setError('Podaj wszystkie godziny.'); return; }
     if (tClose >= tStart) { setError('Zamknięcie zapisów musi być przed startem treningu.'); return; }
+    const minutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+    const duration = minutes(tEnd) - minutes(tStart);
+    if (duration < 15 || duration > 360) { setError('Trening musi trwać od 15 minut do 6 godzin (koniec po starcie, tego samego dnia).'); return; }
     const startsAt = warsawIso(item.starts_at, tStart);
     const closesAt = warsawIso(item.starts_at, tClose);
     if (new Date(startsAt) <= new Date()) { setError('Start treningu musi być w przyszłości.'); return; }
-    if (await update({ starts_at: startsAt, signup_closes_at: closesAt })) setTimeOpen(false);
+    setBusy(true); setError('');
+    const { error: rpcError } = await supabase.rpc('admin_set_session_times', { p_session: item.id, p_starts: startsAt, p_closes: closesAt, p_duration: duration });
+    setBusy(false);
+    if (rpcError) { setError(rpcError.message); return; }
+    setTimeOpen(false);
+    onChanged();
   }
 
   async function confirmCancel() {
@@ -227,6 +237,8 @@ function SessionCard({ item, roster, ended, onChanged }) {
           <span className="adm-muted adm-tab">{p.date} · {timeOpen ? (
             <span className="adm-times">
               <input className="adm-input adm-time" type="time" value={tStart} onChange={(e) => setTStart(e.target.value)} aria-label="Start treningu" />
+              <span>–</span>
+              <input className="adm-input adm-time" type="time" value={tEnd} onChange={(e) => setTEnd(e.target.value)} aria-label="Koniec treningu" />
               <span>zamknięcie</span>
               <input className="adm-input adm-time" type="time" value={tClose} onChange={(e) => setTClose(e.target.value)} aria-label="Zamknięcie zapisów" />
               <button type="button" className="adm-chip adm-chip-save" disabled={busy} onClick={saveTimes}><IconCheck />Zapisz</button>
@@ -747,11 +759,12 @@ function initialsOf(value = '?') {
    i nie zostały odwołane. Obecny płaci koszt / obecni; nieobecny ma zaległość
    koszt / lista główna (billing w lib/schedule.js). Rezerwa nie płaci. */
 async function loadAttendance() {
-  const { data: sessions, error } = await supabase.from('sessions')
-    .select('id, starts_at, max_spots, cost, location, status')
-    .lt('starts_at', new Date(Date.now() - 90 * 60000).toISOString()).neq('status', 'cancelled')
+  const { data: rows, error } = await supabase.from('sessions')
+    .select('id, starts_at, max_spots, cost, location, status, duration_min')
+    .lt('starts_at', new Date(Date.now() - 15 * 60000).toISOString()).neq('status', 'cancelled')
     .order('starts_at', { ascending: false });
   if (error) throw error;
+  const sessions = (rows || []).filter((s) => isEnded(s));
   if (!sessions?.length) return {};
 
   const signups = [];

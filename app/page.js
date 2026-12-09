@@ -41,8 +41,8 @@ function shortWeekday(iso) {
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function endTime(iso) {
-  return formatTime(new Date(new Date(iso).getTime() + 90 * 60000).toISOString());
+function endTime(iso, minutes = 90) {
+  return formatTime(new Date(new Date(iso).getTime() + minutes * 60000).toISOString());
 }
 
 function plural(n, one, few, many) {
@@ -100,7 +100,7 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
           <div className="training-head-text">
             <div className="training-topline">
               <span className={`status-dot ${cancelled ? 'is-cancelled' : open ? 'is-open' : ''}`} aria-hidden="true" />
-              <span className="num">{parts.date} · {formatTime(training.starts_at)}–{endTime(training.starts_at)}</span>
+              <span className="num">{parts.date} · {formatTime(training.starts_at)}–{endTime(training.starts_at, training.duration_min || 90)}</span>
             </div>
             {training.location && <span className="training-place">{training.location}</span>}
             <h2>{parts.weekday}</h2>
@@ -265,7 +265,7 @@ export default function Home() {
     const sinceIso = new Date(Date.now() - 8 * 864e5).toISOString();
     const { data: sessionRows, error: sessionError } = await supabase
       .from('sessions')
-      .select('id, starts_at, signup_opens_at, signup_closes_at, max_spots, status, note, location, cancel_reason, cost')
+      .select('id, starts_at, signup_opens_at, signup_closes_at, max_spots, status, note, location, cancel_reason, cost, duration_min')
       .gte('starts_at', sinceIso)
       .order('starts_at', { ascending: true })
       .limit(16);

@@ -6,7 +6,7 @@ import { useAuth } from '../components/Shell';
 import { supabase } from '../lib/supabase';
 import './training.css';
 import { usePresence } from '../lib/usePresence';
-import { pickForDay, weekdayKey } from '../lib/schedule';
+import { pickForDay, weekdayKey, signupState } from '../lib/schedule';
 import Countdown from '../components/Countdown';
 import { useIndicator } from '../lib/useIndicator';
 import SpotStack from '../components/SpotStack';
@@ -32,12 +32,6 @@ function formatTime(iso) {
 
 function initials(value = '?') {
   return value.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase();
-}
-
-function isOpen(session, now) {
-  return session.status === 'open'
-    && new Date(session.signup_opens_at) <= now
-    && new Date(session.signup_closes_at) > now;
 }
 
 function shortWeekday(iso) {
@@ -75,11 +69,12 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
   const mine = signups.find((signup) => signup.user_id === currentUserId);
   const parts = dateParts(training.starts_at);
   const now = new Date();
-  const open = isOpen(training, now);
+  const state = signupState(training, now);
+  const open = state === 'open';
   const cancelled = training.status === 'cancelled';
   const full = main.length >= training.max_spots;
   const free = Math.max(0, training.max_spots - main.length);
-  const notYet = training.status === 'open' && new Date(training.signup_opens_at) > now;
+  const notYet = state === 'soon';
   const start = `start ${shortWeekday(training.signup_opens_at)} ${formatTime(training.signup_opens_at)}`;
   const listsFull = signups.length >= training.max_spots + RESERVE_LIMIT;
   const canLeave = !!mine && new Date(training.signup_closes_at) > now;

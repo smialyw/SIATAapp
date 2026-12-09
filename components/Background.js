@@ -60,7 +60,7 @@ export default function Background() {
   }, []);
 
   // Własna pętla: rysujemy najwyżej TIERS[tier].fps razy na sekundę, nie rysujemy podczas przewijania
-  // i schodzimy o stopień niżej, gdy co dziesiąta klatka przeglądarki trwa ponad 50 ms.
+  // (a także ok. 0,9 s po dotknięciu, żeby nie ścigać się z animacjami interfejsu) i schodzimy o stopień niżej, gdy co dziesiąta klatka przeglądarki trwa ponad 50 ms.
   const frozen = still || tier >= TIERS.length;
   useEffect(() => {
     saver.current = !!navigator.connection?.saveData;
@@ -98,16 +98,24 @@ export default function Background() {
       drawn = now;
       mount.setFrame(time);
     };
-    const pause = () => { pausedUntil = performance.now() + 200; };
+    const pause = () => { pausedUntil = Math.max(pausedUntil, performance.now() + 200); };
+    // Dotknięcie, kliknięcie albo klawisz zwykle startuje animację interfejsu (zmiana ekranu, dnia, okno).
+    const pauseForUi = () => { pausedUntil = Math.max(pausedUntil, performance.now() + 900); };
     raf = requestAnimationFrame(tick);
     addEventListener('scroll', pause, { passive: true, capture: true });
     addEventListener('wheel', pause, { passive: true });
     addEventListener('touchmove', pause, { passive: true });
+    addEventListener('pointerdown', pauseForUi, { passive: true, capture: true });
+    addEventListener('click', pauseForUi, { passive: true, capture: true });
+    addEventListener('keydown', pauseForUi, { passive: true, capture: true });
     return () => {
       cancelAnimationFrame(raf);
       removeEventListener('scroll', pause, { capture: true });
       removeEventListener('wheel', pause);
       removeEventListener('touchmove', pause);
+      removeEventListener('pointerdown', pauseForUi, { capture: true });
+      removeEventListener('click', pauseForUi, { capture: true });
+      removeEventListener('keydown', pauseForUi, { capture: true });
     };
   }, [tier, frozen]);
 

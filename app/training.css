@@ -142,7 +142,7 @@
 
 /* Okna: przyciski na tle strony, jasne przyciemnienie z rozmyciem */
 .modal-close{background:var(--bg)}
-[data-theme=light] .modal-backdrop{background:rgba(254,252,246,.8);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+[data-theme=light] .modal-backdrop{background:rgba(254,252,246,.88)}
 [data-theme=light] .info-modal .btn.g{background:#FEFCF6;border-color:var(--btnb)}
 .info-modal .btn.g{border-color:rgba(214,224,226,.2)}
 
@@ -221,7 +221,7 @@
 /* ---- Okno gracza: na telefonie z dołu, na komputerze na środku ---- */
 .player-layer{--sheet:#1F373A;--veil:rgba(10,22,23,.66);--off:rgba(214,224,226,.12);position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
 [data-theme=light] .player-layer{--sheet:#F8F5ED;--veil:rgba(22,42,44,.38);--off:rgba(22,42,44,.09)}
-.player-scrim{position:absolute;inset:0;background:var(--veil);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.player-scrim{position:absolute;inset:0;background:var(--veil)}
 .player-win{position:relative;width:100%;max-width:520px;max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding:24px 20px calc(28px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:var(--sheet);border:1px solid var(--line);box-shadow:0 -18px 44px -18px rgba(0,0,0,.45);outline:none}
 .player-close{position:absolute;top:12px;right:12px;width:40px;height:40px;display:grid;place-items:center;border-radius:9999px;border:1px solid var(--line);transition:transform var(--t-state),background-color var(--t-hover)}
 .player-close:active{transform:scale(.92)}

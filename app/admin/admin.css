@@ -123,13 +123,13 @@
 .adm-row > .adm-actions{flex-wrap:nowrap;justify-content:flex-end;gap:4px}
 .adm-guest-form{padding:12px}
 .adm-overlay{background:rgba(22,42,44,.85)}
-[data-theme=light] .adm-overlay{background:rgba(22,42,44,.4);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+[data-theme=light] .adm-overlay{background:rgba(22,42,44,.44)}
 
 /* Telefon: jeden dzień naraz, pływający przełącznik nad dolną nawigacją */
 .adm-dayswitch{position:fixed;z-index:30;left:16px;right:16px;bottom:72px;display:flex;justify-content:center;pointer-events:none}
-.adm-dayswitch div{width:100%;max-width:384px;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:var(--r-lg);background:rgba(31,55,58,.95);border:1px solid rgba(214,224,226,.2);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 10px 15px -3px rgba(0,0,0,.25);pointer-events:auto}
+.adm-dayswitch div{width:100%;max-width:384px;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:var(--r-lg);background:rgba(31,55,58,.98);border:1px solid rgba(214,224,226,.2);box-shadow:0 10px 15px -3px rgba(0,0,0,.25);pointer-events:auto}
 [data-theme=light] .adm-dayswitch{bottom:92px}
-[data-theme=light] .adm-dayswitch div{background:rgba(244,239,230,.95);border-color:var(--navb);box-shadow:0 10px 15px -3px rgba(22,42,44,.12)}
+[data-theme=light] .adm-dayswitch div{background:rgba(244,239,230,.98);border-color:var(--navb);box-shadow:0 10px 15px -3px rgba(22,42,44,.12)}
 .adm-dayswitch button{min-height:40px;padding:6px 10px;border-radius:var(--r-md);font-size:12px;line-height:16px;font-weight:500;color:var(--tv)}
 .adm-dayswitch button.active{background:var(--sec);color:var(--onsec)}
 .adm-day-off{display:none}

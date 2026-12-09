@@ -7,7 +7,7 @@ import { useAuth } from '../../components/Shell';
 import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose, IconClock, IconUserMinus } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
-import { closeDetailsSmoothly, usePresence } from '../../lib/usePresence';
+import { usePresence } from '../../lib/usePresence';
 import { AdminTabs, DaySwitch } from '../../components/AdminSwitches';
 import { useKeyboardAware } from '../../lib/useKeyboardAware';
 import { billing, isEnded, money } from '../../lib/schedule';
@@ -23,24 +23,6 @@ function parts(iso) {
 
 function weekdayKey(iso) {
   return new Intl.DateTimeFormat('en-US', { timeZone: WARSAW, weekday: 'long' }).format(new Date(iso)).toLowerCase();
-}
-
-/* Aktualny tydzień = para poniedziałek + wtorek. Przełącza się na nową parę, gdy ruszają
-   zapisy na następny wtorek (czwartek 00:00, signup_opens_at z bazy). Do tego czasu
-   zakończone treningi zostają w widoku (wygaszone, „Zakończony”). */
-function currentWeek(sessions, now = new Date()) {
-  const of = (key) => sessions.filter((s) => weekdayKey(s.starts_at) === key);
-  const pick = (list) => {
-    const opened = list.filter((s) => new Date(s.signup_opens_at) <= now);
-    return opened[opened.length - 1] || list.find((s) => !isEnded(s, now)) || null;
-  };
-  const tuesday = pick(of('tuesday'));
-  let monday = null;
-  if (tuesday) {
-    const t = new Date(tuesday.starts_at).getTime();
-    monday = of('monday').find((s) => { const d = t - new Date(s.starts_at).getTime(); return d > 0 && d < 3 * 864e5; }) || null;
-  } else monday = pick(of('monday'));
-  return { monday, tuesday };
 }
 
 function plural(n) {
@@ -411,66 +393,31 @@ function DayColumn({ item, onChanged, onCount }) {
   );
 }
 
-/* ---------- poprzednie treningi ---------- */
+/* ---------- para treningów obok siebie (telefon: jeden naraz, przełącza DaySwitch) ---------- */
 
-function ArchiveItem({ item }) {
-  const [rows, setRows] = useState(null);
-  const [busyId, setBusyId] = useState('');
-  const [error, setError] = useState('');
-  const p = parts(item.starts_at);
-  const cancelled = item.status === 'cancelled';
-
-  async function open(event) {
-    if (!event.currentTarget.open || rows || cancelled) return;
-    const { data } = await supabase.from('signups').select('id, user_id, guest_name, absent, paid')
-      .eq('session_id', item.id).is('left_at', null).order('signed_at', { ascending: true });
-    const ids = [...new Set((data || []).map((r) => r.user_id).filter(Boolean))];
-    let nicks = {};
-    if (ids.length) {
-      const { data: people } = await supabase.from('profiles').select('id, nick').in('id', ids);
-      nicks = Object.fromEntries((people || []).map((x) => [x.id, x.nick]));
-    }
-    setRows((data || []).slice(0, item.max_spots ?? 12).map((r) => ({ ...r, name: r.guest_name || nicks[r.user_id] || 'Użytkownik' })));
-  }
-
-  async function togglePaid(r) {
-    setBusyId(r.id); setError('');
-    const { error: e } = await supabase.from('signups').update({ paid: !r.paid }).eq('id', r.id);
-    setBusyId('');
-    if (e) { setError(e.message); return; }
-    setRows((all) => all.map((x) => (x.id === r.id ? { ...x, paid: !r.paid } : x)));
-  }
-
-  const bill = billing(item.cost, rows || []);
-  const unpaid = (rows || []).filter((r) => !r.paid);
-
+function TrainingPair({ items, labels, empty, day, animate, dir, onChanged, onCount }) {
   return (
-    <details className="adm-card adm-archive" onToggle={open}>
-      <summary onClick={closeDetailsSmoothly}>
-        <div>
-          <h3>{p.weekday} · {p.date}</h3>
-          <span className="adm-muted">{cancelled ? 'Odwołany' : `Koszt: ${item.cost ?? 0} zł${rows ? ` · ${money(bill.perPerson)}/os.${unpaid.length ? ` · nieopłaceni: ${unpaid.length}` : ''}` : ''}`}</span>
+    <div className="adm-two adm-week">
+      {items.map((item, i) => (
+        <div key={item?.id || `pusty-${i}`} className={`adm-col ${day === i ? '' : 'adm-day-off'} ${animate ? 'day-in' : ''}`} style={{ '--dx': dir ?? (i ? '1' : '-1') }}>
+          {item
+            ? <DayColumn item={item} onChanged={onChanged} onCount={onCount} />
+            : <div className="adm-card"><h1>{labels[i]}</h1><p className="adm-muted">{empty}</p></div>}
         </div>
-        <span className={`adm-pill ${cancelled ? 'is-cancelled' : 'is-ended'}`}>{cancelled ? 'Odwołany' : 'Zakończony'}</span>
-      </summary>
-      <div className="adm-archive-body">
-        {cancelled && <p>Powód: {item.cancel_reason}</p>}
-        {!cancelled && !rows && <p className="adm-muted is-loading">Ładowanie…</p>}
-        {error && <div className="adm-msg" role="alert">{error}</div>}
-        {!cancelled && rows && !rows.length && <p className="adm-muted">Nikt nie był zapisany.</p>}
-        {!cancelled && rows && rows.map((r) => (
-          <div key={r.id} className="adm-between adm-archive-row">
-            <span className="adm-who">
-              <span className={r.absent ? 'adm-struck' : ''}>{r.name}{r.guest_name && <em className="adm-guest">Gość</em>}{r.absent && <em className="adm-guest adm-guest-muted">Nieob.</em>}</span>
-              <span className={`adm-amount ${r.paid ? 'is-paid' : ''}`}>{money(bill.amountOf(r))}{r.absent ? ' · zaległość za nieobecność' : ''}</span>
-            </span>
-            <button type="button" className={`adm-chip adm-toggle ${r.paid ? 'is-on' : ''}`} disabled={busyId === r.id} onPointerDown={markTouch} onClick={() => togglePaid(r)} aria-pressed={r.paid}>
-              <PayMark /> Zapłacił
-            </button>
-          </div>
-        ))}
-      </div>
-    </details>
+      ))}
+    </div>
+  );
+}
+
+/* Cofanie w czasie po zakończonych treningach: okno dwóch kolejnych treningów przesuwa się o jeden. */
+function EndedPager({ range, canOlder, canNewer, onOlder, onNewer }) {
+  const arrow = (d) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+  return (
+    <div className="adm-pager">
+      <span className="adm-pager-range num">{range}</span>
+      <button type="button" className="adm-pager-btn" disabled={!canOlder} onClick={onOlder}>{arrow('m15 18-6-6 6-6')}Poprzedni trening</button>
+      <button type="button" className="adm-pager-btn is-next" disabled={!canNewer} onClick={onNewer}>Następny trening{arrow('m9 18 6-6-6-6')}</button>
+    </div>
   );
 }
 
@@ -989,11 +936,11 @@ function UsersTab({ meId }) {
   );
 }
 
-const TAB_ICON = { current: <IconCalendar />, manage: <IconPlus />, archive: <IconHistory />, users: <IconUsers /> };
+const TAB_ICON = { current: <IconCalendar />, manage: <IconPlus />, ended: <IconHistory />, users: <IconUsers /> };
 const TABS = [
   ['current', 'Aktualny tydzień'],
   ['manage', 'Zarządzaj treningami'],
-  ['archive', 'Poprzednie treningi'],
+  ['ended', 'Zakończone treningi'],
   ['users', 'Użytkownicy'],
 ];
 
@@ -1001,8 +948,11 @@ export default function AdminPage() {
   const { session, profile } = useAuth();
   const router = useRouter();
   const [tab, setTab] = useState('current');
-  const [day, setDay] = useState(0); // telefon: 0 = poniedziałek, 1 = wtorek
+  const [day, setDay] = useState(0); // telefon: 0 = lewa kolumna (wcześniejszy trening), 1 = prawa
   const [dayTouched, setDayTouched] = useState(false); // przejście między dniami tylko po wyborze
+  const [offset, setOffset] = useState(0); // zakończone: ile treningów wstecz od najnowszego
+  const [pageDir, setPageDir] = useState(null); // kierunek ostatniego cofnięcia/przesunięcia (animacja wejścia)
+  const [tick, setTick] = useState(0); // co minutę: trening, który właśnie się skończył, przechodzi do zakończonych
   const [upcoming, setUpcoming] = useState([]);
   const [recent, setRecent] = useState([]);
   const [past, setPast] = useState([]);
@@ -1035,34 +985,55 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => { if (isAdmin) load(); }, [isAdmin, load]);
+  useEffect(() => {
+    const timer = setInterval(() => setTick((t) => t + 1), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
-  // Aktualny tydzień (zakończone treningi zostają do czwartku 00:00).
-  const week = useMemo(() => currentWeek(recent), [recent]);
+  // Najbliższe treningi: dwa najbliższe, które się jeszcze nie skończyły (trwający też).
+  const nearest = useMemo(() => recent.filter((s) => !isEnded(s)).slice(0, 2), [recent, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Zakończone treningi (bez odwołanych), od najnowszego.
+  const ended = useMemo(() => {
+    const all = new Map();
+    for (const s of [...past, ...recent]) if (isEnded(s) && s.status !== 'cancelled') all.set(s.id, s);
+    return [...all.values()].sort((a, b) => new Date(b.starts_at) - new Date(a.starts_at));
+  }, [past, recent, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  const endedPair = [ended[offset + 1], ended[offset]]; // starszy po lewej, nowszy po prawej
   // Zarządzanie: wzór bierzemy z najbliższego nadchodzącego terminu, wstrzymać można kolejny.
   const manage = useMemo(() => ({
     monday: upcoming.find((s) => weekdayKey(s.starts_at) === 'monday'),
     tuesday: upcoming.find((s) => weekdayKey(s.starts_at) === 'tuesday'),
   }), [upcoming]);
   const nextOf = (key) => upcoming.filter((s) => weekdayKey(s.starts_at) === key)[1];
-  // Poprzednie treningi: zakończone, poza tymi, które są jeszcze w aktualnym tygodniu.
-  const archive = past.filter((s) => s.id !== week.monday?.id && s.id !== week.tuesday?.id);
-
-  const days = ['Poniedziałek', 'Wtorek'].map((label, i) => {
-    const item = i ? week.tuesday : week.monday;
-    if (!item) return { label, detail: 'brak terminu' };
+  const shownPair = tab === 'ended' ? endedPair : [nearest[0], nearest[1]];
+  const capital = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const days = shownPair.map((item, i) => {
+    if (!item) return { label: tab === 'ended' ? (i ? 'Nowszy' : 'Starszy') : (i ? 'Kolejny' : 'Najbliższy'), detail: 'brak terminu' };
+    const p = parts(item.starts_at);
     const extra = item.status === 'cancelled' ? 'odwołany' : counts[item.id];
-    return { label, detail: [parts(item.starts_at).date, extra].filter(Boolean).join(' · ') };
+    return { label: capital(p.weekday), detail: [p.date, extra].filter(Boolean).join(' · ') };
   });
+  const pairRange = (() => {
+    const dates = endedPair.filter(Boolean).map((s) => parts(s.starts_at).date);
+    return dates.length === 2 ? `${dates[0]} – ${dates[1]}` : dates[0] || 'brak zakończonych treningów';
+  })();
+  const changeTab = (next) => {
+    setTab(next);
+    setDay(next === 'ended' ? 1 : 0); // zakończone: zaczynamy od najnowszego (prawa kolumna)
+    setDayTouched(false);
+    setPageDir(null);
+  };
+  const step = (by) => { setPageDir(by > 0 ? '-1' : '1'); setOffset((o) => o + by); };
 
   if (!session || !isAdmin) return null;
 
   return (
-    <section className={`adm-page ${tab === 'current' ? 'has-dayswitch' : ''}`}>
+    <section className={`adm-page ${tab === 'current' || tab === 'ended' ? 'has-dayswitch' : ''}`}>
       <div className="adm-topbar">
-        <AdminTabs tabs={TABS} icons={TAB_ICON} value={tab} onChange={setTab} />
+        <AdminTabs tabs={TABS} icons={TAB_ICON} value={tab} onChange={changeTab} />
       </div>
 
-      {tab === 'current' && (
+      {(tab === 'current' || tab === 'ended') && (
         <DaySwitch days={days} value={day} onChange={(i) => { setDayTouched(true); setDay(i); }} />
       )}
 
@@ -1070,15 +1041,16 @@ export default function AdminPage() {
       {loading ? <p className="adm-muted is-loading">Ładowanie treningów…</p> : (
         <div key={tab} className="tab-in">
           {tab === 'current' && (
-            <div className="adm-two adm-week">
-              {[week.monday, week.tuesday].map((item, i) => (
-                <div key={item?.id || i} className={`adm-col ${day === i ? '' : 'adm-day-off'} ${dayTouched ? 'day-in' : ''}`} style={{ '--dx': i ? '1' : '-1' }}>
-                  {item
-                    ? <DayColumn item={item} onChanged={load} onCount={setCount} />
-                    : <div className="adm-card"><h1>{i ? 'wtorek' : 'poniedziałek'}</h1><p className="adm-muted">Brak terminu. Dodaj go w zakładce „Zarządzaj treningami”.</p></div>}
-                </div>
-              ))}
-            </div>
+            <TrainingPair items={[nearest[0], nearest[1]]} labels={['najbliższy trening', 'kolejny trening']}
+              empty="Brak terminu. Dodaj go w zakładce „Zarządzaj treningami”." day={day} animate={dayTouched} onChanged={load} onCount={setCount} />
+          )}
+
+          {tab === 'ended' && (
+            <>
+              <EndedPager range={pairRange} canOlder={offset + 2 < ended.length} canNewer={offset > 0} onOlder={() => step(1)} onNewer={() => step(-1)} />
+              <TrainingPair items={endedPair} labels={['starszy trening', 'nowszy trening']} empty="Brak wcześniejszego zakończonego treningu."
+                day={day} animate={dayTouched || pageDir !== null} dir={pageDir} onChanged={load} onCount={setCount} />
+            </>
           )}
 
           {tab === 'manage' && (
@@ -1093,15 +1065,6 @@ export default function AdminPage() {
 
           {tab === 'users' && <UsersTab meId={session.user.id} />}
 
-          {tab === 'archive' && (
-            <div className="adm-manage">
-              <div className="adm-between"><h1>poprzednie treningi</h1><span className="adm-muted">Kliknij trening, aby rozwinąć skład i rozliczenie</span></div>
-              <div className="adm-grid">
-                {archive.map((item) => <ArchiveItem key={item.id} item={item} />)}
-                {!archive.length && <p className="adm-muted">Brak zakończonych treningów.</p>}
-              </div>
-            </div>
-          )}
         </div>
       )}
     </section>

@@ -387,3 +387,18 @@ html.kb-open .adm-page{padding-bottom:60vh}
 html.kb-open .adm-overlay{top:var(--vv-top);bottom:auto;height:var(--vv-h);overflow-y:auto;place-items:safe center;padding:8px}
 html.kb-open .adm-modal{padding:16px;gap:8px}
 html.kb-open .mainnav,html.kb-open .adm-dayswitch{visibility:hidden}
+
+/* Zakończone treningi: cofanie w czasie o jeden trening (okno dwóch kolejnych) */
+.adm-pager{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.adm-pager-range{grid-column:1/-1;color:var(--tv);font-size:12px;line-height:16px;text-align:center}
+.adm-pager-btn{min-height:44px;padding:0 12px 0 8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--cb);color:var(--tx);font-size:12px;line-height:16px;font-weight:600;transition:transform var(--t-state),background-color var(--t-hover),border-color var(--t-hover),opacity var(--t-hover)}
+.adm-pager-btn.is-next{padding:0 8px 0 12px}
+.adm-pager-btn:active:not(:disabled){transform:scale(.97)}
+.adm-pager-btn:disabled{opacity:.4}
+@media(hover:hover) and (pointer:fine){.adm-pager-btn:not(:disabled):hover{border-color:color-mix(in srgb,var(--tx) 40%,transparent)}}
+@media(min-width:900px){
+  .adm-pager{display:flex;align-items:center;gap:12px}
+  .adm-pager-range{order:2;flex:1}
+  .adm-pager-btn{order:1}
+  .adm-pager-btn.is-next{order:3}
+}

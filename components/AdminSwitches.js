@@ -45,11 +45,11 @@ export function DaySwitch({ days, value, onChange }) {
     <div className="adm-dayswitch">
       <div className="adm-days" data-day={value} role="tablist" aria-label="Wybierz trening do edycji">
         {days.map((d, i) => (
-          <button key={d.label} type="button" role="tab" aria-selected={value === i} onClick={() => onChange(i)}>{content(d)}</button>
+          <button key={i} type="button" role="tab" aria-selected={value === i} onClick={() => onChange(i)}>{content(d)}</button>
         ))}
         <span className="adm-days-plate" aria-hidden="true">
           <span className="adm-days-cut">
-            {days.map((d) => <span key={d.label}>{content(d)}</span>)}
+            {days.map((d, i) => <span key={i}>{content(d)}</span>)}
           </span>
         </span>
       </div>

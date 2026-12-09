@@ -118,9 +118,11 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
 - Treningi gracza: zakończony trening zostaje (wygaszony, „Zakończony”) do otwarcia
   kolejnych zapisów; przycisk „zapisy ruszają za HH:mm:ss” (połączone z odliczaniem z PR #44); po poniedziałku
   domyślnie wtorek.
-- Admin: aktualny tydzień przełącza się w czwartek 00:00; zakończone treningi
-  z przyciskami Zapłacił / Nieobecny; zakładka „Poprzednie treningi” z oznaczaniem
-  płatności; pole „Numer do BLIK” w „Zarządzaj treningami”.
+- Admin (9.12.2026): „Aktualny tydzień” pokazuje dwa najbliższe treningi (trwający też); skończony przechodzi
+  do zakładki „Zakończone treningi” 90 minut po starcie. Tam widać dwa ostatnie zakończone treningi z pełną
+  obsługą (skład, Zapłacił / Nieobecny, rozliczenie), a przyciski „Poprzedni trening” / „Następny trening”
+  przesuwają okno dwóch kolejnych treningów o jeden (odwołane są pomijane; sięga ok. 40 ostatnich treningów).
+  Pole „Numer do BLIK” jest w „Zarządzaj treningami”.
 - Rozliczenie: nieobecny ma zaległość koszt / lista główna, obecni dzielą koszt.
 - Profil: zapisane treningi, zakończone treningi, moje płatności.
 - Baza: `settings.blik_phone` + `blik_phone()` (`20261208_blik_phone.sql`, zastosowane).

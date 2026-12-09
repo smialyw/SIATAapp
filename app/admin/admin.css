@@ -449,9 +449,35 @@ html.kb-open .mainnav,html.kb-open .adm-dayswitch{visibility:hidden}
 @media(hover:hover) and (pointer:fine){.adm-filter:not([aria-pressed=true]):hover{color:var(--tx);border-color:color-mix(in srgb,var(--tx) 40%,transparent)}}
 .adm-empty{padding:20px 16px;text-align:center}
 
-/* Zaproszenia (układ roboczy, do przeprojektowania) */
-.adm-invite { display: grid; gap: 10px; }
-.adm-invite-form { display: grid; gap: 8px; max-width: 420px; }
-.adm-invite-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.adm-invite-link { display: flex; gap: 8px; align-items: center; }
-.adm-invite-link input { flex: 1; min-width: 0; }
+/* Zaproszenia: panel rozwijany pod nagłówkiem zakładki Użytkownicy */
+.inv-wrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--t-move),visibility 0s linear var(--t-move);visibility:hidden}
+.inv-wrap.is-open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows var(--t-move),visibility 0s}
+.inv-wrap>div{overflow:hidden;min-height:0}
+.inv-panel{margin-top:4px;gap:14px}
+.inv-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.inv-head h2{font-size:15px;line-height:20px}
+.inv-x{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r);color:var(--tv);transition:color var(--t-hover)}
+.inv-x:hover{color:var(--tx)}
+.inv-seg{display:flex;flex-wrap:wrap;gap:6px}
+.inv-field{display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--cb);transition:border-color var(--t-hover)}
+.inv-field:focus-within,.inv-field.is-bad{border-bottom-color:var(--tx)}
+.inv-ico{flex:0 0 auto;color:var(--tv)}
+.inv-field input{flex:1;min-width:0;padding:11px 0;font:inherit;font-size:15px;line-height:20px;background:transparent;border:0;color:var(--tx);outline:none}
+.inv-field input::placeholder{color:var(--tv);opacity:.75}
+.inv-res{display:flex;align-items:center;gap:10px;font-size:12px;line-height:16px;min-height:20px;animation:inv-in 240ms cubic-bezier(.2,0,0,1) both}
+.inv-res svg{flex:0 0 auto}
+.inv-res.is-ok svg{color:var(--accent)}
+.inv-res b{font-weight:500;overflow-wrap:anywhere}
+.inv-spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--tx);animation:inv-rot 700ms linear infinite}
+.inv-linkbox{display:grid;gap:8px;animation:inv-in 240ms cubic-bezier(.2,0,0,1) both}
+.inv-link{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:var(--r-lg);background:var(--bg);border:1px solid var(--line)}
+.inv-link input{flex:1;min-width:0;background:transparent;border:0;color:var(--tv);font:inherit;font-size:12px;line-height:16px;text-overflow:ellipsis;outline:none}
+.inv-link input:focus-visible{outline:2px solid var(--tx);outline-offset:2px;border-radius:var(--r-sm)}
+.inv-link .adm-btn{min-height:34px;padding:6px 14px}
+.inv-actions .adm-btn{min-height:44px;width:100%}
+.inv-hint{margin:0}
+.adm-head-invite{white-space:nowrap;flex:0 0 auto;min-height:42px}
+@keyframes inv-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes inv-rot{to{transform:rotate(360deg)}}
+@media(min-width:560px){.inv-actions .adm-btn{width:auto}}
+@media(prefers-reduced-motion:reduce){.inv-wrap,.inv-res,.inv-linkbox{transition:none;animation:none}.inv-spin{animation:none}}

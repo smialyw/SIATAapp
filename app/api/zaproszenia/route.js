@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { createClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '../../../lib/supabaseAdmin';
 
 export const dynamic = 'force-dynamic';
@@ -23,8 +24,13 @@ async function authorize(req) {
   if (uErr || !u?.user) return { res: fail('Sesja wygasła. Zaloguj się ponownie.', 401) };
 
   // Powód w komunikacie pomaga ustawić konfigurację; wywołujący jest tu już zalogowany.
-  const { data: me, error: pErr } = await admin.from('profiles').select('role, blocked').eq('id', u.user.id).single();
-  if (pErr || !me) return { res: fail('Brak uprawnień: serwer nie może odczytać profilu (sprawdź SUPABASE_SERVICE_ROLE_KEY).', 403) };
+  // Rolę czytamy w imieniu zalogowanego (jego token, RLS): rola serwisowa nie ma SELECT na profiles.
+  const asUser = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
+    global: { headers: { Authorization: `Bearer ${token}` } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: me, error: pErr } = await asUser.from('profiles').select('role, blocked').eq('id', u.user.id).single();
+  if (pErr || !me) return { res: fail('Brak uprawnień: nie udało się odczytać profilu konta.', 403) };
   if (me.role !== 'admin' || me.blocked) return { res: fail('Brak uprawnień: konto nie jest aktywnym adminem.', 403) };
   const list = allowedEmails();
   if (!list.length) return { res: fail('Brak uprawnień: na serwerze nie ma ustawionej zmiennej ZAPROSZENIA_ADMIN_EMAIL.', 403) };

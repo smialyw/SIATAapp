@@ -41,6 +41,7 @@ export default function Background() {
   const [still, setStill] = useState(false);
   const [tier, setTier] = useState(() => (typeof window === 'undefined' ? 0 : startTier()));
   const saver = useRef(false);
+  const [baked, setBaked] = useState(null); // { theme, url, ratio }: nieruchome tło jako zwykły obraz
 
   // Kolory idą za atrybutem data-theme na <html> (przełącza go zapamiętany motyw siata-theme).
   useEffect(() => {
@@ -121,9 +122,50 @@ export default function Background() {
     };
   }, [tier, frozen]);
 
+  // Nieruchome tło nie potrzebuje żywego kontekstu WebGL: raz rysujemy klatkę, zapisujemy ją jako obraz
+  // i zamiast płótna pokazujemy zwykły element z obrazem tła (lżejsze składanie warstw, mniej pamięci GPU).
+  useEffect(() => {
+    if (!frozen) return undefined;
+    const ratio = innerWidth / innerHeight;
+    if (baked && baked.theme === theme && Math.abs(baked.ratio - ratio) / baked.ratio < 0.2) return undefined;
+    let raf;
+    let tries = 0;
+    let dead = false;
+    const attempt = () => {
+      if (dead || ++tries > 240) return;
+      const el = document.getElementById('bg');
+      const mount = el?.paperShaderMount;
+      const canvas = el?.querySelector?.('canvas');
+      if (!mount || !canvas || !canvas.width) { raf = requestAnimationFrame(attempt); return; }
+      mount.setFrame(STILL_FRAME); // rysuje od razu; w tym samym zadaniu bufor da się jeszcze odczytać
+      canvas.toBlob((blob) => {
+        if (dead) return;
+        if (!blob || blob.size < 8000) { raf = requestAnimationFrame(attempt); return; } // pusta klatka: próbujemy jeszcze raz
+        setBaked({ theme, url: URL.createObjectURL(blob), ratio });
+      }, 'image/png');
+    };
+    raf = requestAnimationFrame(attempt);
+    return () => { dead = true; cancelAnimationFrame(raf); };
+  }, [frozen, theme, baked]);
+  useEffect(() => () => { if (baked) URL.revokeObjectURL(baked.url); }, [baked]);
+  // Mocno zmieniony kształt okna (obrót telefonu): rysujemy tło od nowa.
+  useEffect(() => {
+    let timer;
+    const check = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => setBaked((b) => (b && Math.abs(b.ratio - innerWidth / innerHeight) / b.ratio >= 0.2 ? null : b)), 500);
+    };
+    addEventListener('resize', check);
+    return () => { clearTimeout(timer); removeEventListener('resize', check); };
+  }, []);
+
   const p = THEMES[theme];
+  if (baked && baked.theme === theme) {
+    return <div id="bg" aria-hidden="true" style={{ backgroundImage: `url(${baked.url})`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }} />;
+  }
   return (
     <GrainGradient
+      key={theme}
       id="bg"
       aria-hidden="true"
       colorBack={p.colorBack}

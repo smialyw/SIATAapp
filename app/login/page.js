@@ -42,9 +42,14 @@ export default function Login() {
   return (
     <div className="lg">
       <section>
-        <span className="lg-eyebrow">Twoja grupa treningowa</span>
         <h1 className="hero">Zapraszamy na gierkę.</h1>
-        <p className="lg-lead">„Nikt nie chce wiedzieć, co tam było między nami, ale ja nie chcę zapomnieć lata. Śmialiśmy się razem tak pijani.”</p><span className="sm tv" style={{ display: 'block', marginTop: 8 }}>— Sentino "Lato"</span>
+        <p className="lg-lead quoteSenti">
+          „Myślę o niej tutaj cały czas<br />
+          Zapomniałem jak to było, ale pamiętam ten smak<br />
+          Morza szum, sól na jej ustach, biały piasek w włosach<br />
+          Opalona skóra, muszę lato uratować”
+          <span className="sm tv" style={{ marginLeft: 8, whiteSpace: 'nowrap' }}>- Sentino "Lato"</span>
+        </p>
         <div className="lg-facts">
           <div><small>Treningi</small><b>Poniedziałek i wtorek · 20:00</b></div>
           <div className="vr" aria-hidden="true" />
@@ -57,7 +62,7 @@ export default function Login() {
         <form key={mode} className="lg-form" onSubmit={submit}>
           <div className="lg-f">
             <label htmlFor="email">Adres e-mail</label>
-            <input id="email" type="email" required autoComplete="email" value={email} placeholder="email@gmail.com" onChange={(e) => setEmail(e.target.value)} />
+            <input id="email" type="email" required autoComplete="email" value={email} placeholder=". . ." onChange={(e) => setEmail(e.target.value)} />
           </div>
           {mode !== 'forgot' && (
             <div className="lg-f">
@@ -66,7 +71,7 @@ export default function Login() {
                 <button type="button" onClick={() => setShow(!show)}>{show ? 'Ukryj' : 'Pokaż'}</button>
               </div>
               <input id="pw" type={show ? 'text' : 'password'} required minLength={8} autoComplete="current-password"
-                value={pw} placeholder="min. 8 znaków" onChange={(e) => setPw(e.target.value)} />
+                value={pw} placeholder=". . ." onChange={(e) => setPw(e.target.value)} />
             </div>
           )}
           {err && <p className="msg" role="alert">{err}</p>}
@@ -79,14 +84,13 @@ export default function Login() {
             {mode === 'forgot'
               ? <button type="button" onClick={() => to('login')}>Wróć do logowania</button>
               : <button type="button" onClick={() => to('forgot')}>Nie pamiętasz hasła?</button>}
-            <span className="tv">Sala B · 20:00–21:30</span>
           </div>
         </form>
       </section>
 
       <footer className="lg-foot">
-        <span>Konto założysz tylko z zaproszenia od admina</span>
-        <span>Poniedziałek &amp; Wtorek</span>
+        <span>Dostęp tylko dla zaproszonych graczy</span>
+        <span>W przypadku problemów z logowaniem skontaktuj się z Wojtkiem.</span>
       </footer>
     </div>
   );

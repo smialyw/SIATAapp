@@ -47,6 +47,12 @@ h1,h2{font-family:var(--f-unb),sans-serif;font-weight:700;letter-spacing:-.2px}
 .num{font-variant-numeric:tabular-nums}
 #bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 @supports (height:100lvh){#bg{bottom:auto;height:100lvh}}
+/* Nieruchome tło: po jednym obrazie na motyw, widoczny wybiera atrybut data-theme (bez JS). */
+.bg-img{position:absolute;inset:0;background-size:100% 100%;background-repeat:no-repeat}
+[data-theme=light] .bg-dark,html:not([data-theme=light]) .bg-light{display:none}
+/* Ukryte płótno, na którym rysuje się obraz drugiego motywu. */
+#bg-bake{position:fixed;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none;z-index:-1}
+@supports (height:100lvh){#bg-bake{bottom:auto;height:100lvh}}
 #grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.05;background-image:url(/grain-1x.png);background-image:image-set(url(/grain-1x.png) 1x,url(/grain-2x.png) 2x);background-size:160px 160px}
 .wrap{position:relative;z-index:2;max-width:1152px;margin:0 auto;padding:0 16px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 12px}

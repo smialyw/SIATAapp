@@ -1,15 +1,27 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 
 // Sekcja admina: zaproszenie jednorazowe (e-mail albo link do wysłania ręcznie).
 export default function InviteForm() {
+  const [allowed, setAllowed] = useState(false);
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [info, setInfo] = useState('');
   const [link, setLink] = useState('');
   const [copied, setCopied] = useState(false);
+
+  // Sekcję widzi tylko konto, któremu serwer pozwala zapraszać (ZAPROSZENIA_ADMIN_EMAIL).
+  useEffect(() => {
+    let off = false;
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      const res = await fetch('/api/zaproszenia', { headers: { Authorization: `Bearer ${data.session?.access_token || ''}` } }).catch(() => null);
+      if (!off && res?.ok) setAllowed(true);
+    })();
+    return () => { off = true; };
+  }, []);
 
   async function send(tryb) {
     setErr(''); setInfo(''); setLink(''); setCopied(false); setBusy(true);
@@ -32,6 +44,8 @@ export default function InviteForm() {
   async function copy() {
     try { await navigator.clipboard.writeText(link); setCopied(true); } catch { setErr('Nie udało się skopiować. Zaznacz link i skopiuj ręcznie.'); }
   }
+
+  if (!allowed) return null;
 
   return (
     <section className="adm-invite" aria-labelledby="inv-h">

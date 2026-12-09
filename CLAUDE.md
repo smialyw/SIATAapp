@@ -19,7 +19,7 @@ npm start       # serve the production build
 
 There is no test suite, linter, or formatter configured. Use `npm run build` to catch compile errors.
 
-Required env vars (in `.env.local`, git-ignored): `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. For invitations also the server-only `SUPABASE_SERVICE_ROLE_KEY` (never `NEXT_PUBLIC_`, never committed).
+Required env vars (in `.env.local`, git-ignored): `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. For invitations also the server-only `SUPABASE_SERVICE_ROLE_KEY` (never `NEXT_PUBLIC_`, never committed) and `ZAPROSZENIA_ADMIN_EMAIL` (comma-separated e-mails of the only accounts allowed to invite).
 
 ## Architecture
 

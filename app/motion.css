@@ -25,9 +25,9 @@
 
 /* ---- Przesuwany wskaźnik aktywnej zakładki (lib/useIndicator.js) ---- */
 .day-switcher,.lg-tabs{position:relative}
-.ind{position:absolute;left:0;top:0;z-index:0;width:var(--ind-w,0);height:var(--ind-h,0);transform:translate(var(--ind-x,0),var(--ind-y,0));opacity:var(--ind-o,0);pointer-events:none}
+.ind{position:absolute;left:0;top:0;z-index:0;width:1px;height:var(--ind-h,0);transform-origin:0 0;transform:translate(var(--ind-x,0),var(--ind-y,0)) scaleX(var(--ind-sx,0));opacity:var(--ind-o,0);pointer-events:none}
 .ind::before{content:"";position:absolute;inset:0;border-radius:var(--r-md);background:var(--sec)}
-[data-ind=ready] .ind{transition:transform var(--t-move),width var(--t-move),height var(--t-move),opacity var(--t-hover)}
+[data-ind=ready] .ind{transition:transform var(--t-move),opacity var(--t-hover)}
 [data-ind]>:not(.ind){position:relative;z-index:1}
 /* Gdy wskaźnik działa, aktywny element nie ma własnego tła ani podkreślenia */
 .day-switcher[data-ind] button.active{background:transparent!important}

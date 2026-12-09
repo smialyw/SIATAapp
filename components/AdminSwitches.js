@@ -48,7 +48,9 @@ export function DaySwitch({ days, value, onChange }) {
           <button key={d.label} type="button" role="tab" aria-selected={value === i} onClick={() => onChange(i)}>{content(d)}</button>
         ))}
         <span className="adm-days-plate" aria-hidden="true">
-          {days.map((d) => <span key={d.label}>{content(d)}</span>)}
+          <span className="adm-days-cut">
+            {days.map((d) => <span key={d.label}>{content(d)}</span>)}
+          </span>
         </span>
       </div>
     </div>

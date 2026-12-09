@@ -1,7 +1,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { IconCalendar, IconUser, IconShield, IconCrown } from './Icons';
 import { supabase } from '../lib/supabase';
 import Background from './Background';
@@ -20,11 +20,12 @@ export default function Shell({ children }) {
   const [session, setSession] = useState(undefined); // undefined = ładowanie, null = niezalogowany
   const [profile, setProfile] = useState(null);
   const path = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     // supabase-js ponawia zdarzenie z nowym obiektem sesji przy odświeżeniu tokenu i powrocie na kartę.
     // Dla tej samej osoby zostawiamy poprzedni obiekt, żeby nie odpalać od nowa pobierania profilu i listy treningów.
-    const keep = (next) => setSession((prev) => (prev && next && prev.user?.id === next.user?.id ? prev : next));
+    const keep = (next) => setSession((prev) => (prev && next && prev.user?.id === next.user?.id && prev.user?.updated_at === next.user?.updated_at ? prev : next));
     supabase.auth.getSession().then(({ data }) => keep(data.session));
     const { data } = supabase.auth.onAuthStateChange((_e, s) => keep(s));
     return () => data.subscription.unsubscribe();
@@ -52,6 +53,11 @@ export default function Shell({ children }) {
     if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
   }, []);
 
+  // Osoba z zaproszenia ma sesję od razu po kliknięciu linku. Dopóki nie ustawi hasła, widzi tylko /zaproszenie.
+  const mustFinish = !!session?.user?.invited_at && !session.user.user_metadata?.haslo_ustawione;
+  useEffect(() => { if (mustFinish && path !== '/zaproszenie') router.replace('/zaproszenie'); }, [mustFinish, path, router]);
+  const bare = mustFinish || path === '/zaproszenie';
+
   const isAdmin = profile?.role === 'admin' && !profile.blocked;
   const ini = (profile?.nick || '?').split(/\s+/).map((s) => s[0]).slice(0, 2).join('').toUpperCase();
 
@@ -63,7 +69,7 @@ export default function Shell({ children }) {
       <div className="wrap">
         <header className="top">
           <Link href="/" className="logo">SIATA</Link>
-          {profile && !profile.blocked && (
+          {profile && !profile.blocked && !bare && (
             <nav className="mainnav" aria-label="Nawigacja">
               {NAV.filter((item) => !item.admin || profile.role === 'admin').map(({ href, label, Icon }) => (
                 <Link key={href} href={href} className={path === href ? 'on' : ''} aria-current={path === href ? 'page' : undefined} title={label}>
@@ -72,7 +78,7 @@ export default function Shell({ children }) {
               ))}
             </nav>
           )}
-          {profile && (
+          {profile && !bare && (
             <div className="row">
               <span className="avt-wrap">
                 <Link href="/profil" className={`avt ${profile.avatar_url ? 'has-img' : ''}`} aria-label={`Profil: ${profile.nick}${isAdmin ? ' (administrator)' : ''}`} title={isAdmin ? 'Profil · administrator' : 'Profil'}>{profile.avatar_url ? <img src={profile.avatar_url} alt="" width="40" height="40" referrerPolicy="no-referrer" /> : ini}</Link>

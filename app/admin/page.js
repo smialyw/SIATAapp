@@ -875,9 +875,121 @@ function UserStatsModal({ user, games, leaves, closing, onClose, onToggle, busyI
   ), document.body);
 }
 
+const PAGE = 15;
+const guestKey = (name) => name.trim().replace(/\s+/g, ' ').toLowerCase();
+const signupsWord = (n) => (n === 1 ? 'zapis' : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'zapisy' : 'zapisów');
+
+function MoreButton({ shown, total, onMore }) {
+  if (shown >= total) return null;
+  return <button type="button" className="adm-btn adm-more" onClick={onMore}>Wczytaj więcej <span className="adm-muted">({shown} z {total})</span></button>;
+}
+
+/* Goście: nazwa + kto dodał + notatka admina (tabela guest_notes, klucz = znormalizowana nazwa). */
+function GuestsSection() {
+  const [guests, setGuests] = useState(null);
+  const [notes, setNotes] = useState({});
+  const [notesOff, setNotesOff] = useState(false);
+  const [limit, setLimit] = useState(PAGE);
+  const [openKey, setOpenKey] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const [{ data: rows, error: e1 }, { data: noteRows, error: e2 }] = await Promise.all([
+        supabase.from('signups').select('guest_name, added_by_nick, signed_at').not('guest_name', 'is', null).order('signed_at', { ascending: false }).limit(2000),
+        supabase.from('guest_notes').select('name_key, note'),
+      ]);
+      if (!alive) return;
+      if (e1) { setError(e1.message); setGuests([]); return; }
+      if (e2) setNotesOff(true); // tabela notatek jeszcze nie istnieje
+      const map = new Map();
+      for (const r of rows || []) {
+        const key = guestKey(r.guest_name);
+        if (!key) continue;
+        const g = map.get(key) || { key, name: r.guest_name.trim(), by: new Set(), count: 0, last: r.signed_at };
+        g.count += 1;
+        if (r.added_by_nick) g.by.add(r.added_by_nick);
+        map.set(key, g);
+      }
+      setGuests([...map.values()].map((g) => ({ ...g, by: [...g.by] })));
+      setNotes(Object.fromEntries((noteRows || []).map((n) => [n.name_key, n.note])));
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  async function saveNote(g) {
+    setBusy(true); setError('');
+    const note = draft.trim() || null;
+    const { error: e } = await supabase.from('guest_notes').upsert({ name_key: g.key, guest_name: g.name, note, updated_at: new Date().toISOString() });
+    setBusy(false);
+    if (e) { setError(e.message); return; }
+    setNotes((all) => ({ ...all, [g.key]: note }));
+    setEditing(null);
+  }
+
+  return (
+    <div className="adm-manage adm-guests">
+      <div className="adm-between">
+        <div>
+          <h1>goście</h1>
+          <p className="adm-muted">Goście nie mają kont: lista powstaje z zapisów. Notatka jest przypięta do nazwy gościa.</p>
+        </div>
+        <span className="adm-muted adm-tab">{guests ? guests.length : ''}</span>
+      </div>
+      {error && <div className="adm-msg" role="alert">{error}</div>}
+      {notesOff && <div className="adm-msg" role="status">Notatki admina będą dostępne po dodaniu tabeli guest_notes w bazie.</div>}
+      {!guests ? <p className="adm-muted is-loading">Ładowanie gości…</p> : (
+        <div className="adm-card adm-users">
+          {guests.slice(0, limit).map((g) => {
+            const open = openKey === g.key;
+            const note = notes[g.key];
+            return (
+              <div key={g.key} className="vc-item">
+                <button type="button" className="vc-head" aria-expanded={open} onClick={() => { setOpenKey(open ? null : g.key); setEditing(null); }}>
+                  <span className="adm-who">
+                    <span className="adm-name"><span>{g.name}</span><em className="adm-guest">Gość</em></span>
+                    <span className="adm-muted">dodany przez: {g.by.length ? g.by.join(', ') : 'brak danych'} · {g.count} {signupsWord(g.count)}</span>
+                  </span>
+                  <span className={`vc-flag ${note ? 'has' : ''}`}>{note ? 'notatka' : 'brak notatki'}</span>
+                  <span className="vc-chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg></span>
+                </button>
+                {open && (
+                  <div className="vc-body">
+                    {editing === g.key ? (
+                      <div className="adm-note-edit">
+                        <textarea className="adm-input adm-note-input" rows={3} maxLength={300} value={draft} onChange={(e) => setDraft(e.target.value)} aria-label={`Notatka admina o gościu ${g.name}`} placeholder="Notatka widoczna tylko dla adminów" autoFocus />
+                        <div className="adm-actions">
+                          <button type="button" className="adm-chip adm-chip-save" disabled={busy} onClick={() => saveNote(g)}><IconCheck />Zapisz</button>
+                          <button type="button" className="adm-chip" disabled={busy} onClick={() => setEditing(null)}><IconClose />Anuluj</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <p className={`adm-note-text ${note ? '' : 'is-empty'}`}>{note || 'Brak notatki admina'}</p>
+                        {!notesOff && <div className="adm-actions"><button type="button" className="adm-chip" onClick={() => { setDraft(note || ''); setEditing(g.key); }}><IconPencil />{note ? 'Edytuj notatkę' : 'Dodaj notatkę'}</button></div>}
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {!guests.length && <p className="adm-muted">Brak gości.</p>}
+        </div>
+      )}
+      {guests && <MoreButton shown={Math.min(limit, guests.length)} total={guests.length} onMore={() => setLimit((n) => n + PAGE)} />}
+    </div>
+  );
+}
+
 function UsersTab({ meId }) {
   const [users, setUsers] = useState(null);
   const [query, setQuery] = useState('');
+  const [limit, setLimit] = useState(PAGE);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
   const [games, setGames] = useState(null);
@@ -949,11 +1061,11 @@ function UsersTab({ meId }) {
         <span className="adm-muted adm-tab">{users ? `${users.length} ${users.length === 1 ? 'konto' : (users.length % 10 >= 2 && users.length % 10 <= 4 && !(users.length % 100 >= 12 && users.length % 100 <= 14)) ? 'konta' : 'kont'}` : ''}</span>
       </div>
       <label className="adm-label" htmlFor="users-search">Szukaj po nicku lub e-mailu</label>
-      <input id="users-search" className="adm-input" type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <input id="users-search" className="adm-input" type="search" value={query} onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
       {error && <div className="adm-msg" role="alert">{error}</div>}
       {!users ? <p className="adm-muted is-loading">Ładowanie użytkowników…</p> : (
         <div className="adm-card adm-users">
-          {shown.map((u) => {
+          {shown.slice(0, limit).map((u) => {
             const mine = games?.[u.id] || [];
             const unpaid = mine.filter((g) => !g.paid).length;
             const attended = mine.filter((g) => !g.absent).length;
@@ -977,6 +1089,7 @@ function UsersTab({ meId }) {
           {!shown.length && <p className="adm-muted">Brak wyników.</p>}
         </div>
       )}
+      {users && <MoreButton shown={Math.min(limit, shown.length)} total={shown.length} onMore={() => setLimit((n) => n + PAGE)} />}
       {modalUser && (
         <UserStatsModal
           user={modalUser} games={games?.[modalUser.id] || []} leaves={leaveCounts ? (leaveCounts[modalUser.id] || 0) : null} closing={modalClosing}
@@ -984,6 +1097,7 @@ function UsersTab({ meId }) {
         />
       )}
       {toastShown && <div className={`adm-toast ${toastClosing ? 'is-closing' : ''}`} role="status">{toastShown}</div>}
+      <GuestsSection />
     </div>
   );
 }

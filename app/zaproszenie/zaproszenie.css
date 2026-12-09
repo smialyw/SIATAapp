@@ -1,0 +1,47 @@
+/* Widok zaproszenia: układ i klasy formularza dzieli z logowaniem (app/login/login.css) */
+.iv{padding-top:24px}
+.iv-solo{max-width:440px;padding:32px 0 8px}
+.iv-h1{font-family:var(--f-unb),sans-serif;font-weight:800;font-size:28px;line-height:34px;letter-spacing:-.6px;margin:0 0 12px;text-wrap:balance}
+.iv-h2{font-size:20px;line-height:26px;margin-bottom:6px}
+.iv-sub{font-size:13px;line-height:20px;color:var(--tv);margin-bottom:24px}
+.iv-acct{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:28px}
+.iv-acct small{display:block;font-size:11px;line-height:14px;color:var(--tv)}
+.iv-acct b{display:block;font-weight:500;font-size:14px;line-height:20px;overflow-wrap:anywhere}
+.iv-acct svg{flex:0 0 auto;color:var(--tv)}
+.iv .lg-f .msg{margin-top:10px}
+.iv-hint{font-size:12px;line-height:16px;color:var(--tv);display:flex;align-items:center;gap:8px;min-height:20px;transition:color var(--t-hover)}
+.iv-hint svg{flex:0 0 auto;opacity:.6;transition:opacity var(--t-hover),color var(--t-hover)}
+.iv-hint.ok{color:var(--tx)}
+.iv-hint.ok svg{opacity:1;color:var(--accent)}
+.iv .btn:disabled{opacity:.45}
+.iv-cta{margin-top:24px;text-decoration:none;justify-content:space-between;min-height:54px;padding:14px 24px}
+.iv-lead,.iv .lg-lead{max-width:28rem}
+
+/* wejście: jedno, spokojne */
+@keyframes iv-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.iv-in{animation:iv-in 420ms cubic-bezier(.2,0,0,1) both}
+.iv-d1{animation-delay:70ms}
+
+/* sprawdzanie zaproszenia */
+.iv-skel{display:grid;gap:22px}
+.iv-skel i{display:block;height:14px;width:100%;border-radius:3px;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--tv) 30%,transparent),var(--line));background-size:200% 100%;animation:iv-sh 1.4s linear infinite}
+@keyframes iv-sh{to{background-position:-200% 0}}
+
+/* sukces */
+.iv-ok{display:grid;gap:12px;justify-items:start}
+.iv-ok .iv-h1{margin:4px 0 0}
+.iv-ok .ring,.iv-ok .chk{stroke-dasharray:140;stroke-dashoffset:140;animation:iv-draw 600ms cubic-bezier(.2,0,0,1) forwards}
+.iv-ok .chk{stroke-dasharray:30;stroke-dashoffset:30;animation-delay:200ms;color:var(--tx)}
+@keyframes iv-draw{to{stroke-dashoffset:0}}
+.iv-ok .iv-cta{width:100%}
+
+/* telefon: formularz ma być w zasięgu od pierwszego ekranu */
+@media(max-width:899px){
+  .lg.iv{padding-top:8px;gap:24px}
+  .lg.iv h1.hero{font-size:32px;line-height:36px;margin-bottom:10px}
+  .lg.iv .lg-lead{font-size:14px;line-height:20px}
+  .lg.iv .lg-facts{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .iv-in,.iv-skel i,.iv-ok .ring,.iv-ok .chk{animation:none!important;stroke-dashoffset:0!important}
+}

@@ -19,13 +19,13 @@ npm start       # serve the production build
 
 There is no test suite, linter, or formatter configured. Use `npm run build` to catch compile errors.
 
-Required env vars (in `.env.local`, git-ignored): `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+Required env vars (in `.env.local`, git-ignored): `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. For invitations also the server-only `SUPABASE_SERVICE_ROLE_KEY` (never `NEXT_PUBLIC_`, never committed).
 
 ## Architecture
 
-- **Everything is client-side.** Every page and `components/Shell.js` start with `'use client'`. There are no API routes, server actions, or middleware; data access goes through the single browser client in `lib/supabase.js`. Authorization therefore depends on Supabase row-level security, not on app code.
+- **Almost everything is client-side.** Every page and `components/Shell.js` start with `'use client'`. There are no server actions or middleware; data access goes through the single browser client in `lib/supabase.js`. The only server code is `app/api/zaproszenia/route.js` (admin invitations, uses `lib/supabaseAdmin.js` and the secret `SUPABASE_SERVICE_ROLE_KEY`; see ADR 0018). Authorization therefore depends on Supabase row-level security, not on app code.
 - **`components/Shell.js`** wraps every page (mounted in `app/layout.js`). It owns auth state and exposes it via `useAuth()` → `{ session, profile }`. `session` is `undefined` while loading, `null` when signed out; pages rely on this distinction (e.g. `app/page.js` redirects to `/login` only when `session === null`). `profile` is the row from `profiles` for the signed-in user. Shell also renders the header and the animated canvas background.
-- **Routes:** `/` (training list, `app/page.js`), `/login` (login / register / forgot-password modes in one form), `/reset` (set new password after the Supabase recovery email redirect).
+- **Routes:** `/` (training list, `app/page.js`), `/login` (login / forgot-password; sign-up is invite-only), `/zaproszenie` (invited user picks nick and password), `/reset` (set new password after the Supabase recovery email redirect).
 
 ### Supabase data model (as used by the frontend)
 

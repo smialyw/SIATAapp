@@ -115,7 +115,7 @@
 .pt-clear>span:last-child{display:flex;flex-direction:column;gap:2px}
 .pt-clear strong{font-size:14px;line-height:20px;font-weight:600}
 .pt-clear small{color:var(--tv);font-size:12px;line-height:16px}
-.pt-owe{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:8px 0 4px;padding:16px;border-radius:var(--r-lg);background:var(--sec);color:var(--onsec)}
+.pt-owe{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin:-8px -16px 4px;padding:20px 16px;border-radius:calc(var(--r-xl) - 1px) calc(var(--r-xl) - 1px) 0 0;background:var(--sec);color:var(--onsec)}
 .pt-owe .pt-label,.pt-owe .pt-sub{color:inherit;opacity:.8}
 .pt-owe-sum,.pt-owe-blik{display:flex;flex-direction:column;gap:4px;min-width:0}
 .pt-owe-sum strong{font-family:var(--f-unb),sans-serif;font-size:32px;line-height:36px;font-weight:700;letter-spacing:-.8px}
@@ -127,7 +127,7 @@
 .pt-copy:active{transform:scale(.94)}
 .pt-toast{margin-top:8px;padding:8px 12px;border-radius:var(--r-md);background:var(--sec);color:var(--onsec);font-size:12px;line-height:16px;animation:fade-in var(--t-enter)}
 .pt-toast.is-closing{animation:fade-out var(--t-exit) forwards}
-@media(min-width:900px){.pt-card{padding:8px 24px}.pt-owe-sum strong{font-size:40px;line-height:46px;letter-spacing:-1px}}
+@media(min-width:900px){.pt-card{padding:8px 24px}.pt-owe{margin:-8px -24px 4px;padding:24px}.pt-owe-sum strong{font-size:40px;line-height:46px;letter-spacing:-1px}}
 /* Skład zakończonego treningu: kolumny o ograniczonej szerokości, nazwa do lewej,
    plakietki do prawej (równo pod sobą); numeracja z góry na dół jak na liście głównej */
 .pt-players ol{grid-template-columns:repeat(2,minmax(0,200px));grid-auto-flow:column;grid-template-rows:repeat(var(--rows,1),auto);column-gap:24px}

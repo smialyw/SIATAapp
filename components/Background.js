@@ -44,7 +44,8 @@ export default function Background() {
   const [still, setStill] = useState(false);
   const [tier, setTier] = useState(() => (typeof window === 'undefined' ? 0 : startTier()));
   const saver = useRef(false);
-  const [baked, setBaked] = useState(null); // { theme, url, ratio }: nieruchome tło jako zwykły obraz
+  // Nieruchome tło jako zwykłe obrazy, po jednym na motyw: { dark, light, ratio }.
+  const [images, setImages] = useState({ dark: null, light: null, ratio: 0 });
 
   // Kolory idą za atrybutem data-theme na <html> (przełącza go zapamiętany motyw siata-theme).
   useEffect(() => {
@@ -125,18 +126,22 @@ export default function Background() {
     };
   }, [tier, frozen]);
 
-  // Nieruchome tło nie potrzebuje żywego kontekstu WebGL: raz rysujemy klatkę, zapisujemy ją jako obraz
-  // i zamiast płótna pokazujemy zwykły element z obrazem tła (lżejsze składanie warstw, mniej pamięci GPU).
+  // Nieruchome tło nie potrzebuje żywego kontekstu WebGL: rysujemy klatkę raz i zapisujemy ją jako obraz.
+  // Najpierw bieżący motyw (na żywym płótnie), potem w tle drugi (na ukrytym płótnie #bg-bake).
+  // Gdy są oba, zmiana motywu to czysty CSS ([data-theme] pokazuje właściwy obraz), więc dzieje się
+  // w tej samej klatce co reszta strony i wchodzi w przejście widoku (View Transition) bez mrugnięcia.
+  const other = theme === 'light' ? 'dark' : 'light';
+  const want = !images[theme] ? theme : !images[other] ? other : null;
   useEffect(() => {
-    if (!frozen) return undefined;
+    if (!frozen || !want) return undefined;
     const ratio = innerWidth / innerHeight;
-    if (baked && baked.theme === theme && Math.abs(baked.ratio - ratio) / baked.ratio < 0.2) return undefined;
+    const id = want === theme ? 'bg' : 'bg-bake';
     let raf;
     let tries = 0;
     let dead = false;
     const attempt = () => {
       if (dead || ++tries > 240) return;
-      const el = document.getElementById('bg');
+      const el = document.getElementById(id);
       const mount = el?.paperShaderMount;
       const canvas = el?.querySelector?.('canvas');
       // Płótno zaczyna od domyślnych 300×150; czekamy, aż biblioteka dopasuje je do ekranu (ten sam kształt co tło).
@@ -146,35 +151,34 @@ export default function Background() {
       canvas.toBlob((blob) => {
         if (dead) return;
         if (!blob || blob.size < 8000) { raf = requestAnimationFrame(attempt); return; } // pusta klatka: próbujemy jeszcze raz
-        setBaked({ theme, url: URL.createObjectURL(blob), ratio });
+        setImages((prev) => ({ ...prev, [want]: URL.createObjectURL(blob), ratio }));
       }, 'image/png');
     };
     raf = requestAnimationFrame(attempt);
     return () => { dead = true; cancelAnimationFrame(raf); };
-  }, [frozen, theme, baked]);
-  useEffect(() => () => { if (baked) URL.revokeObjectURL(baked.url); }, [baked]);
+  }, [frozen, want, theme]);
   // Mocno zmieniony kształt okna (obrót telefonu): rysujemy tło od nowa.
   useEffect(() => {
     let timer;
     const check = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => setBaked((b) => (b && Math.abs(b.ratio - innerWidth / innerHeight) / b.ratio >= 0.2 ? null : b)), 500);
+      timer = setTimeout(() => setImages((prev) => {
+        if (!prev.ratio || Math.abs(prev.ratio - innerWidth / innerHeight) / prev.ratio < 0.2) return prev;
+        [prev.dark, prev.light].forEach((url) => url && URL.revokeObjectURL(url));
+        return { dark: null, light: null, ratio: 0 };
+      }), 500);
     };
     addEventListener('resize', check);
     return () => { clearTimeout(timer); removeEventListener('resize', check); };
   }, []);
 
-  const p = THEMES[theme];
-  if (baked && baked.theme === theme) {
-    return <div id="bg" aria-hidden="true" style={{ backgroundImage: `url(${baked.url})`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }} />;
-  }
-  return (
+  const shader = (id, name, extra = {}) => (
     <GrainGradient
-      key={theme}
-      id="bg"
+      key={id + name}
+      id={id}
       aria-hidden="true"
-      colorBack={p.colorBack}
-      colors={p.colors}
+      colorBack={THEMES[name].colorBack}
+      colors={THEMES[name].colors}
       shape="corners"
       softness={0.56}
       intensity={0.14}
@@ -185,6 +189,19 @@ export default function Background() {
       frame={STILL_FRAME}
       minPixelRatio={1}
       maxPixelCount={frozen ? STILL_PX : TIERS[Math.min(tier, TIERS.length - 1)].px}
+      {...extra}
     />
   );
+
+  if (frozen && images[theme]) {
+    return (
+      <>
+        <div id="bg" aria-hidden="true">
+          {['dark', 'light'].map((name) => images[name] && <div key={name} className={`bg-img bg-${name}`} style={{ backgroundImage: `url(${images[name]})` }} />)}
+        </div>
+        {want && shader('bg-bake', want)}
+      </>
+    );
+  }
+  return shader('bg', theme);
 }

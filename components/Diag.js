@@ -13,8 +13,6 @@ const TOGGLES = [
   ['trans', 'Przejścia i hovery', '*:not([data-diag] *){transition:none!important}'],
   ['dock', 'Animacja dolnego menu', '.mainnav a,.nav-label,.nav-label>span,.mainnav svg{transition:none!important}'],
   ['shadow', 'Cienie', '*:not([data-diag] *){box-shadow:none!important}'],
-  // Próba ruchu tła bez WebGL: nieruchomy obraz powoli dryfuje samym transformem (działa poza głównym wątkiem).
-  ['drift', 'powolny dryf tła (próba)', '@keyframes siata-drift{from{transform:translate3d(-3%,-2%,0) scale(1.18) rotate(-1deg)}to{transform:translate3d(3%,2%,0) scale(1.28) rotate(2deg)}}#bg{animation:siata-drift 45s ease-in-out infinite alternate;will-change:transform}', 'włącz'],
 ];
 
 export default function Diag({ onClose }) {

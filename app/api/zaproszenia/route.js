@@ -22,9 +22,13 @@ async function authorize(req) {
   const { data: u, error: uErr } = await admin.auth.getUser(token);
   if (uErr || !u?.user) return { res: fail('Sesja wygasła. Zaloguj się ponownie.', 401) };
 
-  const { data: me } = await admin.from('profiles').select('role, blocked').eq('id', u.user.id).single();
-  if (!me || me.role !== 'admin' || me.blocked) return { res: fail('Brak uprawnień.', 403) };
-  if (!allowedEmails().includes(String(u.user.email || '').toLowerCase())) return { res: fail('Brak uprawnień.', 403) };
+  // Powód w komunikacie pomaga ustawić konfigurację; wywołujący jest tu już zalogowany.
+  const { data: me, error: pErr } = await admin.from('profiles').select('role, blocked').eq('id', u.user.id).single();
+  if (pErr || !me) return { res: fail('Brak uprawnień: serwer nie może odczytać profilu (sprawdź SUPABASE_SERVICE_ROLE_KEY).', 403) };
+  if (me.role !== 'admin' || me.blocked) return { res: fail('Brak uprawnień: konto nie jest aktywnym adminem.', 403) };
+  const list = allowedEmails();
+  if (!list.length) return { res: fail('Brak uprawnień: na serwerze nie ma ustawionej zmiennej ZAPROSZENIA_ADMIN_EMAIL.', 403) };
+  if (!list.includes(String(u.user.email || '').toLowerCase())) return { res: fail('Brak uprawnień: adres tego konta nie jest na liście ZAPROSZENIA_ADMIN_EMAIL.', 403) };
   return { admin };
 }
 

@@ -124,7 +124,7 @@ i `instructions.md_siata_design_system.md` (są w plikach projektu, nie w repo).
   przesuwają okno dwóch kolejnych treningów o jeden (odwołane są pomijane; sięga ok. 40 ostatnich treningów).
   Pole „Numer do BLIK” jest w „Zarządzaj treningami”.
 - Rozliczenie: nieobecny ma zaległość koszt / lista główna, obecni dzielą koszt.
-- Profil: zapisane treningi, zakończone treningi, moje płatności.
+- Profil: zapisane treningi, historia gier i płatności (jeden boks, 9.12.2026: zamiast osobnych „zakończone treningi” i „moje płatności”; u góry cicha linijka „Wszystko opłacone” albo jasny panel z kwotą i BLIK-iem, w wierszu kwota i status, „zapłacone” bez plakietki), moje statystyki.
 - Baza: `settings.blik_phone` + `blik_phone()` (`20261208_blik_phone.sql`, zastosowane).
 
 ## Menu i przełączniki panelu admina (8 grudnia 2026)

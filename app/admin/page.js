@@ -895,6 +895,24 @@ const PAGE = 15;
 const guestKey = (name) => name.trim().replace(/\s+/g, ' ').toLowerCase();
 const signupsWord = (n) => (n === 1 ? 'zapis' : n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14) ? 'zapisy' : 'zapisów');
 
+/* Wyszukiwarka graczy i gości: lekkie pole z samym podkreśleniem + filtry. */
+function SearchBar({ id, value, onChange, placeholder, filters, filter, onFilter }) {
+  return (
+    <div className="adm-search">
+      <div className="adm-search-field">
+        <svg className="adm-search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input id={id} className="adm-search-input" type="search" value={value} placeholder={placeholder} aria-label={placeholder} autoComplete="off" onChange={(e) => onChange(e.target.value)} />
+        {value && <button type="button" className="adm-search-clear" aria-label="Wyczyść wyszukiwanie" onClick={() => { onChange(''); document.getElementById(id)?.focus(); }}><IconClose /></button>}
+      </div>
+      <div className="adm-filters" role="group" aria-label="Filtr">
+        {filters.map(([key, label]) => (
+          <button key={key} type="button" className="adm-filter" aria-pressed={filter === key} onClick={() => onFilter(key)}>{label}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function MoreButton({ shown, total, onMore }) {
   if (shown >= total) return null;
   return <button type="button" className="adm-btn adm-more" onClick={onMore}>Wczytaj więcej <span className="adm-muted">({shown} z {total})</span></button>;
@@ -906,6 +924,8 @@ function GuestsSection() {
   const [notes, setNotes] = useState({});
   const [notesOff, setNotesOff] = useState(false);
   const [limit, setLimit] = useState(PAGE);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
   const [openKey, setOpenKey] = useState(null);
   const [editing, setEditing] = useState(null);
   const [draft, setDraft] = useState('');
@@ -937,6 +957,11 @@ function GuestsSection() {
     return () => { alive = false; };
   }, []);
 
+  const gq = query.trim().toLowerCase();
+  const shownGuests = (guests || []).filter((g) => (!gq || `${g.name} ${g.by.join(' ')}`.toLowerCase().includes(gq))
+    && (filter === 'all' || (filter === 'note' ? !!notes[g.key] : !notes[g.key])));
+  const guestsFiltered = !!gq || filter !== 'all';
+
   async function saveNote(g) {
     setBusy(true); setError('');
     const note = draft.trim() || null;
@@ -954,13 +979,15 @@ function GuestsSection() {
           <h1>goście</h1>
           <p className="adm-muted">Goście nie mają kont: lista powstaje z zapisów. Notatka jest przypięta do nazwy gościa.</p>
         </div>
-        <span className="adm-muted adm-tab">{guests ? guests.length : ''}</span>
+        <span className="adm-muted adm-tab">{guests ? (guestsFiltered ? `znaleziono ${shownGuests.length} z ${guests.length}` : guests.length) : ''}</span>
       </div>
+      <SearchBar id="guests-search" value={query} onChange={(v) => { setQuery(v); setLimit(PAGE); }} placeholder="Szukaj gościa lub tego, kto go dodał"
+        filters={[['all', 'Wszyscy'], ['note', 'Z notatką'], ['nonote', 'Bez notatki']]} filter={filter} onFilter={(f) => { setFilter(f); setLimit(PAGE); }} />
       {error && <div className="adm-msg" role="alert">{error}</div>}
       {notesOff && <div className="adm-msg" role="status">Notatki admina będą dostępne po dodaniu tabeli guest_notes w bazie.</div>}
       {!guests ? <p className="adm-muted is-loading">Ładowanie gości…</p> : (
         <div className="adm-card adm-users">
-          {guests.slice(0, limit).map((g) => {
+          {shownGuests.slice(0, limit).map((g) => {
             const open = openKey === g.key;
             const note = notes[g.key];
             return (
@@ -994,10 +1021,10 @@ function GuestsSection() {
               </div>
             );
           })}
-          {!guests.length && <p className="adm-muted">Brak gości.</p>}
+          {!shownGuests.length && <p className="adm-muted adm-empty">{guests.length ? (gq ? `Brak wyników dla „${query.trim()}”.` : 'Brak gości w tym filtrze.') : 'Brak gości.'}</p>}
         </div>
       )}
-      {guests && <MoreButton shown={Math.min(limit, guests.length)} total={guests.length} onMore={() => setLimit((n) => n + PAGE)} />}
+      {guests && <MoreButton shown={Math.min(limit, shownGuests.length)} total={shownGuests.length} onMore={() => setLimit((n) => n + PAGE)} />}
     </div>
   );
 }
@@ -1005,6 +1032,7 @@ function GuestsSection() {
 function UsersTab({ meId }) {
   const [users, setUsers] = useState(null);
   const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
   const [limit, setLimit] = useState(PAGE);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
@@ -1065,7 +1093,9 @@ function UsersTab({ meId }) {
   }
 
   const q = query.trim().toLowerCase();
-  const shown = (users || []).filter((u) => !q || `${u.nick} ${u.email}`.toLowerCase().includes(q));
+  const shown = (users || []).filter((u) => (!q || `${u.nick} ${u.email}`.toLowerCase().includes(q))
+    && (filter === 'all' || (filter === 'admin' ? u.role === 'admin' : !!u.blocked)));
+  const usersFiltered = !!q || filter !== 'all';
 
   return (
     <div className="adm-manage">
@@ -1074,10 +1104,10 @@ function UsersTab({ meId }) {
           <h1>użytkownicy</h1>
           <p className="adm-muted">Kliknij wiersz gracza, aby zobaczyć podsumowanie jego obecności i płatności.</p>
         </div>
-        <span className="adm-muted adm-tab">{users ? `${users.length} ${users.length === 1 ? 'konto' : (users.length % 10 >= 2 && users.length % 10 <= 4 && !(users.length % 100 >= 12 && users.length % 100 <= 14)) ? 'konta' : 'kont'}` : ''}</span>
+        <span className="adm-muted adm-tab">{users ? (usersFiltered ? `znaleziono ${shown.length} z ${users.length}` : `${users.length} ${users.length === 1 ? 'konto' : (users.length % 10 >= 2 && users.length % 10 <= 4 && !(users.length % 100 >= 12 && users.length % 100 <= 14)) ? 'konta' : 'kont'}`) : ''}</span>
       </div>
-      <label className="adm-label" htmlFor="users-search">Szukaj po nicku lub e-mailu</label>
-      <input id="users-search" className="adm-input" type="search" value={query} onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
+      <SearchBar id="users-search" value={query} onChange={(v) => { setQuery(v); setLimit(PAGE); }} placeholder="Szukaj po nicku lub e-mailu"
+        filters={[['all', 'Wszyscy'], ['admin', 'Admini'], ['blocked', 'Zablokowani']]} filter={filter} onFilter={(f) => { setFilter(f); setLimit(PAGE); }} />
       {error && <div className="adm-msg" role="alert">{error}</div>}
       {!users ? <p className="adm-muted is-loading">Ładowanie użytkowników…</p> : (
         <div className="adm-card adm-users">
@@ -1102,7 +1132,7 @@ function UsersTab({ meId }) {
               </div>
             );
           })}
-          {!shown.length && <p className="adm-muted">Brak wyników.</p>}
+          {!shown.length && <p className="adm-muted adm-empty">{q ? `Brak wyników dla „${query.trim()}”.` : 'Brak użytkowników w tym filtrze.'}</p>}
         </div>
       )}
       {users && <MoreButton shown={Math.min(limit, shown.length)} total={shown.length} onMore={() => setLimit((n) => n + PAGE)} />}

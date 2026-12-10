@@ -15,13 +15,10 @@
 .training-block{display:flex;flex-direction:column;gap:16px;min-width:0}
 .training-card{min-width:0;padding:20px;border-radius:var(--r-xl);background:var(--card);border:var(--cardb);box-shadow:var(--cardsh);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);display:flex;flex-direction:column;gap:16px}
 .training-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.training-head-text{display:flex;flex-direction:column;gap:6px;min-width:0}
+.training-head-text{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
 .training-topline{display:flex;align-items:center;gap:8px;color:var(--tv);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px}
 .training-head h2{font-size:22px;line-height:28px;letter-spacing:-.25px;text-transform:lowercase}
-.training-place{padding-left:16px;color:var(--tv);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px}
-.status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:9999px;background:var(--tv);opacity:.5}
-.status-dot.is-open{background:var(--sec);opacity:1}
-[data-theme=light] .status-dot.is-open{background:var(--pr)}
+.training-place{color:var(--tv);font-size:11px;line-height:14px;font-weight:500;letter-spacing:.2px}
 .info-button{width:36px;height:36px;flex:0 0 36px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--cb);color:var(--tx);transition:transform var(--t-state)}
 .info-button:active{transform:scale(.94)}
 .info-button svg{animation:info-pulse 2.4s ease-in-out infinite}
@@ -36,9 +33,8 @@
 .capacity-caption{color:var(--tv);font-size:12px;line-height:16px;font-weight:500}
 .signup-meta{display:flex;justify-content:space-between;gap:12px;color:var(--tv);font-size:11px;line-height:14px;font-weight:500}
 
-.training-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:12px}
-.saved-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:var(--r-sm);background:var(--pr);color:var(--onpr);font-size:12px;line-height:16px;font-weight:500}
-.btn-leave{width:auto;min-height:44px;padding:10px 16px;justify-content:space-between}
+.training-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.btn-leave{width:100%;min-height:52px;padding:10px 16px;justify-content:center;gap:10px}
 .btn-join{min-height:54px;padding:14px 24px;justify-content:space-between}
 .join-countdown{display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .join-countdown .num{font-weight:700;letter-spacing:.02em}
@@ -147,7 +143,6 @@
   .training-topline,[data-theme=light] .training-topline{font-size:12px;line-height:16px}
   .capacity{gap:10px}
   .training-block,[data-theme=light] .training-block{gap:16px}
-  .btn-leave{padding:10px 20px}
   .roster-list,[data-theme=light] .roster-list{row-gap:4px}
 }
 
@@ -265,3 +260,18 @@
 .cancel-mine{border-top:1px solid var(--line);padding-top:12px;font-size:13px;line-height:18px;font-weight:500}
 .day-off{padding:0 8px;border-radius:var(--r-sm);background:var(--alarm);color:var(--onalarm);font-size:12px;line-height:18px;font-weight:600}
 @media(min-width:900px){.cancel-band{padding-top:24px;padding-bottom:24px}.cancel-say{font-size:40px;line-height:44px;letter-spacing:-1px}.cancel-mine{margin-top:auto}}
+
+/* ---- Mój status na karcie (10 grudnia 2026): „Grasz” przy nazwie dnia, rezerwa jako pas na dole ---- */
+.training-day{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.playing-badge{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:var(--r-md);background:var(--pr);color:var(--onpr);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
+.training-actions.reserve-band{margin-inline:calc(-1 * var(--pad));padding:12px var(--pad);border:0;background:#F4EFE6;color:#162A2C}
+.training-actions.reserve-band:last-child{margin-bottom:calc(-1 * var(--pad));border-radius:0 0 calc(var(--r-xl) - 1px) calc(var(--r-xl) - 1px)}
+[data-theme=light] .training-actions.reserve-band{background:var(--sec);color:var(--onsec)}
+.reserve-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.reserve-status{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-unb),sans-serif;font-size:16px;line-height:22px;font-weight:700;letter-spacing:-.3px}
+.btn-leave-link{min-height:44px;padding:0 4px;color:inherit;font-weight:500;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.btn-leave-link:disabled{opacity:.55;cursor:default}
+.reserve-band .btn-leave-link:focus-visible{outline-color:currentColor}
+.leave-locked{font-size:12px;line-height:16px}
+@media(max-width:419px){.playing-badge{padding:0 8px}.playing-badge svg{display:none}}
+@media(min-width:900px){.playing-badge{min-height:44px;padding:0 16px;gap:8px;border-radius:var(--r-lg);font-size:14px;line-height:20px}.reserve-status{font-size:20px;line-height:26px}}

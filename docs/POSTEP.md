@@ -6,6 +6,13 @@ Ten plik mówi, co już zrobiono i na czym stanęliśmy. Każda nowa sesja powin
 go przeczytać razem z `CONTEXT.md` (słownik pojęć) i `docs/adr/` (decyzje).
 Po zakończeniu dnia pracy dopisz tu zmiany.
 
+## Mój status na karcie treningu (10 grudnia 2026)
+
+- Lista główna: „Grasz – zapraszamy” przy nazwie dnia (bez numeru miejsca), na dole szeroki przycisk „wypisz się”.
+- Rezerwa: jasny pas na dole karty „Rezerwa · #N” z linkiem „wypisz się”.
+- Po zamknięciu zapisów widać, że wypisać może już tylko administrator (F7 z krytyki).
+- Zniknęła kropka przy dacie. Prototyp: `prototypy/karta-zapisany.html`.
+
 ## Odwołany trening (10 grudnia 2026)
 
 - Karta odwołanego treningu: ceglany blok „Nie gramy” z powodem, bez przycisków zapisu i wypisu; zakładka dnia na telefonie pokazuje „odwołany”. Notatka administratora jest wtedy ukryta.

@@ -2,21 +2,31 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { IconClose, IconCheck } from './Icons';
+import { useAuth } from './Shell';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Czy to konto może zapraszać (serwer sprawdza ZAPROSZENIA_ADMIN_EMAIL). Od tego zależy przycisk w nagłówku.
+// Pytanie powtarzamy po każdej zmianie tokenu (telefon wznawiany z tła ma często wygasły token z pierwszego
+// odczytu), a przy 401 odświeżamy sesję i próbujemy jeszcze raz. Odpowiedź nigdy nie idzie z pamięci podręcznej.
 export function useCanInvite() {
+  const { session } = useAuth();
   const [allowed, setAllowed] = useState(false);
+  const token = session?.access_token;
   useEffect(() => {
+    if (!token) return undefined;
     let off = false;
+    const ask = (t) => fetch('/api/zaproszenia', { cache: 'no-store', headers: { Authorization: `Bearer ${t}` } }).catch(() => null);
     (async () => {
-      const { data } = await supabase.auth.getSession();
-      const res = await fetch('/api/zaproszenia', { headers: { Authorization: `Bearer ${data.session?.access_token || ''}` } }).catch(() => null);
+      let res = await ask(token);
+      if (res?.status === 401) {
+        const { data } = await supabase.auth.refreshSession();
+        if (data?.session?.access_token) res = await ask(data.session.access_token);
+      }
       if (!off && res?.ok) setAllowed(true);
     })();
     return () => { off = true; };
-  }, []);
+  }, [token]);
   return allowed;
 }
 

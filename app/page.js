@@ -78,10 +78,9 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
   const start = `start ${shortWeekday(training.signup_opens_at)} ${formatTime(training.signup_opens_at)}`;
   const listsFull = signups.length >= training.max_spots + RESERVE_LIMIT;
   const canLeave = !!mine && new Date(training.signup_closes_at) > now;
-  // Mój status na karcie: lista główna przy nazwie dnia, rezerwa jako jasny pas na dole.
+  // Mój status na karcie: rezerwa jako jasny pas na dole (lista główna bez osobnej plakietki).
   const active = !!mine && !ended && !cancelled;
   const myReserve = active ? reserve.indexOf(mine) + 1 : 0;
-  const playing = active && !myReserve;
   const leaveButton = (
     <button className={myReserve ? 'btn-leave-link' : 'btn-leave'} type="button" disabled={!canLeave || !!busy} aria-busy={busy === 'leave'} onClick={() => onAction(training.id, 'leave')}>
       <span>{busy === 'leave' ? 'wypisywanie…' : myReserve ? 'wypisz się' : 'opuść drużynę'}</span>
@@ -126,12 +125,6 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
             )}
             <div className="training-day">
               <h2>{parts.weekday}</h2>
-              {playing && (
-                <span className="playing-badge">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8.5 12.2 2.4 2.4 4.6-4.9" /></svg>
-                  Grasz – zapraszamy
-                </span>
-              )}
             </div>
           </div>
           {ended && <span className="badge badge-ended">Zakończony</span>}

@@ -52,7 +52,7 @@ export default function Login() {
   return (
     <div className="lg">
       <section>
-        <h1 className="hero">Zapraszamy na gierkę.</h1>
+        <h1 className="hero">Zapisuj mi się tutaj RRRAZ!</h1>
         <p className="lg-lead quoteSenti">
           „Myślę o niej tutaj cały czas<br />
           Zapomniałem jak to było, ale pamiętam ten smak<br />

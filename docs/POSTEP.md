@@ -6,6 +6,13 @@ Ten plik mówi, co już zrobiono i na czym stanęliśmy. Każda nowa sesja powin
 go przeczytać razem z `CONTEXT.md` (słownik pojęć) i `docs/adr/` (decyzje).
 Po zakończeniu dnia pracy dopisz tu zmiany.
 
+## Przesunięcie palcem między zakładkami (10 grudnia 2026)
+
+- Na telefonie przesunięcie w lewo/prawo przełącza Treningi ↔ Profil ↔ Panel Admina (`lib/useSwipeNav.js`, podpięte w `components/Shell.js`). Bez nowych zależności, tylko pasywne zdarzenia dotyku.
+- Gest jest pomijany w polach formularza, w oknach (`aria-modal`), w elementach przewijanych w poziomie lub z `touch-action:none` (kadrowanie zdjęcia), przy krawędzi ekranu i gdy ruch jest bardziej pionowy. Atrybut `data-no-swipe` wyłącza gest w danym miejscu.
+- Nowy ekran wjeżdża z boku gestu (`motion.css`); przy ograniczonym ruchu zostaje samo przenikanie.
+- Do sprawdzenia na telefonie: przewijanie listy i panelu nie może przypadkiem zmieniać zakładki.
+
 ## Adres otwiera mapę (10 grudnia 2026)
 
 - Adres na karcie treningu ma po sobie małą strzałkę (zamiast kropkowanego podkreślenia) i otwiera wyszukiwanie w Mapach Google w nowej karcie (F33).

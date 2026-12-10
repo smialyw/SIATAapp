@@ -1,10 +1,36 @@
 # Stan prac (POSTĘP)
 
-Ostatnia aktualizacja: 6–7 grudnia 2026, po PR #30 (`main` = `66615f5`).
+Ostatnia aktualizacja: 10 grudnia 2026. Najnowsze zmiany są w sekcji poniżej.
 
 Ten plik mówi, co już zrobiono i na czym stanęliśmy. Każda nowa sesja powinna
 go przeczytać razem z `CONTEXT.md` (słownik pojęć) i `docs/adr/` (decyzje).
 Po zakończeniu dnia pracy dopisz tu zmiany.
+
+## 10 grudnia 2026 (scalone do PR #88, `main` = `62f6eba`)
+
+Zrobione:
+- Panel admina: zakładka „Najbliższe treningi” z odliczaniem do zapisów.
+- `?diag`: włącznik ruchomego tła (prędkość 0.7).
+- Logowanie: zalogowany jest przekierowany z `/login`; na telefonie formularz stoi nad cytatem (F1).
+- Lista treningów: ciche odświeżanie (powrót na kartę, sieć, co 45 s) i komunikat o awansie z rezerwy (F2, F3).
+- `/reset`: wygląd jak `/zaproszenie`, polskie błędy (F11). `/reset` i `/zaproszenie` działają tylko z linku z maila.
+- `/zaproszenie`: puste pole nazwy z placeholderem „Twoja wyświetlana nazwa”.
+- Profil: statystyki w karcie zawodnika.
+- „Zaproś osobę” na telefonie: ponowne sprawdzenie uprawnień po zmianie tokenu.
+- Szablon maila z zaproszeniem: `docs/email/zaproszenie.html` (grafiki w `public/mail/`).
+- Pełna krytyka UI: `docs/krytyka-ui-2026-12-10.md` (31 punktów F1–F31).
+
+Do sprawdzenia ręcznie na produkcji (nie weryfikowane na prawdziwym koncie):
+- komunikat o awansie, pełny reset hasła z maila, ręczne wejście na `/reset` i `/zaproszenie` po zalogowaniu,
+- układ statystyk w Profilu (telefon i desktop), przycisk „Zaproś osobę” na telefonie.
+
+Otwarte:
+- F4, F5: „Usuń z listy” i „Zablokuj” bez potwierdzenia.
+- Dwóch adminów naraz: odświeżanie panelu i zapis „porównaj i ustaw” (płatność, nieobecność).
+- F9: sygnał o zaległości poza Profilem. F24: zły wzorzec inicjałów w `components/ProfileTrainings.js`. Pozostałe punkty w pliku krytyki.
+- Usuwanie konta z zapisami kończy się błędem w panelu Supabase (`user_id` → NULL łamie regułę tabeli `signups`): najpierw usunąć `signup_leaves` i `signups` tej osoby.
+- Szablon maila resetu hasła nie jest w repo.
+- Wariant menu na desktopie czeka na wybór.
 
 ## Czym jest aplikacja
 

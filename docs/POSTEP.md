@@ -6,6 +6,13 @@ Ten plik mówi, co już zrobiono i na czym stanęliśmy. Każda nowa sesja powin
 go przeczytać razem z `CONTEXT.md` (słownik pojęć) i `docs/adr/` (decyzje).
 Po zakończeniu dnia pracy dopisz tu zmiany.
 
+## Odwołany trening (10 grudnia 2026)
+
+- Karta odwołanego treningu: ceglany blok „Nie gramy” z powodem, bez przycisków zapisu i wypisu; zakładka dnia na telefonie pokazuje „odwołany”. Notatka administratora jest wtedy ukryta.
+- Pod kartą jedna „lista chętnych” (główna i rezerwa razem).
+- Nowy kolor `--alarm` w `app/globals.css`, tylko dla odwołania; do dopisania w design systemie.
+- Prototyp z wariantami: `prototypy/odwolany-trening.html` (wybrany C). Krytyka ekranu Treningi: 23/40 (`.impeccable/critique/`); z niej zamknięte F5.
+
 ## 10 grudnia 2026 (scalone do PR #88, `main` = `62f6eba`)
 
 Zrobione:
@@ -20,9 +27,9 @@ Zrobione:
 - Szablon maila z zaproszeniem: `docs/email/zaproszenie.html` (grafiki w `public/mail/`).
 - Pełna krytyka UI: `docs/krytyka-ui-2026-12-10.md` (31 punktów F1–F31).
 
-Do sprawdzenia ręcznie na produkcji (nie weryfikowane na prawdziwym koncie):
+Sprawdzone ręcznie na produkcji przez właściciela, działa:
 - komunikat o awansie, pełny reset hasła z maila, ręczne wejście na `/reset` i `/zaproszenie` po zalogowaniu,
-- układ statystyk w Profilu (telefon i desktop), przycisk „Zaproś osobę” na telefonie.
+- statystyki w Profilu i przycisk „Zaproś osobę” na telefonie.
 
 Otwarte:
 - F4, F5: „Usuń z listy” i „Zablokuj” bez potwierdzenia.
@@ -230,8 +237,7 @@ Zatwierdzone na klikalnym prototypie, wdrożone w gałęzi `claude/admin-przelac
 
 ## Do zrobienia / otwarte
 
-1. Komunikat „Awansowałeś na listę główną. Szykuj się na grę.” (ADR 0010).
-   W kodzie go jeszcze nie ma.
+1. Zrobione: komunikat o awansie z rezerwy (ADR 0010), patrz 10 grudnia.
 2. Nowy przełącznik motywu `ThemeToggle`: czeka na kod komponentu od
    właściciela. Aplikacja nie ma Tailwinda, więc komponent trzeba przepisać na
    zwykły CSS.

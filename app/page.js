@@ -78,10 +78,9 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
   const start = `start ${shortWeekday(training.signup_opens_at)} ${formatTime(training.signup_opens_at)}`;
   const listsFull = signups.length >= training.max_spots + RESERVE_LIMIT;
   const canLeave = !!mine && new Date(training.signup_closes_at) > now;
-  // Mój status na karcie: w stopce akcji, obok przycisku wypisania (lista główna) lub jako jasny pas (rezerwa).
+  // Mój status na karcie: rezerwa jako jasny pas na dole (lista główna bez osobnej plakietki).
   const active = !!mine && !ended && !cancelled;
   const myReserve = active ? reserve.indexOf(mine) + 1 : 0;
-  const playing = active && !myReserve;
   const leaveButton = (
     <button className={myReserve ? 'btn-leave-link' : 'btn-leave'} type="button" disabled={!canLeave || !!busy} aria-busy={busy === 'leave'} onClick={() => onAction(training.id, 'leave')}>
       <span>{busy === 'leave' ? 'wypisywanie…' : myReserve ? 'wypisz się' : 'opuść drużynę'}</span>
@@ -170,17 +169,6 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
                   Rezerwa · #{myReserve}
                 </span>
                 {leaveButton}
-              </div>
-              {lockedNote}
-            </>
-          ) : playing ? (
-            <>
-              <div className="play-row">
-                <span className="playing-badge">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8.5 12.2 2.4 2.4 4.6-4.9" /></svg>
-                  Grasz – zapraszamy
-                </span>
-                {canLeave && leaveButton}
               </div>
               {lockedNote}
             </>

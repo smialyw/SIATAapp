@@ -266,7 +266,7 @@
 .day-off{padding:0 8px;border-radius:var(--r-sm);background:var(--alarm);color:var(--onalarm);font-size:12px;line-height:18px;font-weight:600}
 @media(min-width:900px){.cancel-band{padding-top:24px;padding-bottom:24px}.cancel-say{font-size:40px;line-height:44px;letter-spacing:-1px}.cancel-mine{margin-top:auto}}
 
-/* ---- Mój status na karcie (10 grudnia 2026): „Grasz” przy nazwie dnia, rezerwa jako pas na dole ---- */
+/* ---- Mój status na karcie (10 grudnia 2026): „Grasz” w stopce obok „opuść drużynę”, rezerwa jako pas na dole ---- */
 .training-day{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
 .playing-badge{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;border-radius:var(--r-md);background:var(--pr);color:var(--onpr);font-size:12px;line-height:16px;font-weight:600;white-space:nowrap}
 .training-actions.reserve-band{margin-inline:calc(-1 * var(--pad));padding:12px var(--pad);border:0;background:#F4EFE6;color:#162A2C}
@@ -278,8 +278,12 @@
 .btn-leave-link:disabled{opacity:.55;cursor:default}
 .reserve-band .btn-leave-link:focus-visible{outline-color:currentColor}
 .leave-locked{font-size:12px;line-height:16px}
+.play-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.play-row .playing-badge{flex:1 1 auto;justify-content:center;min-height:40px;border-radius:var(--r-lg)}
+.play-row .btn-leave{flex:1 1 auto}
+.play-row .playing-badge:only-child{flex:0 0 auto}
 @media(max-width:419px){.playing-badge{padding:0 8px}.playing-badge svg{display:none}}
-@media(min-width:900px){.playing-badge{min-height:44px;padding:0 16px;gap:8px;border-radius:var(--r-lg);font-size:14px;line-height:20px}.reserve-status{font-size:20px;line-height:26px}}
+@media(min-width:900px){.playing-badge{padding:0 16px;gap:8px;font-size:14px;line-height:20px}.reserve-status{font-size:20px;line-height:26px}}
 
 /* ---- Adres otwiera Mapy Google: mała strzałka po adresie, pole dotyku większe niż tekst ---- */
 .training-head .training-place{position:relative;align-self:flex-start;max-width:100%;display:inline-flex;align-items:center;gap:5px;margin-block:-12px;padding-block:12px;text-decoration:none;overflow-wrap:anywhere;transition:color var(--t-hover)}

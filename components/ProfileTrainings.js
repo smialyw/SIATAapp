@@ -81,13 +81,20 @@ function EndedItem({ t, userId }) {
   );
 }
 
-export function ProfileStats({ data }) {
+// inline: statystyki wewnątrz karty zawodnika (bez własnego nagłówka i obramowania)
+export function ProfileStats({ data, inline = false }) {
   const { items, error } = data;
   const { ready, played, spent, streak } = playerStats(data);
+  const Wrap = ({ children }) => (inline
+    ? <div className="pt-stats pt-stats-in" role="group" aria-label="Moje statystyki">{children}</div>
+    : (
+      <div className="profil-group">
+        <h2>moje statystyki</h2>
+        <div className="profil-card pt-stats">{children}</div>
+      </div>
+    ));
   return (
-    <div className="profil-group">
-      <h2>moje statystyki</h2>
-      <div className="profil-card pt-stats">
+    <Wrap>
         {error ? <p className="pt-empty" role="alert">Nie udało się policzyć statystyk.</p> : (
           <dl aria-busy={!items}>
             <div className="pt-stat is-lead">
@@ -104,8 +111,7 @@ export function ProfileStats({ data }) {
             </div>
           </dl>
         )}
-      </div>
-    </div>
+    </Wrap>
   );
 }
 

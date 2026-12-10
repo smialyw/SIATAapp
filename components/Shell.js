@@ -27,7 +27,11 @@ export default function Shell({ children }) {
     // Dla tej samej osoby zostawiamy poprzedni obiekt, żeby nie odpalać od nowa pobierania profilu i listy treningów.
     const keep = (next) => setSession((prev) => (prev && next && prev.user?.id === next.user?.id && prev.user?.updated_at === next.user?.updated_at ? prev : next));
     supabase.auth.getSession().then(({ data }) => keep(data.session));
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => keep(s));
+    const { data } = supabase.auth.onAuthStateChange((e, s) => {
+      // Tylko link z maila „Resetuj hasło” wysyła to zdarzenie. /reset pokazuje formularz wyłącznie po nim.
+      if (e === 'PASSWORD_RECOVERY') sessionStorage.setItem('siata-recovery', '1');
+      keep(s);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 

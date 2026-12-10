@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../components/Shell';
@@ -41,6 +41,17 @@ export default function Reset() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const pwOk = pw.length >= 8;
+  // Formularz tylko po wejściu z linku z maila (zdarzenie PASSWORD_RECOVERY zapamiętane w Shell
+  // albo jeszcze nieprzetworzony fragment adresu). Zalogowany zwykłym logowaniem wraca na stronę główną.
+  const [recovery, setRecovery] = useState(null);
+  useEffect(() => {
+    const hash = typeof window !== 'undefined' && /type=recovery/.test(window.location.hash);
+    if (hash) sessionStorage.setItem('siata-recovery', '1');
+    setRecovery(hash || sessionStorage.getItem('siata-recovery') === '1');
+  }, []);
+  useEffect(() => {
+    if (session && recovery === false && !done) router.replace('/');
+  }, [session, recovery, done, router]);
 
   async function submit(e) {
     e.preventDefault(); setErr('');
@@ -49,11 +60,12 @@ export default function Reset() {
     const { error } = await supabase.auth.updateUser({ password: pw });
     setBusy(false);
     if (error) return setErr(resetError(error));
+    sessionStorage.removeItem('siata-recovery');
     setDone(true);
     setTimeout(() => router.push('/'), 2200);
   }
 
-  if (session === undefined) {
+  if (session === undefined || (session && recovery === null) || (session && recovery === false && !done)) {
     return (
       <div className="iv iv-solo">
         <section className="iv-in" aria-busy="true">

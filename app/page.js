@@ -120,7 +120,8 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
             </div>
             {training.location && (
               <a className="training-place" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(training.location)}`} target="_blank" rel="noopener noreferrer" aria-label={`${training.location}: otwórz w Mapach Google`}>
-                {training.location}
+                <span>{training.location}</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
               </a>
             )}
             <div className="training-day">

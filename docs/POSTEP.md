@@ -8,7 +8,7 @@ Po zakończeniu dnia pracy dopisz tu zmiany.
 
 ## Adres otwiera mapę (10 grudnia 2026)
 
-- Adres na karcie treningu ma kropkowane podkreślenie i otwiera wyszukiwanie w Mapach Google w nowej karcie (F33).
+- Adres na karcie treningu ma po sobie małą strzałkę (zamiast kropkowanego podkreślenia) i otwiera wyszukiwanie w Mapach Google w nowej karcie (F33).
 
 ## „Opuść drużynę” (10 grudnia 2026)
 

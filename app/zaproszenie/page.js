@@ -35,9 +35,7 @@ export default function Zaproszenie() {
   const [done, setDone] = useState(false);
   const finishing = useRef(false); // zmiana hasła odświeża sesję przed setDone; nie przekierowuj wtedy na /
 
-  // Trigger w bazie nadaje nick na podstawie adresu e-mail; zostaje jako podpowiedź do zmiany.
-  useEffect(() => { if (profile?.nick) setNick((n) => n || profile.nick); }, [profile]);
-
+  // Pole zostaje puste: gracz sam wybiera nazwę (nick z adresu e-mail nadany w bazie jest tylko tymczasowy).
   // Tylko konto z zaproszenia, które nie ustawiło jeszcze hasła. Pozostali zalogowani wracają na stronę główną.
   const mustFinish = !!session?.user?.invited_at && !session.user.user_metadata?.haslo_ustawione;
   useEffect(() => {
@@ -129,7 +127,7 @@ export default function Zaproszenie() {
         <form className="lg-form" onSubmit={submit} noValidate>
           <div className="lg-f">
             <label htmlFor="iv-nick">Nazwa użytkownika</label>
-            <input id="iv-nick" value={nick} maxLength={30} autoComplete="nickname" placeholder="np. Anna K." aria-describedby={nickErr ? 'iv-nick-err' : undefined}
+            <input id="iv-nick" value={nick} maxLength={30} autoComplete="nickname" placeholder="Twoja wyświetlana nazwa" aria-describedby={nickErr ? 'iv-nick-err' : undefined}
               onChange={(e) => { setNick(e.target.value); setNickErr(''); }} />
             {nickErr && <p className="msg" id="iv-nick-err" role="alert">{nickErr}</p>}
           </div>

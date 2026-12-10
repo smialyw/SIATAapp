@@ -250,6 +250,9 @@ export default function Home() {
   const [feedback, setFeedback] = useState({});
   const [leaving, setLeaving] = useState(null);
   const feedbackTimers = useRef({});
+  const loadSeq = useRef(0);          // numer ostatniego żądania: starsza odpowiedź nie nadpisuje nowszej
+  const lastPlace = useRef({});       // gdzie byłem na liście: 'main' | 'reserve' (do komunikatu o awansie)
+  const idle = useRef(true);          // false, gdy trwa akcja lub otwarte jest potwierdzenie
   const dayRef = useIndicator(`${selectedDay}|${session ? 1 : 0}`);
   const [leavingShown, leavingClosing] = usePresence(leaving);
 
@@ -259,6 +262,7 @@ export default function Home() {
 
   const load = useCallback(async ({ silent = false } = {}) => {
     if (!session) return;
+    const seq = ++loadSeq.current;
     if (!silent) setLoading(true);
     setError('');
     // Od tygodnia wstecz: zakończony trening zostaje w widoku do otwarcia kolejnych zapisów.
@@ -270,6 +274,7 @@ export default function Home() {
       .order('starts_at', { ascending: true })
       .limit(16);
 
+    if (seq !== loadSeq.current) return;
     if (sessionError) {
       setError(sessionError.message);
       setLoading(false);
@@ -291,6 +296,7 @@ export default function Home() {
       .is('left_at', null)
       .order('signed_at', { ascending: true });
 
+    if (seq !== loadSeq.current) return;
     if (signupError) {
       setError(signupError.message);
       setLoading(false);
@@ -310,12 +316,48 @@ export default function Home() {
       (grouped[row.session_id] ||= []).push(enriched);
     }
 
+    if (seq !== loadSeq.current) return;
+    // Awans z rezerwy na listę główną: trwały komunikat na karcie (kanał, którego nie zastąpi mail).
+    const promoted = {};
+    for (const item of sessionRows || []) {
+      const idx = (grouped[item.id] || []).findIndex((row) => row.user_id === session.user.id);
+      const place = idx < 0 ? null : idx < item.max_spots ? 'main' : 'reserve';
+      if (lastPlace.current[item.id] === 'reserve' && place === 'main') promoted[item.id] = true;
+      lastPlace.current[item.id] = place;
+    }
     setSessions(sessionRows || []);
     setSignupsBySession(grouped);
     setLoading(false);
+    const ids2 = Object.keys(promoted);
+    if (ids2.length) {
+      setFeedback((prev) => {
+        const next = { ...prev };
+        for (const id of ids2) next[id] = { type: 'ok', text: 'Awansowałeś na listę główną. Szykuj się na grę.', promoted: true };
+        return next;
+      });
+    }
   }, [session]);
 
   useEffect(() => { load(); }, [load]);
+  idle.current = !leaving && !Object.values(busy).some(Boolean);
+  // Ciche odświeżanie (tylko odczyt): po powrocie na kartę, po odzyskaniu sieci i co 45 s,
+  // gdy karta jest widoczna. Pomijamy je w trakcie akcji gracza lub potwierdzenia wypisu.
+  useEffect(() => {
+    if (!session) return undefined;
+    const refresh = () => {
+      if (document.visibilityState === 'visible' && idle.current) load({ silent: true });
+    };
+    const timer = setInterval(refresh, 45000);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    window.addEventListener('online', refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('online', refresh);
+    };
+  }, [session, load]);
   // Co minutę sprawdzamy, czy któryś trening się nie zakończył (21:30).
   useEffect(() => {
     const timer = setInterval(() => setTick((t) => t + 1), 60000);

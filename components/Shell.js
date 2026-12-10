@@ -6,6 +6,7 @@ import { IconCalendar, IconUser, IconShield, IconCrown } from './Icons';
 import { supabase } from '../lib/supabase';
 import Background from './Background';
 import Diag, { DIAG_KEY } from './Diag';
+import useSwipeNav from '../lib/useSwipeNav';
 
 const Ctx = createContext({ session: undefined, profile: null, reloadProfile: () => {} });
 export const useAuth = () => useContext(Ctx);
@@ -63,6 +64,19 @@ export default function Shell({ children }) {
   const bare = mustFinish || path === '/zaproszenie';
 
   const isAdmin = profile?.role === 'admin' && !profile.blocked;
+  // Przesunięcie palcem między zakładkami z nawigacji. Zapamiętujemy cel i kierunek,
+  // żeby tylko nowy ekran (key={path}) dostał klasę i wjechał z właściwej strony (motion.css).
+  const navHrefs = NAV.filter((item) => !item.admin || profile?.role === 'admin').map((item) => item.href);
+  const [swipe, setSwipe] = useState(null);
+  useSwipeNav({
+    enabled: !!profile && !profile.blocked && !bare,
+    hrefs: navHrefs,
+    path,
+    go: (href, dir) => { setSwipe({ href, dir }); router.push(href); },
+  });
+  useEffect(() => { setSwipe((s) => (s && s.href !== path ? null : s)); }, [path]);
+  const swipeCls = swipe?.href === path ? (swipe.dir > 0 ? ' swipe-next' : ' swipe-prev') : '';
+
   const ini = (profile?.nick || '?').split(/\s+/).map((s) => s[0]).slice(0, 2).join('').toUpperCase();
 
   return (
@@ -101,7 +115,7 @@ export default function Shell({ children }) {
             </section>
           </main>
         ) : (
-          <main className="app-main"><div key={path} className="page-in">{children}</div></main>
+          <main className="app-main"><div key={path} className={`page-in${swipeCls}`}>{children}</div></main>
         )}
       </div>
     </Ctx.Provider>

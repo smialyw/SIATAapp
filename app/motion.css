@@ -49,7 +49,6 @@
 .roster-list .signup-row{animation:row-in 280ms var(--e-io) backwards;animation-delay:calc(min(var(--i, 0), 16) * 22ms)}
 .capacity .capacity-number{animation:num-in var(--t-move) backwards}
 .training-actions>*{animation:fade-in var(--t-enter) backwards}
-.training-card .status-dot{transition:background-color var(--t-move),opacity var(--t-move)}
 .signup-row.is-mine,.signup-row .signup-avatar{transition:background-color var(--t-move),color var(--t-move)}
 /* Ładowanie: spokojne „oddychanie” zamiast martwego napisu, ikona odświeżania się obraca */
 .training-loading,.is-loading{animation:breathe 1.6s var(--e-io) infinite}

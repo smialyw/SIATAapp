@@ -78,6 +78,17 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
   const start = `start ${shortWeekday(training.signup_opens_at)} ${formatTime(training.signup_opens_at)}`;
   const listsFull = signups.length >= training.max_spots + RESERVE_LIMIT;
   const canLeave = !!mine && new Date(training.signup_closes_at) > now;
+  // Mój status na karcie: lista główna przy nazwie dnia, rezerwa jako jasny pas na dole.
+  const active = !!mine && !ended && !cancelled;
+  const myReserve = active ? reserve.indexOf(mine) + 1 : 0;
+  const playing = active && !myReserve;
+  const leaveButton = (
+    <button className={myReserve ? 'btn-leave-link' : 'btn g btn-leave'} type="button" disabled={!canLeave || !!busy} aria-busy={busy === 'leave'} onClick={() => onAction(training.id, 'leave')}>
+      <span>{busy === 'leave' ? 'wypisywanie…' : 'wypisz się'}</span>
+      {!myReserve && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4" /><path d="M3 20a7 7 0 0 1 14 0M16 11h6" /></svg>}
+    </button>
+  );
+  const lockedNote = !canLeave && <p className="leave-locked">Po {formatTime(training.signup_closes_at)} wypisze Cię już tylko administrator.</p>;
   const infoText = training.note || '';
   const statusLine = ended ? 'trening zakończony'
     : open ? `zapisy otwarte · ${start}`
@@ -105,11 +116,18 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
         <header className="training-head">
           <div className="training-head-text">
             <div className="training-topline">
-              <span className={`status-dot ${open ? 'is-open' : ''}`} aria-hidden="true" />
               <span className="num">{parts.date} · {formatTime(training.starts_at)}–{endTime(training.starts_at, training.duration_min || 90)}</span>
             </div>
             {training.location && <span className="training-place">{training.location}</span>}
-            <h2>{parts.weekday}</h2>
+            <div className="training-day">
+              <h2>{parts.weekday}</h2>
+              {playing && (
+                <span className="playing-badge">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8.5 12.2 2.4 2.4 4.6-4.9" /></svg>
+                  Grasz – zapraszamy
+                </span>
+              )}
+            </div>
           </div>
           {ended && <span className="badge badge-ended">Zakończony</span>}
         </header>
@@ -137,7 +155,7 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
 
         {cancelled ? (
           mine && <p className="cancel-mine">Masz zapis na ten termin. Nie musisz nic robić.</p>
-        ) : <div className={`training-actions ${mine && !ended ? '' : 'is-cta'}`}>
+        ) : <div className={`training-actions ${myReserve ? 'reserve-band' : ''}`}>
           {countdownTo ? (
             <div className="btn s btn-join btn-countdown" role="timer" aria-live="off">
               <span className="join-countdown">zapisy ruszają za <Countdown to={countdownTo} onDone={onElapsed} /></span>
@@ -145,16 +163,21 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
             </div>
           ) : ended ? (
             <div className="btn s btn-join btn-countdown"><span>zapisy wkrótce</span></div>
+          ) : myReserve ? (
+            <>
+              <div className="reserve-row">
+                <span className="reserve-status num">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                  Rezerwa · #{myReserve}
+                </span>
+                {leaveButton}
+              </div>
+              {lockedNote}
+            </>
           ) : mine ? (
             <>
-              <span className="saved-badge">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8.5 12.2 2.4 2.4 4.6-4.9" /></svg>
-                Zapisany{reserve.includes(mine) ? ' · rezerwa' : ''}
-              </span>
-              <button className="btn g btn-leave" type="button" disabled={!canLeave || !!busy} aria-busy={busy === 'leave'} onClick={() => onAction(training.id, 'leave')} title={canLeave ? undefined : 'Wypisanie jest już niemożliwe. Skontaktuj się z administratorem.'}>
-                <span>{busy === 'leave' ? 'wypisywanie…' : 'wypisz się'}</span>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4" /><path d="M3 20a7 7 0 0 1 14 0M16 11h6" /></svg>
-              </button>
+              {leaveButton}
+              {lockedNote}
             </>
           ) : (
             <button className="btn s btn-join" type="button" disabled={!open || listsFull || !!busy} aria-busy={busy === 'join'} onClick={() => onAction(training.id, 'join')}>

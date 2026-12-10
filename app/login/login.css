@@ -53,3 +53,15 @@
 .quoteSenti{font-family:"Indie Flower",cursive;font-size:20px;line-height:28px}
 /* podpis w tym samym akapicie zostaje w zwykłej czcionce aplikacji */
 .quoteSenti .sm{font-family:var(--f-lex),sans-serif}
+
+/* Telefon: formularz od razu pod nagłówkiem (w zasięgu kciuka), cytat i fakty o treningach pod nim.
+   /zaproszenie (.lg.iv) ma własny układ i zostaje bez zmian. */
+@media(max-width:899px){
+  .lg:not(.iv){gap:0}
+  .lg:not(.iv)>section:first-child{display:contents}
+  .lg:not(.iv) h1.hero{order:1;margin-bottom:28px}
+  .lg:not(.iv)>section[aria-label]{order:2}
+  .lg:not(.iv) .lg-lead{order:3;margin-top:40px}
+  .lg:not(.iv) .lg-facts{order:4}
+  .lg:not(.iv) .lg-foot{order:5}
+}

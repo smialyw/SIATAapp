@@ -6,6 +6,10 @@ Ten plik mówi, co już zrobiono i na czym stanęliśmy. Każda nowa sesja powin
 go przeczytać razem z `CONTEXT.md` (słownik pojęć) i `docs/adr/` (decyzje).
 Po zakończeniu dnia pracy dopisz tu zmiany.
 
+## Adres otwiera mapę (10 grudnia 2026)
+
+- Adres na karcie treningu ma kropkowane podkreślenie i otwiera wyszukiwanie w Mapach Google w nowej karcie (F33).
+
 ## „Opuść drużynę” (10 grudnia 2026)
 
 - Lista główna: zamiast „wypisz się” stonowany przycisk z konturem „opuść drużynę” (ceglany dopiero po najechaniu i dotknięciu). Po zamknięciu zapisów przycisk znika i zostaje wyjaśnienie.

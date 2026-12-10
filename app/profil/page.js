@@ -98,6 +98,7 @@ export default function Profil() {
             <span className="profil-badge is-admin"><IconShield />Admin grupy</span>
           </div>
         )}
+        <ProfileStats data={trainings} inline />
         <div className="profil-foot">
           <button type="button" className="profil-logout" onClick={() => supabase.auth.signOut()}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
@@ -105,7 +106,6 @@ export default function Profil() {
           </button>
         </div>
       </article>
-        <ProfileStats data={trainings} />
       </div>
 
       {/* Prawa kolumna: moje treningi, płatności, preferencje */}

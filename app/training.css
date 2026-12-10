@@ -34,7 +34,14 @@
 .signup-meta{display:flex;justify-content:space-between;gap:12px;color:var(--tv);font-size:11px;line-height:14px;font-weight:500}
 
 .training-actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;border-top:1px solid var(--line);padding-top:12px}
-.btn-leave{width:100%;min-height:52px;padding:10px 16px;justify-content:center;gap:10px}
+.btn-leave{--leave:#E8B1AA;position:relative;height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 16px;border-radius:var(--r-lg);border:1px solid color-mix(in srgb,var(--tx) 14%,transparent);background:color-mix(in srgb,var(--tx) 3%,transparent);color:color-mix(in srgb,var(--tx) 70%,transparent);font-size:13.5px;line-height:18px;font-weight:500;letter-spacing:.01em;transition:background-color var(--t-hover),border-color var(--t-hover),color var(--t-hover),transform var(--t-state)}
+.btn-leave::after{content:"";position:absolute;inset:-3px 0} /* pole dotyku 46 px */
+.btn-leave svg{width:15px;height:15px;opacity:.75;transition:transform var(--t-hover)}
+[data-theme=light] .btn-leave{--leave:var(--alarm)}
+.btn-leave:not(:disabled):active{transform:scale(.99);color:var(--leave);border-color:color-mix(in srgb,var(--leave) 40%,transparent);background:color-mix(in srgb,var(--leave) 12%,transparent)}
+@media(hover:hover){.btn-leave:not(:disabled):hover{color:var(--leave);border-color:color-mix(in srgb,var(--leave) 32%,transparent);background:color-mix(in srgb,var(--leave) 8%,transparent)}}
+.btn-leave:disabled{opacity:.55;cursor:default}
+.btn-leave[aria-busy=true]{cursor:progress}
 .btn-join{min-height:54px;padding:14px 24px;justify-content:space-between}
 .join-countdown{display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .join-countdown .num{font-weight:700;letter-spacing:.02em}
@@ -124,8 +131,6 @@
 [data-theme=light] .training-block{gap:16px}
 
 
-/* Wypisz się: obrys jak w Stitch */
-.btn-leave{border-color:var(--btnb)}
 /* Gość: awatar w kolorze akcentu (ciemny mgła, jasny świerk), plakietka szałwiowa w jasnym */
 .is-guest .signup-avatar{background:var(--sec);color:var(--onsec)}
 .roster-list{gap:2px}

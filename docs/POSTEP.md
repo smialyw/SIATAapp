@@ -6,6 +6,12 @@ Ten plik mówi, co już zrobiono i na czym stanęliśmy. Każda nowa sesja powin
 go przeczytać razem z `CONTEXT.md` (słownik pojęć) i `docs/adr/` (decyzje).
 Po zakończeniu dnia pracy dopisz tu zmiany.
 
+## „Opuść drużynę” (10 grudnia 2026)
+
+- Lista główna: zamiast „wypisz się” stonowany przycisk z konturem „opuść drużynę” (ceglany dopiero po najechaniu i dotknięciu). Po zamknięciu zapisów przycisk znika i zostaje wyjaśnienie.
+- Okno potwierdzenia dla listy głównej: „Na pewno opuszczasz drużynę?”. Rezerwa bez zmian („wypisz się”).
+- Prototyp: `prototypy/wypisz-delikatnie.html`. Otwarte F6: zdanie w oknie o przejęciu miejsca przez rezerwę pojawia się też przy pustej rezerwie.
+
 ## Mój status na karcie treningu (10 grudnia 2026)
 
 - Lista główna: „Grasz – zapraszamy” przy nazwie dnia (bez numeru miejsca), na dole szeroki przycisk „wypisz się”.

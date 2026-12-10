@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../components/Shell';
@@ -33,9 +33,14 @@ export default function Zaproszenie() {
   const [nickErr, setNickErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const finishing = useRef(false); // zmiana hasła odświeża sesję przed setDone; nie przekierowuj wtedy na /
 
-  // Trigger w bazie nadaje nick na podstawie adresu e-mail; zostaje jako podpowiedź do zmiany.
-  useEffect(() => { if (profile?.nick) setNick((n) => n || profile.nick); }, [profile]);
+  // Pole zostaje puste: gracz sam wybiera nazwę (nick z adresu e-mail nadany w bazie jest tylko tymczasowy).
+  // Tylko konto z zaproszenia, które nie ustawiło jeszcze hasła. Pozostali zalogowani wracają na stronę główną.
+  const mustFinish = !!session?.user?.invited_at && !session.user.user_metadata?.haslo_ustawione;
+  useEffect(() => {
+    if (session && !mustFinish && !done && !finishing.current) router.replace('/');
+  }, [session, mustFinish, done, router]);
 
   const nickLen = nick.trim().length;
   const nickOk = nickLen >= 2 && nickLen <= 30;
@@ -52,14 +57,15 @@ export default function Zaproszenie() {
       const { error } = await supabase.from('profiles').update({ nick: n }).eq('id', session.user.id);
       if (error) { setBusy(false); return setErr('Nie udało się zapisać nazwy użytkownika. Spróbuj ponownie.'); }
     }
+    finishing.current = true;
     const { error } = await supabase.auth.updateUser({ password: pw, data: { haslo_ustawione: true } });
     setBusy(false);
-    if (error) return setErr(MAP[error.message] || error.message);
+    if (error) { finishing.current = false; return setErr(MAP[error.message] || error.message); }
     setDone(true);
     setTimeout(() => router.push('/'), 2200);
   }
 
-  if (session === undefined) {
+  if (session === undefined || (session && !mustFinish && !done && !finishing.current)) {
     return (
       <div className="iv iv-solo">
         <section className="iv-in" aria-busy="true">
@@ -121,7 +127,7 @@ export default function Zaproszenie() {
         <form className="lg-form" onSubmit={submit} noValidate>
           <div className="lg-f">
             <label htmlFor="iv-nick">Nazwa użytkownika</label>
-            <input id="iv-nick" value={nick} maxLength={30} autoComplete="nickname" placeholder="np. Anna K." aria-describedby={nickErr ? 'iv-nick-err' : undefined}
+            <input id="iv-nick" value={nick} maxLength={30} autoComplete="nickname" placeholder="Twoja wyświetlana nazwa" aria-describedby={nickErr ? 'iv-nick-err' : undefined}
               onChange={(e) => { setNick(e.target.value); setNickErr(''); }} />
             {nickErr && <p className="msg" id="iv-nick-err" role="alert">{nickErr}</p>}
           </div>

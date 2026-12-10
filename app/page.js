@@ -89,8 +89,14 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
 
   return (
     <div className={`training-block ${ended ? 'is-ended' : ''}`}>
-      <article className={`training-card ${ended ? 'is-ended' : ''}`}>
-        {infoText && (
+      <article className={`training-card ${ended ? 'is-ended' : ''} ${cancelled ? 'is-cancelled' : ''}`}>
+        {cancelled && (
+          <div className="cancel-band">
+            <p className="cancel-say">Nie gramy</p>
+            {training.cancel_reason && <p className="cancel-why">{training.cancel_reason}</p>}
+          </div>
+        )}
+        {infoText && !cancelled && (
           <div className="info-band" role="note" aria-label="Notatka od administratora">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10v4h4l9 5V5L7 10H3zM19 9a4 4 0 0 1 0 6M8 15l1 5h3l-1-4" /></svg>
             <p>{infoText}</p>
@@ -99,7 +105,7 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
         <header className="training-head">
           <div className="training-head-text">
             <div className="training-topline">
-              <span className={`status-dot ${cancelled ? 'is-cancelled' : open ? 'is-open' : ''}`} aria-hidden="true" />
+              <span className={`status-dot ${open ? 'is-open' : ''}`} aria-hidden="true" />
               <span className="num">{parts.date} · {formatTime(training.starts_at)}–{endTime(training.starts_at, training.duration_min || 90)}</span>
             </div>
             {training.location && <span className="training-place">{training.location}</span>}
@@ -108,12 +114,7 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
           {ended && <span className="badge badge-ended">Zakończony</span>}
         </header>
 
-        {cancelled ? (
-          <div className="training-cancelled">
-            <span className="badge badge-strong">ODWOŁANY</span>
-            {training.cancel_reason && <p>{training.cancel_reason}</p>}
-          </div>
-        ) : (
+        {!cancelled && (
           <div className="capacity">
             <div className="capacity-row">
               <div className="capacity-main">
@@ -134,7 +135,9 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
           </div>
         )}
 
-        <div className={`training-actions ${mine && !ended ? '' : 'is-cta'}`}>
+        {cancelled ? (
+          mine && <p className="cancel-mine">Masz zapis na ten termin. Nie musisz nic robić.</p>
+        ) : <div className={`training-actions ${mine && !ended ? '' : 'is-cta'}`}>
           {countdownTo ? (
             <div className="btn s btn-join btn-countdown" role="timer" aria-live="off">
               <span className="join-countdown">zapisy ruszają za <Countdown to={countdownTo} onDone={onElapsed} /></span>
@@ -154,12 +157,12 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
               </button>
             </>
           ) : (
-            <button className="btn s btn-join" type="button" disabled={!open || cancelled || listsFull || !!busy} aria-busy={busy === 'join'} onClick={() => onAction(training.id, 'join')}>
+            <button className="btn s btn-join" type="button" disabled={!open || listsFull || !!busy} aria-busy={busy === 'join'} onClick={() => onAction(training.id, 'join')}>
               <span>{busy === 'join' ? 'zapisywanie…' : listsFull ? 'brak miejsc' : full ? 'dołącz do rezerwy' : 'zapisz się'}</span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4" /><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6" /></svg>
             </button>
           )}
-        </div>
+        </div>}
         {feedback && (
           <div className={`msg action-msg ${feedback.type === 'error' ? 'is-error' : ''} ${feedback.out ? 'is-out' : ''}`} role={feedback.type === 'error' ? 'alert' : 'status'}>
             {feedback.text}
@@ -167,7 +170,22 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
         )}
       </article>
 
-      <section className="roster" aria-label={`Lista główna: ${parts.weekday}`}>
+      {cancelled ? (
+        /* Odwołany: jedna lista wszystkich zapisanych, bez podziału na główną i rezerwę. */
+        <section className="roster" aria-label={`Lista chętnych: ${parts.weekday}`}>
+          <div className="roster-title">
+            <h3>lista chętnych</h3>
+            <span className="num">{signups.length} {plural(signups.length, 'osoba', 'osoby', 'osób')}</span>
+          </div>
+          {signups.length ? (
+            <ul className="roster-list is-main" style={{ '--rows': Math.ceil(Math.max(training.max_spots, signups.length) / 2) }}>
+              {signups.map((signup, index) => (
+                <SignupRow key={signup.id} signup={signup} index={index} mine={signup.user_id === currentUserId} />
+              ))}
+            </ul>
+          ) : <p className="empty-roster">Nikt się nie zapisał.</p>}
+        </section>
+      ) : <section className="roster" aria-label={`Lista główna: ${parts.weekday}`}>
         <div className="roster-title">
           <h3>lista główna</h3>
           <span className="num">{main.length} z {training.max_spots} miejsc</span>
@@ -179,9 +197,9 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
             ))}
           </ul>
         ) : <p className="empty-roster">Jeszcze nikt się nie zapisał.</p>}
-      </section>
+      </section>}
 
-      {!!reserve.length && (
+      {!cancelled && !!reserve.length && (
         <section className="roster" aria-label={`Lista rezerwowa: ${parts.weekday}`}>
           <div className="roster-title">
             <h3>lista rezerwowa</h3>
@@ -462,7 +480,10 @@ export default function Home() {
           <span className="ind" aria-hidden="true" />
           {[['monday', 'Poniedziałek'], ['tuesday', 'Wtorek']].map(([key, label]) => (
             <button key={key} type="button" role="tab" aria-selected={selectedDay === key} className={selectedDay === key ? 'active' : ''} onClick={() => { setDayChosen(true); setSelectedDay(key); }}>
-              <span>{label}</span><span className="day-count num">{tally(days[key])}</span>
+              <span>{label}</span>
+              {days[key][0]?.item.status === 'cancelled'
+                ? <span className="day-off">odwołany</span>
+                : <span className="day-count num">{tally(days[key])}</span>}
             </button>
           ))}
         </div>

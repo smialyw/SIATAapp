@@ -22,10 +22,6 @@
    (pływający przełącznik dni w panelu, okna) liczą się dalej względem ekranu. ---- */
 .page-in{animation:page-fade 320ms var(--e-io) backwards}
 .page-in>:not(.adm-page),.adm-page>.adm-topbar{animation:page-rise 420ms cubic-bezier(.2,0,0,1) backwards}
-/* Po przesunięciu palcem (lib/useSwipeNav.js) ekran wjeżdża z boku, z którego przyszedł gest */
-.page-in.swipe-next,.page-in.swipe-prev{animation:day-in var(--t-move) backwards}
-.page-in.swipe-prev{--dx:-1}
-:is(.swipe-next,.swipe-prev)>:not(.adm-page),:is(.swipe-next,.swipe-prev)>.adm-page>.adm-topbar{animation:none}
 
 /* ---- Przesuwany wskaźnik aktywnej zakładki (lib/useIndicator.js) ---- */
 .day-switcher,.lg-tabs{position:relative}

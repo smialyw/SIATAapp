@@ -118,7 +118,11 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
             <div className="training-topline">
               <span className="num">{parts.date} · {formatTime(training.starts_at)}–{endTime(training.starts_at, training.duration_min || 90)}</span>
             </div>
-            {training.location && <span className="training-place">{training.location}</span>}
+            {training.location && (
+              <a className="training-place" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(training.location)}`} target="_blank" rel="noopener noreferrer" aria-label={`${training.location}: otwórz w Mapach Google`}>
+                {training.location}
+              </a>
+            )}
             <div className="training-day">
               <h2>{parts.weekday}</h2>
               {playing && (

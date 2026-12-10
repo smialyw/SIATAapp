@@ -281,6 +281,8 @@
 @media(max-width:419px){.playing-badge{padding:0 8px}.playing-badge svg{display:none}}
 @media(min-width:900px){.playing-badge{min-height:44px;padding:0 16px;gap:8px;border-radius:var(--r-lg);font-size:14px;line-height:20px}.reserve-status{font-size:20px;line-height:26px}}
 
-/* ---- Adres otwiera Mapy Google: delikatne kropkowane podkreślenie, pole dotyku większe niż tekst ---- */
-.training-head .training-place{position:relative;align-self:flex-start;max-width:100%;margin-block:-12px;padding-block:12px;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 55%,transparent);overflow-wrap:anywhere;transition:color var(--t-hover),text-decoration-color var(--t-hover)}
-.training-head .training-place:hover{color:var(--tx);text-decoration-color:currentColor}
+/* ---- Adres otwiera Mapy Google: mała strzałka po adresie, pole dotyku większe niż tekst ---- */
+.training-head .training-place{position:relative;align-self:flex-start;max-width:100%;display:inline-flex;align-items:center;gap:5px;margin-block:-12px;padding-block:12px;text-decoration:none;overflow-wrap:anywhere;transition:color var(--t-hover)}
+.training-place span{min-width:0;text-underline-offset:4px}
+.training-place svg{flex:0 0 auto;opacity:.75;transition:transform var(--t-hover),opacity var(--t-hover)}
+@media(hover:hover){.training-head .training-place:hover{color:var(--tx)}.training-place:hover span{text-decoration:underline}.training-place:hover svg{opacity:1;transform:translate(1px,-1px)}}

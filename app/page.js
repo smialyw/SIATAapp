@@ -83,8 +83,8 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
   const myReserve = active ? reserve.indexOf(mine) + 1 : 0;
   const playing = active && !myReserve;
   const leaveButton = (
-    <button className={myReserve ? 'btn-leave-link' : 'btn g btn-leave'} type="button" disabled={!canLeave || !!busy} aria-busy={busy === 'leave'} onClick={() => onAction(training.id, 'leave')}>
-      <span>{busy === 'leave' ? 'wypisywanie…' : 'wypisz się'}</span>
+    <button className={myReserve ? 'btn-leave-link' : 'btn-leave'} type="button" disabled={!canLeave || !!busy} aria-busy={busy === 'leave'} onClick={() => onAction(training.id, 'leave')}>
+      <span>{busy === 'leave' ? 'wypisywanie…' : myReserve ? 'wypisz się' : 'opuść drużynę'}</span>
       {!myReserve && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4" /><path d="M3 20a7 7 0 0 1 14 0M16 11h6" /></svg>}
     </button>
   );
@@ -175,10 +175,7 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
               {lockedNote}
             </>
           ) : mine ? (
-            <>
-              {leaveButton}
-              {lockedNote}
-            </>
+            lockedNote || leaveButton
           ) : (
             <button className="btn s btn-join" type="button" disabled={!open || listsFull || !!busy} aria-busy={busy === 'join'} onClick={() => onAction(training.id, 'join')}>
               <span>{busy === 'join' ? 'zapisywanie…' : listsFull ? 'brak miejsc' : full ? 'dołącz do rezerwy' : 'zapisz się'}</span>
@@ -534,6 +531,9 @@ export default function Home() {
 
       {leavingShown && (() => {
         const target = sessions.find((item) => item.id === leavingShown);
+        // Lista główna „opuszcza drużynę”, rezerwa po prostu się wypisuje.
+        const place = (signupsBySession[leavingShown] || []).findIndex((row) => row.user_id === session.user.id);
+        const fromMain = !!target && place >= 0 && place < target.max_spots;
         const mins = target ? Math.max(0, Math.round((new Date(target.starts_at) - new Date()) / 60000)) : 0;
         const d = Math.floor(mins / 1440), h = Math.floor((mins % 1440) / 60), m = mins % 60;
         const left = d > 0 ? `${d} ${plural(d, 'dzień', 'dni', 'dni')} i ${h} ${plural(h, 'godzina', 'godziny', 'godzin')}`
@@ -541,10 +541,10 @@ export default function Home() {
         return (
           <div className={`modal-backdrop ${leavingClosing ? 'is-closing' : ''}`} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLeaving(null); }}>
             <section className="info-modal" role="dialog" aria-modal="true" aria-labelledby="leave-title">
-              <h2 id="leave-title">Na pewno chcesz się wypisać?</h2>
+              <h2 id="leave-title">{fromMain ? 'Na pewno opuszczasz drużynę?' : 'Na pewno chcesz się wypisać?'}</h2>
               <p className="modal-note">Do treningu zostało {left}. Twoje miejsce trafi automatycznie do pierwszej osoby z rezerwy.</p>
-              <button className="btn g" type="button" onClick={() => { const id = leaving; setLeaving(null); act(id, 'leave'); }}>tak, wypisz mnie</button>
-              <button className="btn t" type="button" onClick={() => setLeaving(null)}>zostaję na liście</button>
+              <button className="btn g" type="button" onClick={() => { const id = leaving; setLeaving(null); act(id, 'leave'); }}>{fromMain ? 'tak, opuszczam' : 'tak, wypisz mnie'}</button>
+              <button className="btn t" type="button" onClick={() => setLeaving(null)}>{fromMain ? 'zostaję w drużynie' : 'zostaję na liście'}</button>
             </section>
           </div>
         );

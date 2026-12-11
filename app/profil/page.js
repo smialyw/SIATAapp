@@ -12,6 +12,10 @@ import { usePresence } from '../../lib/usePresence';
 import { loadAvatar, removeAvatar, renderAvatar, uploadAvatarBlob } from '../../lib/avatar';
 import './profil.css';
 
+const IC = { width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', focusable: false };
+const MoonIcon = () => <svg {...IC}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>;
+const SunIcon = () => <svg {...IC}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>;
+
 export default function Profil() {
   const { session, profile, reloadProfile } = useAuth();
   const fileInput = useRef(null);
@@ -118,11 +122,11 @@ export default function Profil() {
               <span>Wygląd aplikacji</span>
               <small>{theme === 'light' ? 'Jasny — Szałwia' : 'Ciemny — Szałwia'}</small>
             </div>
-            <div className="profil-seg" role="group" aria-label="Motyw aplikacji" data-on={theme}>
-              <span className="profil-seg-thumb" aria-hidden="true" />
-              <button type="button" aria-pressed={theme === 'dark'} onClick={() => pick('dark')}>Ciemny</button>
-              <button type="button" aria-pressed={theme === 'light'} onClick={() => pick('light')}>Jasny</button>
-            </div>
+            <button type="button" role="switch" aria-checked={theme === 'dark'} aria-label="Motyw ciemny" className="theme-toggle" data-on={theme} onClick={() => pick(theme === 'dark' ? 'light' : 'dark')}>
+              <span className="theme-toggle-ico" aria-hidden="true"><MoonIcon /></span>
+              <span className="theme-toggle-ico" aria-hidden="true"><SunIcon /></span>
+              <span className="theme-toggle-knob" aria-hidden="true">{theme === 'dark' ? <MoonIcon /> : <SunIcon />}</span>
+            </button>
           </div>
         </div>
       </div>

@@ -57,18 +57,17 @@
 /* 7: edycja awatara z obszarem klikania 44 px */
 .profil-edit::after{content:"";position:absolute;inset:-9px}
 /* 10: wejście okna kadrowania */
-/* 16: przełącznik motywu Ciemny | Jasny z przesuwanym wskaźnikiem (surface-enter 240 ms) */
-.profil-seg{position:relative;flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:var(--r-lg);background:var(--nav);border:1px solid var(--navb)}
-.profil-seg-thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:var(--r-md);background:var(--sec);transition:transform var(--t-enter),background-color var(--t-hover)}
-.profil-seg[data-on=light] .profil-seg-thumb{transform:translateX(100%)}
-.profil-seg button{position:relative;z-index:1;min-width:76px;min-height:36px;padding:6px 14px;border-radius:var(--r-md);font-size:12px;line-height:16px;font-weight:500;color:var(--tv);transition:color var(--t-hover),transform var(--t-state)}
-.profil-seg button[aria-pressed=true]{color:var(--onsec)}
-.profil-seg button:active{transform:scale(.98)}
+/* 16: przełącznik motywu: pigułka 64x32 z gałką z ikoną księżyca/słońca */
+.theme-toggle{position:relative;flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;width:64px;height:32px;padding:4px;border-radius:999px;background:var(--track);border:1px solid var(--btnb);color:var(--tv);cursor:pointer;transition:background-color var(--t-hover),border-color var(--t-hover),transform var(--t-state)}
+.theme-toggle-ico{display:flex;align-items:center;justify-content:center;width:24px;height:24px;opacity:.55}
+.theme-toggle-knob{position:absolute;top:3px;left:3px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--sec);color:var(--onsec);transition:transform var(--t-enter),background-color var(--t-hover),color var(--t-hover)}
+.theme-toggle[data-on=light] .theme-toggle-knob{transform:translateX(32px)}
+.theme-toggle:focus-visible{outline:2px solid var(--tx);outline-offset:3px}
+.theme-toggle:active{transform:scale(.98)}
 /* 20, 21: najechanie */
 .profil-logout,.crop-btn,.profil-edit,.profil-link{transition:transform var(--t-state),background-color var(--t-hover),border-color var(--t-hover),color var(--t-hover)}
 .crop-btn:not(:disabled):active{transform:scale(.98)}
 @media (hover:hover) and (pointer:fine){
-  .profil-seg button[aria-pressed=false]:hover{color:var(--tx)}
   .profil-logout:hover,.crop-btn:not(.is-primary):not(:disabled):hover{border-color:color-mix(in srgb,var(--tx) 40%,transparent)}
   .crop-btn.is-primary:not(:disabled):hover{background:color-mix(in srgb,var(--cta) 90%,var(--oncta))}
   .profil-edit:not(:disabled):hover{background:color-mix(in srgb,var(--sec) 88%,var(--onsec))}

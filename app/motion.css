@@ -74,7 +74,7 @@
 /* ---- Zmiana motywu (Profil): przenikanie całego widoku, przełącznik zostaje „żywy”,
    żeby było widać przesuwający się wskaźnik ---- */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:420ms;animation-timing-function:var(--e-io)}
-.profil-seg{view-transition-name:theme-seg}
+.theme-toggle{view-transition-name:theme-seg}
 ::view-transition-old(theme-seg){display:none}
 ::view-transition-new(theme-seg){animation:none}
 

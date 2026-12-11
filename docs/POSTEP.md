@@ -1,38 +1,33 @@
 # Stan prac (POSTĘP)
 
-Ostatnia aktualizacja: 10 grudnia 2026. Najnowsze zmiany są w sekcji poniżej.
+Ostatnia aktualizacja: 11 grudnia 2026. Najnowsze zmiany są w sekcji poniżej.
 
 Ten plik mówi, co już zrobiono i na czym stanęliśmy. Każda nowa sesja powinna
 go przeczytać razem z `CONTEXT.md` (słownik pojęć) i `docs/adr/` (decyzje).
 Po zakończeniu dnia pracy dopisz tu zmiany.
 
-## Swipe między zakładkami: wycofany (10 grudnia 2026)
+## Na czym stanęliśmy (11 grudnia 2026, `main` = `4114f60`, PR #89–#96 scalone)
 
-- Przesuwanie palcem między Treningami, Profilem i Panelem Admina (PR #95) zostało usunięte decyzją właściciela. Zostały nowe ikony strony (PNG, ICO, ikona Apple).
+### Ekran Treningi, stan obecny
+- **Lista główna:** bez plakietki statusu („Grasz – zapraszamy” wycofane w PR #94). Na dole stonowany przycisk z konturem „opuść drużynę”, ceglany dopiero po najechaniu i dotknięciu. Okno potwierdzenia: „Na pewno opuszczasz drużynę?”.
+- **Rezerwa:** pas na dole karty „Rezerwa · #N” z linkiem „wypisz się”.
+- **Po zamknięciu zapisów:** tekst „Po 19:30 wypisze Cię już tylko administrator”. Na liście głównej przycisk znika.
+- **Odwołany trening:** ceglany blok „Nie gramy” z powodem, bez przycisków; jedna „lista chętnych” (główna i rezerwa razem); zakładka dnia na telefonie pokazuje „odwołany”; notatka administratora ukryta.
+- **Adres:** mała strzałka po adresie, otwiera Mapy Google. Kropki przy dacie nie ma.
+- Kolor `--alarm` (odwołanie i najechanie na „opuść drużynę”) trzeba dopisać do design systemu.
 
-## Adres otwiera mapę (10 grudnia 2026)
+### Poza ekranem Treningi
+- Przesuwanie palcem między zakładkami (PR #95) usunięte w PR #96. Zostały nowe ikony strony.
+- `main` ma na GitHubie aktywną regułę: bez usuwania i force push, tylko przez PR z zielonym `Vercel` (0 zatwierdzeń).
+- Repozytorium jest publiczne (właściciel poinformowany).
 
-- Adres na karcie treningu ma po sobie małą strzałkę (zamiast kropkowanego podkreślenia) i otwiera wyszukiwanie w Mapach Google w nowej karcie (F33).
+### Do sprawdzenia na żywej aplikacji
+- Zmiany z PR #89–#93 sprawdzano na makietach z plikami CSS, nie po zalogowaniu: odwołany trening, pas rezerwy, okno „opuszczasz drużynę”, klik w adres.
 
-## „Opuść drużynę” (10 grudnia 2026)
-
-- Lista główna: zamiast „wypisz się” stonowany przycisk z konturem „opuść drużynę” (ceglany dopiero po najechaniu i dotknięciu). Po zamknięciu zapisów przycisk znika i zostaje wyjaśnienie.
-- Okno potwierdzenia dla listy głównej: „Na pewno opuszczasz drużynę?”. Rezerwa bez zmian („wypisz się”).
-- Prototyp: `prototypy/wypisz-delikatnie.html`. Otwarte F6: zdanie w oknie o przejęciu miejsca przez rezerwę pojawia się też przy pustej rezerwie.
-
-## Mój status na karcie treningu (10 grudnia 2026)
-
-- Lista główna: „Grasz – zapraszamy” przy nazwie dnia (bez numeru miejsca), na dole szeroki przycisk „wypisz się”.
-- Rezerwa: jasny pas na dole karty „Rezerwa · #N” z linkiem „wypisz się”.
-- Po zamknięciu zapisów widać, że wypisać może już tylko administrator (F7 z krytyki).
-- Zniknęła kropka przy dacie. Prototyp: `prototypy/karta-zapisany.html`.
-
-## Odwołany trening (10 grudnia 2026)
-
-- Karta odwołanego treningu: ceglany blok „Nie gramy” z powodem, bez przycisków zapisu i wypisu; zakładka dnia na telefonie pokazuje „odwołany”. Notatka administratora jest wtedy ukryta.
-- Pod kartą jedna „lista chętnych” (główna i rezerwa razem).
-- Nowy kolor `--alarm` w `app/globals.css`, tylko dla odwołania; do dopisania w design systemie.
-- Prototyp z wariantami: `prototypy/odwolany-trening.html` (wybrany C). Krytyka ekranu Treningi: 23/40 (`.impeccable/critique/`); z niej zamknięte F5.
+### Otwarte z krytyki ekranu Treningi (23/40)
+Pełna lista 39 punktów: `.impeccable/critique/2026-12-10T14-06-28Z__app-page-js.md` (tylko lokalnie). Numery F są inne niż w `docs/krytyka-ui-2026-12-10.md`.
+- Zamknięte: F5, F7, F33.
+- P1: F1 (brak numeru miejsca; właściciel nie chce go na liście głównej), F2 (komunikat o awansie ginie po ponownym otwarciu), F3 (błąd pobrania wygląda jak brak treningu), F6 (okno wypisu mówi o rezerwie, gdy jest pusta).
 
 ## 10 grudnia 2026 (scalone do PR #88, `main` = `62f6eba`)
 
@@ -277,9 +272,10 @@ Zatwierdzone na klikalnym prototypie, wdrożone w gałęzi `claude/admin-przelac
 
 ## Jak pracujemy (praktyczne)
 
-- Git na komputerze właściciela jest zalogowany na inne konto niż `smialyw`,
-  więc push z lokalnego komputera zwykle kończy się błędem 403. Zmiany idą
-  przez wątki w chmurze (gałąź `claude/...` i PR).
+- Push z komputera właściciela działa (`gh` zalogowany jako `smialyw`,
+  sprawdzone 10.12.2026). Zmiany idą na gałąź `claude/...` i PR; scala właściciel.
+- Nowy wygląd: najpierw prototyp w `F:\SiataCLAUDE\prototypy\` (poza repo),
+  właściciel wybiera wariant, potem wdrożenie.
 - Konektor Stitch MCP działa tylko w wątkach uruchomionych na komputerze
   właściciela.
 - Bazę Supabase zmieniamy tylko po wyraźnym „zastosuj”. Okno potwierdzenia

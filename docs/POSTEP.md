@@ -20,6 +20,7 @@ Po zakończeniu dnia pracy dopisz tu zmiany.
 - Przesuwanie palcem między zakładkami (PR #95) usunięte w PR #96. Zostały nowe ikony strony.
 - `main` ma na GitHubie aktywną regułę: bez usuwania i force push, tylko przez PR z zielonym `Vercel` (0 zatwierdzeń).
 - Repozytorium jest publiczne (właściciel poinformowany).
+- Next.js 15.5 → 16.5 (gałąź `claude/next-16`): tylko podbicie wersji, bez `next.config`. Build domyślnie przez Turbopack. Zmiany łamiące w 16 nie dotyczą projektu: wszystkie strony są `'use client'`, brak middleware, `next/image` i asynchronicznych `params`. Do sprawdzenia na podglądzie Vercel po zalogowaniu.
 
 ### Do sprawdzenia na żywej aplikacji
 - Zmiany z PR #89–#93 sprawdzano na makietach z plikami CSS, nie po zalogowaniu: odwołany trening, pas rezerwy, okno „opuszczasz drużynę”, klik w adres.
@@ -58,7 +59,7 @@ Otwarte:
 ## Czym jest aplikacja
 
 SIATA to polska aplikacja do zapisów na treningi siatkówki (poniedziałek
-i wtorek, 20:00–21:30, czas warszawski). Next.js 15 (App Router, czysty
+i wtorek, 20:00–21:30, czas warszawski). Next.js 16 (App Router, Turbopack, czysty
 JavaScript, bez TypeScriptu) + Supabase (logowanie i Postgres) + Vercel.
 Style to zwykły CSS bez Tailwinda. Wygląd według projektu Stitch
 „Siatka Ekipa Manager” oraz plików `siata_design_system.md`

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-SIATA is a small Polish-language web app for signing up to a volleyball group's weekly trainings (Monday and Tuesday, 20:00–21:30). It is a Next.js 15 App Router app (React 19, plain JavaScript, no TypeScript) backed entirely by Supabase (auth + Postgres), called directly from the browser. All user-facing text is Polish; keep new copy in Polish.
+SIATA is a small Polish-language web app for signing up to a volleyball group's weekly trainings (Monday and Tuesday, 20:00–21:30). It is a Next.js 16 App Router app (Turbopack, no `next.config`, React 19, plain JavaScript, no TypeScript) backed entirely by Supabase (auth + Postgres), called directly from the browser. All user-facing text is Polish; keep new copy in Polish.
 
 Before starting work, read `docs/POSTEP.md` (current progress and open tasks), `CONTEXT.md` (domain glossary) and `docs/adr/` (decisions).
 

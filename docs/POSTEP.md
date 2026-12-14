@@ -38,6 +38,7 @@ Zrobione:
 - Logowanie: zalogowany jest przekierowany z `/login`; na telefonie formularz stoi nad cytatem (F1).
 - Lista treningów: ciche odświeżanie (powrót na kartę, sieć, co 45 s) i komunikat o awansie z rezerwy (F2, F3).
 - `/reset`: wygląd jak `/zaproszenie`, polskie błędy (F11). `/reset` i `/zaproszenie` działają tylko z linku z maila.
+- Link resetu hasła, który trafi na stronę główną (Supabase odsyła na Site URL, gdy `/reset` nie ma na liście Redirect URLs), i tak przenosi na `/reset`. Fragment `type=recovery` jest sprawdzany w `lib/supabase.js` przed utworzeniem klienta.
 - `/zaproszenie`: puste pole nazwy z placeholderem „Twoja wyświetlana nazwa”.
 - Profil: statystyki w karcie zawodnika.
 - „Zaproś osobę” na telefonie: ponowne sprawdzenie uprawnień po zmianie tokenu.

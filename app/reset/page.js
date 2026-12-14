@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../components/Shell';
-import { supabase } from '../../lib/supabase';
+import { supabase, recoveryFromUrl } from '../../lib/supabase';
 import '../login/login.css';
 import '../zaproszenie/zaproszenie.css';
 
@@ -45,9 +45,8 @@ export default function Reset() {
   // albo jeszcze nieprzetworzony fragment adresu). Zalogowany zwykłym logowaniem wraca na stronę główną.
   const [recovery, setRecovery] = useState(null);
   useEffect(() => {
-    const hash = typeof window !== 'undefined' && /type=recovery/.test(window.location.hash);
-    if (hash) sessionStorage.setItem('siata-recovery', '1');
-    setRecovery(hash || sessionStorage.getItem('siata-recovery') === '1');
+    // Fragment adresu jest sprawdzany już w lib/supabase.js, zanim supabase-js go wyczyści.
+    setRecovery(recoveryFromUrl || sessionStorage.getItem('siata-recovery') === '1');
   }, []);
   useEffect(() => {
     if (session && recovery === false && !done) router.replace('/');

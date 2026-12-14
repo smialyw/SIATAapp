@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { IconCalendar, IconUser, IconShield, IconCrown } from './Icons';
-import { supabase } from '../lib/supabase';
+import { supabase, recoveryFromUrl } from '../lib/supabase';
 import Background from './Background';
 import Diag, { DIAG_KEY } from './Diag';
 
@@ -61,6 +61,10 @@ export default function Shell({ children }) {
   const mustFinish = !!session?.user?.invited_at && !session.user.user_metadata?.haslo_ustawione;
   useEffect(() => { if (mustFinish && path !== '/zaproszenie') router.replace('/zaproszenie'); }, [mustFinish, path, router]);
   const bare = mustFinish || path === '/zaproszenie';
+
+  // Link z maila „Resetuj hasło” może wylądować na stronie głównej (gdy Supabase nie zna adresu /reset
+  // i odsyła na Site URL). Wtedy i tak przenosimy na /reset, żeby dało się ustawić nowe hasło.
+  useEffect(() => { if (recoveryFromUrl && path !== '/reset' && sessionStorage.getItem('siata-recovery') === '1') router.replace('/reset'); }, [path, router]);
 
   const isAdmin = profile?.role === 'admin' && !profile.blocked;
   const ini = (profile?.nick || '?').split(/\s+/).map((s) => s[0]).slice(0, 2).join('').toUpperCase();

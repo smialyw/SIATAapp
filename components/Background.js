@@ -5,10 +5,10 @@ import { GrainGradient } from '@paper-design/shaders-react';
 // Tło aplikacji: animowany GrainGradient (Paper Shaders) w kolorach z siata_design_system.md.
 // Układ jak w presecie: 4 kolory (główny, jasny, akcent, głęboki) + colorBack.
 // Ciemny: baza #162A2C, szałwia #5E6C58, mgła #D6E0E2 (~16% na bazie = #354749), #2A4346, #1F373A.
-// Jasny: baza #FEFCF6, mgła #D6E0E2, kość słoniowa #FEFCF6, piasek #F4EFE6, mgła z nutą szałwii #C4CFCD.
+// Jasny: baza #898989, mgła #D6E0E2, szarość #898989, piasek #F4EFE6, mgła z nutą szałwii #C4CFCD.
 const THEMES = {
   dark: { colorBack: '#162A2C', colors: ['#5E6C58', '#354749', '#2A4346', '#1F373A'] },
-  light: { colorBack: '#FEFCF6', colors: ['#D6E0E2', '#FEFCF6', '#F4EFE6', '#C4CFCD'] },
+  light: { colorBack: '#898989', colors: ['#D6E0E2', '#898989', '#F4EFE6', '#C4CFCD'] },
 };
 
 // Tło jest miękkie, więc nie potrzebuje ani pełnej rozdzielczości, ani 60 klatek na sekundę.

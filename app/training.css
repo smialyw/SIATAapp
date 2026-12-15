@@ -80,7 +80,7 @@
 /* Modal */
 .modal-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:var(--scrim)}
 .info-modal{width:min(100%,384px);padding:24px;border-radius:var(--r-xl);background:var(--card);border:var(--cardb);box-shadow:var(--cardsh);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);display:flex;flex-direction:column;gap:16px}
-[data-theme=light] .info-modal{background-color:#FEFCF6}
+[data-theme=light] .info-modal{background-color:#898989}
 .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .info-modal h2{font-size:18px;line-height:24px;font-weight:600}
 .modal-close{width:36px;height:36px;flex:0 0 36px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-md);background:var(--chip);color:var(--tx)}
@@ -138,8 +138,8 @@
 
 /* Okna: przyciski na tle strony, jasne przyciemnienie z rozmyciem */
 .modal-close{background:var(--bg)}
-[data-theme=light] .modal-backdrop{background:rgba(254,252,246,.88)}
-[data-theme=light] .info-modal .btn.g{background:#FEFCF6;border-color:var(--btnb)}
+[data-theme=light] .modal-backdrop{background:rgba(137,137,137,.88)}
+[data-theme=light] .info-modal .btn.g{background:#898989;border-color:var(--btnb)}
 .info-modal .btn.g{border-color:rgba(214,224,226,.2)}
 
 @media(min-width:900px){

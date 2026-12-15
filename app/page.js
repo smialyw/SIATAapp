@@ -99,7 +99,7 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
 
   return (
     <div className={`training-block ${ended ? 'is-ended' : ''}`}>
-      <article className={`training-card ${ended ? 'is-ended' : ''} ${cancelled ? 'is-cancelled' : ''}`}>
+      <article className={`training-card ${ended ? 'is-ended' : ''} ${cancelled ? 'is-cancelled' : ''} ${open ? 'is-open' : ''}`}>
         {cancelled && (
           <div className="cancel-band">
             <p className="cancel-say">Nie gramy</p>

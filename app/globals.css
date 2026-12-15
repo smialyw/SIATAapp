@@ -173,19 +173,15 @@ textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px so
 }
 /* V3: wyróżniony wiersz „(Ty)” — platynowe srebro */
 [data-theme=light] .signup-row.is-mine{background:linear-gradient(135deg,rgba(240,244,246,.94) 0%,rgba(224,230,234,.9) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.72)}
-/* Obramówka „liquid metal” (tryb jasny V3): chromowany pierścień z wędrującym refleksem.
+/* Obramówka „liquid metal”: metalowy pierścień z wędrującym refleksem, tylko wokół karty treningu z otwartymi zapisami.
    Lekki odpowiednik shadera: conic-gradient na ::before, przycięty maską do 1.5px krawędzi,
-   obraca się tylko kąt gradientu (@property), bez WebGL. Użyta oszczędnie: główny przycisk, wiersz „(Ty)” i karty treningów. */
+   obraca się tylko kąt gradientu (@property), bez WebGL. Jasny: chrom; ciemny: przyciemniona stal z mglistym refleksem. */
 @property --lm-a{syntax:'<angle>';inherits:false;initial-value:0deg}
-[data-theme=light] :is(.btn.s,.signup-row.is-mine,.training-card){position:relative;isolation:isolate}
-[data-theme=light] :is(.btn.s,.signup-row.is-mine,.training-card)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:1;
-  background:conic-gradient(from var(--lm-a),#8E969B 0deg,#FFFFFF 40deg,#B9C0C4 80deg,#3A4045 140deg,#D9DEE1 190deg,#FFFFFF 220deg,#7C848A 270deg,#2B2F33 320deg,#8E969B 360deg);
+.training-card.is-open{position:relative;isolation:isolate;border-color:transparent;
+  --lm:conic-gradient(from var(--lm-a),#2E3F42 0deg,#D6E0E2 40deg,#5B6B6E 80deg,#0E1A1B 140deg,#8FA0A3 190deg,#E8EEF0 220deg,#3F5053 270deg,#0B1516 320deg,#2E3F42 360deg)}
+[data-theme=light] .training-card.is-open{--lm:conic-gradient(from var(--lm-a),#8E969B 0deg,#FFFFFF 40deg,#B9C0C4 80deg,#3A4045 140deg,#D9DEE1 190deg,#FFFFFF 220deg,#7C848A 270deg,#2B2F33 320deg,#8E969B 360deg)}
+.training-card.is-open::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:1;background:var(--lm);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
-  animation:lm-spin 6s linear infinite}
-[data-theme=light] .signup-row.is-mine{box-shadow:none}
-[data-theme=light] .btn.s:disabled::before,[data-theme=light] .btn-countdown::before{animation:none}
+  animation:lm-spin 10s linear infinite}
 @keyframes lm-spin{to{--lm-a:360deg}}
-@media (prefers-reduced-motion:reduce){[data-theme=light] :is(.btn.s,.signup-row.is-mine,.training-card)::before{animation:none}}
-/* Na karcie treningu pierścień zastępuje białą krawędź; wolniejszy obrót, żeby nie konkurował z przyciskiem. */
-[data-theme=light] .training-card{border-color:transparent}
-[data-theme=light] .training-card::before{inset:-1px;animation-duration:14s}
+@media (prefers-reduced-motion:reduce){.training-card.is-open::before{animation:none}}

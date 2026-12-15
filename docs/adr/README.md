@@ -5,3 +5,4 @@ One file per decision: `NNNN-short-title.md` with Context, Decision, Consequence
 - [0015 Reakcje emoji na informacji o treningu](0015-reakcje-na-notatce.md)
 - [0016 Zakończony trening w widoku i rozliczenie nieobecnych](0016-zakonczony-trening-i-rozliczenie-nieobecnych.md)
 - [0017 Statystyki gracza w profilu](0017-statystyki-w-profilu.md)
+- [0019 Tło w czystym CSS zamiast WebGL](0019-tlo-w-czystym-css.md)

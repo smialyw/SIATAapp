@@ -1,8 +1,8 @@
 'use client';
 import { useEffect } from 'react';
 
-// Tło aplikacji w czystym CSS (zamiast WebGL GrainGradient). Trzy miękkie, wydłużone smugi światła
-// w kolorach z siata_design_system.md powoli dryfują po ukosie. Ruch to wyłącznie `transform`
+// Tło aplikacji w czystym CSS (zamiast WebGL GrainGradient). Dwa wygięte łuki światła i miękka smuga
+// w kolorach z siata_design_system.md dryfują po tle. Ruch to wyłącznie `transform`
 // (składanie warstw na karcie graficznej), bez płótna, bez shaderów i bez pętli w JS.
 // Kolory i ruch są w app/globals.css (sekcja „Tło”), motyw zmienia je samym CSS przez [data-theme].
 // Ziarno to osobna warstwa #grain (statyczny PNG) w Shell.js.

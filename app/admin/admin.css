@@ -259,6 +259,12 @@
 .adm-stats-split span:first-child{flex:0 0 auto;font-weight:500;color:var(--tv)}
 .adm-stats-split span:last-child{text-align:right;color:var(--tx)}
 .adm-stats-split .is-due span{color:var(--tx);font-weight:600}
+/* Uprawnienia admina: tylko dla konta właściciela (ADR 0019) */
+.adm-stats-role{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
+.adm-stats-role-q{display:flex;align-items:baseline;gap:8px;font-size:14px;line-height:20px;color:var(--tx)}
+.adm-stats-role-q strong{font-weight:600}
+.adm-stats-role-btns{display:flex;gap:8px;margin-left:auto}
+.adm-stats-role .adm-btn svg{width:16px;height:16px}
 @media(max-width:640px){
   .adm-stats-head,.adm-stats-body,.adm-stats-foot{padding-left:16px;padding-right:16px}
   .adm-stats-row{padding:12px}

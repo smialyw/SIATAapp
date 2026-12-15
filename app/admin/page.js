@@ -5,7 +5,7 @@ import InvitePanel, { useCanInvite } from '../../components/InviteForm';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { useAuth } from '../../components/Shell';
-import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose, IconClock, IconUserMinus } from '../../components/Icons';
+import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose, IconClock, IconUserMinus, IconShield } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
 import { usePresence } from '../../lib/usePresence';
@@ -827,8 +827,10 @@ async function loadLeaveCounts() {
   return counts;
 }
 
-function UserStatsModal({ user, games, leaves, closing, onClose, onToggle, busyId }) {
+function UserStatsModal({ user, games, leaves, closing, onClose, onToggle, busyId, canGrant, isMe, roleBusy, onSetRole }) {
   const closeRef = useRef(null);
+  const [confirmRole, setConfirmRole] = useState(false);
+  useEffect(() => { setConfirmRole(false); }, [user.id, user.role]);
   useEffect(() => {
     if (closing) return undefined;
     closeRef.current?.focus();
@@ -894,6 +896,28 @@ function UserStatsModal({ user, games, leaves, closing, onClose, onToggle, busyI
             <div><span>Opłacone ({paidGames.length}):</span><span>{list(paidGames)}</span></div>
             <div className={unpaidGames.length ? 'is-due' : ''}><span>Nieopłacone ({unpaidGames.length}):</span><span>{list(unpaidGames)}{unpaidGames.length ? ` · ${money(unpaidSum)}` : ''}</span></div>
           </div>
+          {canGrant && !isMe && (
+            <div className="adm-stats-role">
+              {confirmRole ? (
+                <>
+                  <span className="adm-stats-role-q">{user.role === 'admin' ? `Odebrać ${user.nick} uprawnienia admina?` : `Nadać ${user.nick} uprawnienia admina?`}</span>
+                  <div className="adm-stats-role-btns">
+                    <button type="button" className="adm-btn adm-btn-ghost" disabled={roleBusy} onClick={() => setConfirmRole(false)}>anuluj</button>
+                    <button type="button" className="adm-btn adm-btn-primary" disabled={roleBusy} onClick={() => onSetRole(user.role === 'admin' ? 'user' : 'admin')}>
+                      {roleBusy ? 'zapisuję…' : user.role === 'admin' ? 'odbierz' : 'nadaj'}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <span className="adm-stats-role-q"><strong>Uprawnienia</strong><span className="adm-muted">{user.role === 'admin' ? 'admin' : 'gracz'}</span></span>
+                  <button type="button" className="adm-btn adm-btn-icon" onClick={() => setConfirmRole(true)}>
+                    <IconShield /><span>{user.role === 'admin' ? 'odbierz admina' : 'nadaj admina'}</span>
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </footer>
       </section>
     </div>
@@ -1051,6 +1075,7 @@ function UsersTab({ meId }) {
   const [leaveCounts, setLeaveCounts] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const [payBusy, setPayBusy] = useState('');
+  const [roleBusy, setRoleBusy] = useState(false);
   const [toast, setToast] = useState('');
   const toastTimer = useRef(null);
   const [toastShown, toastClosing] = usePresence(toast);
@@ -1091,6 +1116,24 @@ function UsersTab({ meId }) {
     const { error: e } = await supabase.rpc('admin_set_blocked', { p_user: u.id, p_blocked: !u.blocked });
     setBusyId('');
     if (e) setError(e.message); else load();
+  }
+
+  // Tylko konto właściciela (ten sam warunek co zaproszenia); serwer sprawdza to ponownie.
+  async function setRole(user, role) {
+    setRoleBusy(true);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const res = await fetch('/api/uprawnienia', {
+        method: 'POST', cache: 'no-store',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session?.access_token || ''}` },
+        body: JSON.stringify({ user: user.id, role }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) { showToast(j.error || 'Nie udało się zmienić uprawnień.'); return; }
+      setUsers((all) => (all || []).map((u) => (u.id === user.id ? { ...u, role } : u)));
+      showToast(role === 'admin' ? `${user.nick} ma teraz uprawnienia admina.` : `${user.nick} nie jest już adminem.`);
+    } catch { showToast('Brak połączenia. Spróbuj ponownie.'); }
+    finally { setRoleBusy(false); }
   }
 
   async function togglePaid(user, game) {
@@ -1156,6 +1199,7 @@ function UsersTab({ meId }) {
         <UserStatsModal
           user={modalUser} games={games?.[modalUser.id] || []} leaves={leaveCounts ? (leaveCounts[modalUser.id] || 0) : null} closing={modalClosing}
           onClose={close} onToggle={(g) => togglePaid(modalUser, g)} busyId={payBusy}
+          canGrant={canInvite} isMe={modalUser.id === meId} roleBusy={roleBusy} onSetRole={(role) => setRole(modalUser, role)}
         />
       )}
       {toastShown && <div className={`adm-toast ${toastClosing ? 'is-closing' : ''}`} role="status">{toastShown}</div>}

@@ -80,7 +80,7 @@
 /* Modal */
 .modal-backdrop{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:var(--scrim)}
 .info-modal{width:min(100%,384px);padding:24px;border-radius:var(--r-xl);background:var(--card);border:var(--cardb);box-shadow:var(--cardsh);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);display:flex;flex-direction:column;gap:16px}
-[data-theme=light] .info-modal{background-color:#FEFCF6}
+[data-theme=light] .info-modal{background-color:#F2F4F3}
 .modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .info-modal h2{font-size:18px;line-height:24px;font-weight:600}
 .modal-close{width:36px;height:36px;flex:0 0 36px;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-md);background:var(--chip);color:var(--tx)}
@@ -116,8 +116,8 @@
 
 /* ---- Dopasowanie do ekranów Stitch (Mniej Zaokrąglone / Jasny — Szkło) ---- */
 /* Przełącznik dni na telefonie: w obu motywach podkreślenie (wybór 8.12.2026). Style bazowe są na górze pliku. */
-[data-theme=light] .day-switcher{border-bottom-color:rgba(22,42,44,.15)}
-[data-theme=light] .day-switcher button:not(.active){color:rgba(22,42,44,.7)}
+[data-theme=light] .day-switcher{border-bottom-color:rgba(22,25,27,.15)}
+[data-theme=light] .day-switcher button:not(.active){color:rgba(22,25,27,.7)}
 
 /* Karta treningu: ciemny telefon 16 px / odstęp 12, jasny telefon 20 / 16 */
 .training-card{padding:16px;gap:12px}
@@ -138,8 +138,8 @@
 
 /* Okna: przyciski na tle strony, jasne przyciemnienie z rozmyciem */
 .modal-close{background:var(--bg)}
-[data-theme=light] .modal-backdrop{background:rgba(254,252,246,.88)}
-[data-theme=light] .info-modal .btn.g{background:#FEFCF6;border-color:var(--btnb)}
+[data-theme=light] .modal-backdrop{background:rgba(242,244,243,.88)}
+[data-theme=light] .info-modal .btn.g{background:#F2F4F3;border-color:var(--btnb)}
 .info-modal .btn.g{border-color:rgba(214,224,226,.2)}
 
 @media(min-width:900px){
@@ -187,7 +187,7 @@
 .spots{container-type:inline-size}
 .spots-row{--r:.85;--max:48px;--face:#2C4447;--ring:#1F373A;--size:24px;--size:min(var(--max),calc(100cqw / (1 + (var(--c) - 1) * var(--r))));display:flex;align-items:center;min-height:var(--max)}
 .spots-row.is-crowded{--r:.74}
-[data-theme=light] .spots-row{--face:#DDE3E1;--ring:#F8F5ED}
+[data-theme=light] .spots-row{--face:#DDE3E1;--ring:#EEF0EF}
 @media(min-width:900px){.spots-row{--max:54px}}
 .spot{flex:0 1 calc(var(--size) * var(--r));min-width:0;height:var(--size);position:relative}
 .spot:last-child{flex:0 0 var(--size)}
@@ -215,7 +215,7 @@
 
 /* ---- Okno gracza: na telefonie z dołu, na komputerze na środku ---- */
 .player-layer{--sheet:#1F373A;--veil:rgba(10,22,23,.66);--off:rgba(214,224,226,.12);position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
-[data-theme=light] .player-layer{--sheet:#F8F5ED;--veil:rgba(22,42,44,.38);--off:rgba(22,42,44,.09)}
+[data-theme=light] .player-layer{--sheet:#EEF0EF;--veil:rgba(22,25,27,.38);--off:rgba(22,25,27,.09)}
 .player-scrim{position:absolute;inset:0;background:var(--veil)}
 .player-win{position:relative;width:100%;max-width:520px;max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding:24px 20px calc(28px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:var(--sheet);border:1px solid var(--line);box-shadow:0 -18px 44px -18px rgba(0,0,0,.45);outline:none}
 .player-close{position:absolute;top:12px;right:12px;width:40px;height:40px;display:grid;place-items:center;border-radius:9999px;border:1px solid var(--line);transition:transform var(--t-state),background-color var(--t-hover)}

@@ -22,6 +22,9 @@ Po zakończeniu dnia pracy dopisz tu zmiany.
 - Repozytorium jest publiczne (właściciel poinformowany).
 - Next.js 15.5 → 16.5 (gałąź `claude/next-16`): tylko podbicie wersji, bez `next.config`. Build domyślnie przez Turbopack. Zmiany łamiące w 16 nie dotyczą projektu: wszystkie strony są `'use client'`, brak middleware, `next/image` i asynchronicznych `params`. Do sprawdzenia na podglądzie Vercel po zalogowaniu.
 
+### Panel admina, Użytkownicy (15 grudnia 2026)
+- Nowy filtr „Nieopłacone (N)”: gracze z co najmniej jednym nieopłaconym zakończonym treningiem (dane jak w okienku statystyk gracza). Sortowanie od największej liczby zaległości, w wierszu też suma do zapłaty.
+
 ### Do sprawdzenia na żywej aplikacji
 - Zmiany z PR #89–#93 sprawdzano na makietach z plikami CSS, nie po zalogowaniu: odwołany trening, pas rezerwy, okno „opuszczasz drużynę”, klik w adres.
 

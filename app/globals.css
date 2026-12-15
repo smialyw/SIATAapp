@@ -175,12 +175,13 @@ textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px so
 [data-theme=light] .signup-row.is-mine{background:linear-gradient(135deg,rgba(240,244,246,.94) 0%,rgba(224,230,234,.9) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.72)}
 /* Obramówka „liquid metal”: metalowy pierścień z wędrującym refleksem, tylko wokół karty treningu z otwartymi zapisami.
    Lekki odpowiednik shadera: conic-gradient na ::before, przycięty maską do 1.5px krawędzi,
-   obraca się tylko kąt gradientu (@property), bez WebGL. Jasny: chrom; ciemny: przyciemniona stal z mglistym refleksem. */
+   obraca się tylko kąt gradientu (@property), bez WebGL. Gradient musi powstać na samym ::before:
+   zmienna z var(--lm-a) wyliczona na karcie zamroziłaby kąt na 0deg i animacja nie byłaby widoczna. Jasny: chrom; ciemny: przyciemniona stal z mglistym refleksem. */
 @property --lm-a{syntax:'<angle>';inherits:false;initial-value:0deg}
 .training-card.is-open{position:relative;isolation:isolate;border-color:transparent;
-  --lm:conic-gradient(from var(--lm-a),#2E3F42 0deg,#D6E0E2 40deg,#5B6B6E 80deg,#0E1A1B 140deg,#8FA0A3 190deg,#E8EEF0 220deg,#3F5053 270deg,#0B1516 320deg,#2E3F42 360deg)}
-[data-theme=light] .training-card.is-open{--lm:conic-gradient(from var(--lm-a),#8E969B 0deg,#FFFFFF 40deg,#B9C0C4 80deg,#3A4045 140deg,#D9DEE1 190deg,#FFFFFF 220deg,#7C848A 270deg,#2B2F33 320deg,#8E969B 360deg)}
-.training-card.is-open::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:1;background:var(--lm);
+  --lm:#2E3F42 0deg,#D6E0E2 40deg,#5B6B6E 80deg,#0E1A1B 140deg,#8FA0A3 190deg,#E8EEF0 220deg,#3F5053 270deg,#0B1516 320deg,#2E3F42 360deg}
+[data-theme=light] .training-card.is-open{--lm:#8E969B 0deg,#FFFFFF 40deg,#B9C0C4 80deg,#3A4045 140deg,#D9DEE1 190deg,#FFFFFF 220deg,#7C848A 270deg,#2B2F33 320deg,#8E969B 360deg}
+.training-card.is-open::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:1;background:conic-gradient(from var(--lm-a),var(--lm));
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
   animation:lm-spin 10s linear infinite}
 @keyframes lm-spin{to{--lm-a:360deg}}

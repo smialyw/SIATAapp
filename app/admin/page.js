@@ -1147,8 +1147,15 @@ function UsersTab({ meId }) {
   }
 
   const q = query.trim().toLowerCase();
-  const shown = (users || []).filter((u) => (!q || `${u.nick} ${u.email}`.toLowerCase().includes(q))
-    && (filter === 'all' || (filter === 'admin' ? u.role === 'admin' : !!u.blocked)));
+  const unpaidOf = (id) => (games?.[id] || []).filter((g) => !g.paid);
+  const debtors = games ? (users || []).filter((u) => unpaidOf(u.id).length).length : null;
+  const matches = (u) => (filter === 'all' ? true
+    : filter === 'admin' ? u.role === 'admin'
+      : filter === 'unpaid' ? unpaidOf(u.id).length > 0
+        : !!u.blocked);
+  let shown = (users || []).filter((u) => (!q || `${u.nick} ${u.email}`.toLowerCase().includes(q)) && matches(u));
+  /* Przy filtrze „Nieopłacone” najwięcej zaległości na górze. */
+  if (filter === 'unpaid') shown = [...shown].sort((a, b) => unpaidOf(b.id).length - unpaidOf(a.id).length || a.nick.localeCompare(b.nick, 'pl'));
   const usersFiltered = !!q || filter !== 'all';
 
   const countText = users ? (usersFiltered ? `znaleziono ${shown.length} z ${users.length}` : `${users.length} ${users.length === 1 ? 'konto' : (users.length % 10 >= 2 && users.length % 10 <= 4 && !(users.length % 100 >= 12 && users.length % 100 <= 14)) ? 'konta' : 'kont'}`) : '';
@@ -1166,13 +1173,14 @@ function UsersTab({ meId }) {
       </div>
       {canInvite && <InvitePanel open={inviteOpen} onClose={() => setInviteOpen(false)} />}
       <SearchBar id="users-search" value={query} onChange={(v) => { setQuery(v); setLimit(PAGE); }} placeholder="Szukaj po nicku lub e-mailu"
-        filters={[['all', 'Wszyscy'], ['admin', 'Admini'], ['blocked', 'Zablokowani']]} filter={filter} onFilter={(f) => { setFilter(f); setLimit(PAGE); }} />
+        filters={[['all', 'Wszyscy'], ['admin', 'Admini'], ['blocked', 'Zablokowani'], ['unpaid', debtors ? `Nieopłacone (${debtors})` : 'Nieopłacone']]} filter={filter} onFilter={(f) => { setFilter(f); setLimit(PAGE); }} />
       {error && <div className="adm-msg" role="alert">{error}</div>}
       {!users ? <p className="adm-muted is-loading">Ładowanie użytkowników…</p> : (
         <div className="adm-card adm-users">
           {shown.slice(0, limit).map((u) => {
             const mine = games?.[u.id] || [];
-            const unpaid = mine.filter((g) => !g.paid).length;
+            const unpaidGames = mine.filter((g) => !g.paid);
+            const unpaid = unpaidGames.length;
             const attended = mine.filter((g) => !g.absent).length;
             return (
               <div key={u.id} className={`adm-row adm-user-row ${u.blocked ? 'is-absent' : ''} ${selectedId === u.id ? 'is-selected' : ''}`} onClick={() => setSelectedId(u.id)}>
@@ -1183,7 +1191,7 @@ function UsersTab({ meId }) {
                   </span>
                 </button>
                 <div className="adm-user-side">
-                  {games && <span className="adm-user-count adm-tab">{attended} {plural(attended)}{unpaid ? ` · ${unpaid} nieopł.` : ''}</span>}
+                  {games && <span className="adm-user-count adm-tab">{attended} {plural(attended)}{unpaid ? ` · ${unpaid} nieopł.` : ''}{unpaid && filter === 'unpaid' ? ` · ${money(unpaidGames.reduce((sum, g) => sum + g.amount, 0))}` : ''}</span>}
                   {u.id !== meId && (
                     <button className="adm-btn" type="button" disabled={busyId === u.id} onClick={(e) => { e.stopPropagation(); toggle(u); }}>{u.blocked ? 'Odblokuj' : 'Zablokuj'}</button>
                   )}
@@ -1191,7 +1199,9 @@ function UsersTab({ meId }) {
               </div>
             );
           })}
-          {!shown.length && <p className="adm-muted adm-empty">{q ? `Brak wyników dla „${query.trim()}”.` : 'Brak użytkowników w tym filtrze.'}</p>}
+          {!shown.length && <p className="adm-muted adm-empty">{q ? `Brak wyników dla „${query.trim()}”.`
+            : filter === 'unpaid' ? (games ? 'Nikt nie ma nieopłaconych treningów.' : 'Ładowanie płatności…')
+              : 'Brak użytkowników w tym filtrze.'}</p>}
         </div>
       )}
       {users && <MoreButton shown={Math.min(limit, shown.length)} total={shown.length} onMore={() => setLimit((n) => n + PAGE)} />}

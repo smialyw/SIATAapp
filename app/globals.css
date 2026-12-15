@@ -21,21 +21,23 @@
   --e-io:cubic-bezier(.45,0,.2,1);--t-hover:180ms var(--e-io);--t-move:320ms var(--e-io);--m:1
 }
 @supports (animation-timing-function:linear(0,1)){:root{--spring:linear(0,0.033,0.117,0.23,0.356,0.483,0.602,0.71,0.802,0.878,0.937,0.982,1.015,1.036,1.048,1.054,1.054,1.051,1.046,1.039,1.032,1.025,1.019,1.014,1.009,1.005,1.002,1,0.999,0.998,0.997,0.997,0.997,0.997,0.998,0.998,0.998,0.999,0.999,0.999,1)}}
+/* Tryb jasny V3 — srebro metaliczne i gunmetal (wytyczne z 15.12.2026) */
 [data-theme=light]{
-  --bg:#898989;--tx:#162A2C;--tv:rgba(22,42,44,.75);
-  --sec:#162A2C;--onsec:#FEFCF6;
-  --cta:#162A2C;--oncta:#FEFCF6;
-  --guest:#5E6C58;--onguest:#FEFCF6;
+  --bg:#C7CCCA;--tx:#16191B;--tv:rgba(22,25,27,.86);
+  --pr:#474D52;--onpr:#F2F4F3;
+  --sec:#1C1F22;--onsec:#F2F4F3;
+  --cta:#1C1F22;--oncta:#F2F4F3;
+  --guest:#474D52;--onguest:#F2F4F3;
   --alarm:#A13D27;
-  --hi:#D6E0E2;--onhi:#162A2C;--hiav:#162A2C;--onhiav:#FEFCF6;
-  --chip:rgba(137,137,137,.75);--cb:rgba(22,42,44,.1);--line:rgba(22,42,44,.1);
-  --card:linear-gradient(155deg,rgba(137,137,137,.72) 0%,rgba(244,239,230,.56) 55%,rgba(214,224,226,.46) 100%);
-  --cardb:1px solid rgba(22,42,44,.1);
-  --cardsh:inset 0 1px 0 0 rgba(254,252,246,.85),0 18px 40px -20px rgba(22,42,44,.14);
+  --hi:#E6EBEE;--onhi:#16191B;--hiav:#1C1F22;--onhiav:#F2F4F3;
+  --chip:linear-gradient(180deg,rgba(238,240,239,.84) 0%,rgba(214,218,216,.78) 100%);--cb:rgba(255,255,255,.58);--line:rgba(22,25,27,.1);
+  --card:linear-gradient(145deg,rgba(242,244,243,.74) 0%,rgba(218,222,220,.62) 52%,rgba(204,209,207,.68) 100%);
+  --cardb:1px solid rgba(255,255,255,.52);
+  --cardsh:inset 0 1px 0 0 rgba(255,255,255,.7),0 18px 40px -20px rgba(26,29,31,.22);
   --blur:none; /* rozmycie pod kartami przeliczałoby się przy każdej klatce tła; wygląd prawie ten sam, a GPU oszczędza */
-  --nav:rgba(244,239,230,.75);--navb:rgba(22,42,44,.1);--navblur:none;
-  --accent:#5E6C58;--strip:rgba(137,137,137,.75);--btnb:rgba(22,42,44,.15);--paidtx:#5E6C58;
-  --track:rgba(22,42,44,.1);--field:rgba(137,137,137,.75);--av:#F4EFE6;--scrim:rgba(137,137,137,.85)
+  --nav:linear-gradient(180deg,rgba(238,240,239,.84) 0%,rgba(214,218,216,.78) 100%);--navb:rgba(255,255,255,.58);--navblur:none;
+  --accent:#474D52;--strip:rgba(242,244,243,.75);--btnb:rgba(22,25,27,.15);--paidtx:#474D52;
+  --track:rgba(22,25,27,.1);--field:rgba(242,244,243,.75);--av:#DADEDC;--scrim:rgba(199,204,202,.85)
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{color-scheme:dark}
@@ -49,11 +51,11 @@ h1,h2{font-family:var(--f-unb),sans-serif;font-weight:700;letter-spacing:-.2px}
 .num{font-variant-numeric:tabular-nums}
 /* Tło (components/Background.js): baza + trzy miękkie smugi, ruch tylko przez transform (GPU).
    Ciemny: baza #162A2C, szałwia #5E6C58 (~.42), mgła #D6E0E2 (~.16), głęboki #1F373A.
-   Jasny: baza #FEFCF6, piasek #F4EFE6, mgła #D6E0E2, mgła z nutą szałwii #C4CFCD. */
+   Jasny (V3): baza #C7CCCA, perłowe srebro #F2F4F3, stal #A0A8AC, platyna #E4E8EB. */
 #bg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;contain:strict;background:var(--bg);
   --s1:rgba(94,108,88,.7);--s2:rgba(214,224,226,.22);--s3:rgba(15,30,32,.55)}
 @supports (height:100lvh){#bg{bottom:auto;height:100lvh}}
-[data-theme=light] #bg{--s1:rgba(214,224,226,.95);--s2:rgba(196,207,205,.75);--s3:rgba(244,239,230,1)}
+[data-theme=light] #bg{--s1:rgba(242,244,243,.95);--s2:rgba(160,168,172,.55);--s3:rgba(228,232,235,1)}
 .bg-s{position:absolute;left:50%;top:50%;width:150vmax;height:30vmax;margin:-15vmax 0 0 -75vmax;border-radius:50%;
   background:radial-gradient(closest-side,var(--c) 0%,color-mix(in srgb,var(--c) 60%,transparent) 40%,color-mix(in srgb,var(--c) 18%,transparent) 72%,transparent 100%);
   will-change:transform;backface-visibility:hidden;animation:var(--a) ease-in-out infinite alternate}
@@ -103,7 +105,7 @@ ul.plain li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;b
 /* Nawigacja główna wg Stitch: desktop w nagłówku, telefon na dole ekranu */
 /* Kapsuła: w pełni zaokrąglone końce (wybór 8.12.2026). Wybrana pozycja rozsuwa nazwę, pozostałe to same ikony. Telefon: pływający dok, komputer: nagłówek. */
 .mainnav{contain:layout style;position:fixed;z-index:40;left:0;right:0;margin-inline:auto;width:max-content;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:4px;max-width:calc(100vw - 24px);border-radius:999px;background:rgba(31,55,58,.97);border:1px solid var(--navb);box-shadow:0 14px 30px -14px rgba(0,0,0,.6)}
-[data-theme=light] .mainnav{background:rgba(137,137,137,.97);box-shadow:0 14px 30px -16px rgba(22,42,44,.35)}
+[data-theme=light] .mainnav{background:rgba(242,244,243,.97);box-shadow:0 14px 30px -16px rgba(22,25,27,.35)}
 .mainnav a{display:flex;align-items:center;justify-content:center;min-width:58px;min-height:48px;padding:8px 12px;border-radius:999px;color:var(--tv);font-size:12px;line-height:16px;font-weight:500;letter-spacing:.1px;text-decoration:none;white-space:nowrap;transition:background-color var(--t-hover),color var(--t-hover),padding 550ms var(--spring)}
 .mainnav a svg{width:20px;height:20px;flex:0 0 auto;transition:transform 350ms var(--spring)}
 .mainnav a:active svg{transform:scale(.84)}
@@ -149,7 +151,7 @@ textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px so
 .is-closing>.info-modal,.is-closing>.adm-modal,.is-closing>.crop-modal{animation:surface-out var(--t-exit) forwards}
 /* 18: jedno tło okien, osobne dla motywu ciemnego i jasnego */
 .info-modal,.adm-modal,.crop-modal{background:#1F373A;border:1px solid rgba(214,224,226,.15);box-shadow:0 20px 44px -18px rgba(0,0,0,.45)}
-[data-theme=light] .info-modal,[data-theme=light] .adm-modal,[data-theme=light] .crop-modal{background:var(--card);background-color:#898989;border:1px solid rgba(22,42,44,.1);box-shadow:inset 0 1px 0 0 rgba(254,252,246,.85),0 20px 25px -5px rgba(22,42,44,.12)}
+[data-theme=light] .info-modal,[data-theme=light] .adm-modal,[data-theme=light] .crop-modal{background:var(--card);background-color:#F2F4F3;border:1px solid rgba(22,25,27,.1);box-shadow:inset 0 1px 0 0 rgba(242,244,243,.85),0 20px 25px -5px rgba(22,25,27,.12)}
 /* 20: płynna zmiana koloru przy najechaniu (token state-change 120 ms) */
 .btn,.refresh-button,.modal-close,.day-switcher button,.link{transition:transform var(--t-state),background-color var(--t-hover),border-color var(--t-hover),color var(--t-hover)}
 .signup-row{transition:background-color var(--t-hover)}
@@ -169,3 +171,5 @@ textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px so
 @media (hover:none) and (pointer:coarse){
   :is(input,textarea,select):not([type=range]):not([type=file]):not([type=checkbox]):not([type=radio]){font-size:16px}
 }
+/* V3: wyróżniony wiersz „(Ty)” — platynowe srebro */
+[data-theme=light] .signup-row.is-mine{background:linear-gradient(135deg,rgba(240,244,246,.94) 0%,rgba(224,230,234,.9) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.72)}

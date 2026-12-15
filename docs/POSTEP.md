@@ -9,7 +9,7 @@ Po zakończeniu dnia pracy dopisz tu zmiany.
 ## 15 grudnia 2026: nadawanie roli admina (gałąź `claude/project-thread-9lrqxm`)
 - Okno gracza w Użytkownikach: „nadaj admina” / „odbierz admina”, tylko dla konta z `ZAPROSZENIA_ADMIN_EMAIL` (ADR 0019).
 - Endpoint `POST /api/uprawnienia`, wspólne sprawdzenie właściciela w `lib/ownerAuth.js`.
-- Baza: migracja `20261215_owner_set_role.sql` (nowa funkcja tylko dla klucza serwisowego, `admin_set_role` zablokowana dla przeglądarki). Do zastosowania w Supabase przed scaleniem.
+- Baza: migracja `20261215_owner_set_role.sql` (nowa funkcja tylko dla klucza serwisowego, `admin_set_role` zablokowana dla przeglądarki). Zastosowana w Supabase 15 grudnia 2026.
 
 ## Na czym stanęliśmy (11 grudnia 2026, `main` = `4114f60`, PR #89–#96 scalone)
 

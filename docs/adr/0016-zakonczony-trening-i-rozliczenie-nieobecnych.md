@@ -15,6 +15,12 @@ nic nie kosztował.
   a zamiast przycisku zapisu jest „Zapisy ruszają za HH:mm:ss”. To samo
   odliczanie zastępuje zablokowany przycisk przed otwarciem zapisów.
   Po zakończonym poniedziałku domyślnie otwiera się zakładka „Wtorek”.
+  **Zmiana z 16 grudnia 2026:** gdy następny termin jest odwołany, jego karta
+  („Nie gramy” z powodem) pojawia się od razu, bez odliczania do zapisów, które
+  nie ruszą. Odwołany trening po swojej dacie zostaje w widoku jak zakończony
+  (wygaszony) do otwarcia zapisów na kolejny termin. Karta odwołanego ma u góry
+  ceglasty pasek „Nie gramy · powód”, a w miejscu licznika następny termin
+  tego dnia i odliczanie „zapisy ruszają za …”.
 - **Panel admina, Aktualny tydzień:** para poniedziałek + wtorek zmienia się,
   gdy ruszają zapisy na następny wtorek (czwartek 00:00). Do tego czasu
   zakończone treningi zostają w widoku (wygaszone, „Zakończony”) z listą graczy

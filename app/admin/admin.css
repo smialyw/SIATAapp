@@ -89,7 +89,7 @@
 .adm-btn-icon{display:inline-flex;align-items:center;gap:8px}
 
 /* ---- Dopasowanie do ekranów Stitch: Panel Admina (Dark / Jasny, desktop i telefon) ---- */
-.adm-card{padding:16px;gap:14px}
+.adm-card{padding:16px;gap:14px;--pad:16px}
 .adm-rows,.adm-users{padding:0;gap:0}
 .adm-pill{background:var(--pr);color:var(--onpr);font-weight:500}
 /* Odwołany: ciemny = obrys na tle strony, jasny = wypełniony świerk */
@@ -136,7 +136,7 @@
 .adm-page.has-dayswitch{padding-bottom:72px}
 
 @media(min-width:900px){
-  .adm-card{padding:24px;gap:12px}
+  .adm-card{padding:24px;gap:12px;--pad:24px}
   .adm-row{padding:10px 16px;gap:10px}
   .adm-row > .adm-actions{gap:6px}
   .adm-chip{padding:0 10px}

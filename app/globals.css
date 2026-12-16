@@ -186,3 +186,19 @@ textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px so
   animation:lm-spin 10s linear infinite}
 @keyframes lm-spin{to{--lm-a:360deg}}
 @media (prefers-reduced-motion:reduce){.training-card.is-open::before{animation:none}}
+
+/* Pas na całą szerokość u góry karty (components/CardBand.js). Karta ustawia --pad = swój margines wewnętrzny. */
+.card-band{display:flex;align-items:flex-start;gap:12px;margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 0;padding:14px var(--pad);border-radius:calc(var(--r-xl) - 1px) calc(var(--r-xl) - 1px) 0 0;background:var(--pr);color:var(--onpr);font-size:14px;line-height:20px;font-weight:500;animation:band-unroll 550ms cubic-bezier(.2,.8,.2,1) both}
+.card-band.is-off{background:var(--alarm);color:var(--onalarm)}
+.card-band p{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere}
+.card-band strong{font-weight:700}
+.card-band>svg{flex:0 0 auto;width:18px;height:18px;margin-top:1px}
+.card-band.is-note>svg{transform-origin:50% 20%;animation:band-ring 700ms 450ms ease-in-out}
+.card-band-act{position:relative;flex:0 0 auto;display:inline-flex;margin:-6px -6px -6px 0;padding:6px;border-radius:var(--r);background:none;border:0;color:inherit;opacity:.85;cursor:pointer;transition:opacity var(--t-hover),background-color var(--t-hover)}
+.card-band-act::after{content:"";position:absolute;inset:-4px}
+.card-band-act:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+.card-band-act:disabled{opacity:.5;cursor:default}
+@media (hover:hover) and (pointer:fine){.card-band-act:not(:disabled):hover{opacity:1;background:color-mix(in srgb,currentColor 14%,transparent)}}
+@keyframes band-unroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+@keyframes band-ring{25%{transform:rotate(-14deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.card-band,.card-band>svg{animation:none}}

@@ -8,6 +8,7 @@ import { useAuth } from '../../components/Shell';
 import { IconCalendar, IconHistory, IconPlus, IconUsers, IconCalendarX, IconNote, IconUserPlus, IconPencil, IconCheck, IconClose, IconClock, IconUserMinus, IconShield } from '../../components/Icons';
 import { supabase } from '../../lib/supabase';
 import './admin.css';
+import CardBand from '../../components/CardBand';
 import { usePresence } from '../../lib/usePresence';
 import { AdminTabs, DaySwitch } from '../../components/AdminSwitches';
 import { useKeyboardAware } from '../../lib/useKeyboardAware';
@@ -235,6 +236,12 @@ function SessionCard({ item, roster, ended, onChanged }) {
 
   return (
     <article className={`adm-card ${ended ? 'is-ended' : ''}`}>
+      {cancelled && (
+        <CardBand tone="off" label="Trening odwołany" icon={<IconCalendarX />}
+          action={!ended && <button className="card-band-act" type="button" disabled={busy} aria-label="Zmień powód odwołania" title="Zmień powód" onClick={() => { setReason(item.cancel_reason ?? ''); setCancelOpen(true); }}><IconPencil /></button>}>
+          <strong>Nie gramy</strong>{item.cancel_reason ? ` · ${item.cancel_reason}` : ''}
+        </CardBand>
+      )}
       <div className="adm-head">
         <div>
           <h1>{p.weekday}</h1>
@@ -254,28 +261,23 @@ function SessionCard({ item, roster, ended, onChanged }) {
             </button>
           ))}</span>
         </div>
-        <span className={`adm-pill ${cancelled ? 'is-cancelled' : ended || signup === 'closed' ? 'is-ended' : ''}`}>{STATE_LABEL[signup]}</span>
+        {!cancelled && <span className={`adm-pill ${ended || signup === 'closed' ? 'is-ended' : ''}`}>{STATE_LABEL[signup]}</span>}
       </div>
 
       {item.note && <p className="adm-note-text adm-info">{item.note}</p>}
 
-      {cancelled && (
-        <div className="adm-banner">
-          <strong>Trening został odwołany przez administratora</strong>
-          <span>{item.cancel_reason}</span>
-        </div>
-      )}
+      {cancelled && !ended && <p className="adm-muted">Gracze widzą ten powód na karcie treningu. Zapisani nie muszą nic robić.</p>}
 
       {!ended && <div className="adm-section adm-actions">
         {cancelled
           ? <button className="adm-btn adm-btn-icon" type="button" disabled={busy} onClick={() => update({ status: 'open', cancel_reason: null })}><IconCalendar />Przywróć trening</button>
           : <button className="adm-btn adm-btn-icon" type="button" disabled={busy} onClick={() => setCancelOpen(true)}><IconCalendarX />Odwołaj trening</button>}
-        <button className="adm-btn adm-btn-icon adm-btn-ghost" type="button" disabled={busy} onClick={() => { setNote(item.note ?? ''); setNoteOpen(true); }}><IconNote />{item.note ? 'Edytuj powiadomienie' : 'Dodaj powiadomienie'}</button>
+        {!cancelled && <button className="adm-btn adm-btn-icon adm-btn-ghost" type="button" disabled={busy} onClick={() => { setNote(item.note ?? ''); setNoteOpen(true); }}><IconNote />{item.note ? 'Edytuj powiadomienie' : 'Dodaj powiadomienie'}</button>}
         {error && <div className="adm-msg" role="alert">{error}</div>}
       </div>}
       {ended && error && <div className="adm-msg" role="alert">{error}</div>}
 
-      <div className="adm-section adm-billing">
+      {!cancelled && <div className="adm-section adm-billing">
         <div className="adm-between">
           <label htmlFor={`cost-${item.id}`}>Koszt całego treningu (zł)</label>
           <input id={`cost-${item.id}`} className="adm-input adm-cost" type="number" min="0" step="1" inputMode="decimal" value={cost} onChange={(e) => setCost(e.target.value)} onBlur={save} />
@@ -287,7 +289,7 @@ function SessionCard({ item, roster, ended, onChanged }) {
             <div><span>Zapłacono ({roster.paid.length}/{roster.main.length})</span><strong className="adm-accent">{money(roster.collected)}</strong></div>
           </div>
         )}
-      </div>
+      </div>}
 
       {signup === 'soon' && (
         <div className="adm-countdown" role="timer" aria-live="off">
@@ -313,13 +315,13 @@ function SessionCard({ item, roster, ended, onChanged }) {
       {cancelShown && createPortal((
         <div className={`adm-overlay ${cancelClosing ? 'is-closing' : ''}`} role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setCancelOpen(false); }}>
           <section className="adm-modal" role="dialog" aria-modal="true" aria-labelledby={`cancel-${item.id}`}>
-            <h2 id={`cancel-${item.id}`}>Odwołać trening?</h2>
+            <h2 id={`cancel-${item.id}`}>{cancelled ? 'Zmienić powód odwołania?' : 'Odwołać trening?'}</h2>
             <p className="adm-muted">Powód odwołania jest wymagany i zobaczą go gracze.</p>
             <div className="adm-between"><label htmlFor={`reason-${item.id}`} className="adm-label">Powód odwołania (min. 3 znaki)</label><span className="adm-muted adm-tab">{reason.trim().length}/200</span></div>
             <textarea id={`reason-${item.id}`} className="adm-input" rows={3} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Np. awaria ogrzewania na sali" />
             <div className="adm-end">
               <button className="adm-btn adm-btn-back" type="button" onClick={() => setCancelOpen(false)}>Wróć</button>
-              <button className="adm-btn adm-btn-primary" type="button" disabled={busy || reason.trim().length < 3} onClick={confirmCancel}>Potwierdź odwołanie</button>
+              <button className="adm-btn adm-btn-primary" type="button" disabled={busy || reason.trim().length < 3} onClick={confirmCancel}>{cancelled ? 'Zapisz powód' : 'Potwierdź odwołanie'}</button>
             </div>
           </section>
         </div>

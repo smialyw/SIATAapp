@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '../components/Shell';
 import { supabase } from '../lib/supabase';
 import './training.css';
+import CardBand from '../components/CardBand';
 import { usePresence } from '../lib/usePresence';
 import { pickForDay, weekdayKey, signupState } from '../lib/schedule';
 import Countdown from '../components/Countdown';
+import { IconCalendarX } from '../components/Icons';
 import { useIndicator } from '../lib/useIndicator';
 import SpotStack from '../components/SpotStack';
 import PlayerModal from '../components/PlayerModal';
@@ -39,6 +41,10 @@ function shortWeekday(iso) {
     .format(new Date(iso)).replace('.', '');
 }
 
+// „zapisy od czwartku 24 grudnia, 00:00”
+const WEEKDAY_GEN = { monday: 'poniedziałku', tuesday: 'wtorku', wednesday: 'środy', thursday: 'czwartku', friday: 'piątku', saturday: 'soboty', sunday: 'niedzieli' };
+const shortDate = (iso) => new Intl.DateTimeFormat('pl-PL', { timeZone: WARSAW, day: '2-digit', month: '2-digit' }).format(new Date(iso));
+
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function endTime(iso, minutes = 90) {
@@ -63,7 +69,7 @@ function actionError(error) {
   return 'Coś poszło nie tak. Spróbuj ponownie.';
 }
 
-function TrainingBlock({ training, ended = false, opensAt = null, signups, currentUserId, onAction, onElapsed, busy, feedback }) {
+function TrainingBlock({ training, ended = false, opensAt = null, after = null, signups, currentUserId, onAction, onElapsed, busy, feedback }) {
   const main = signups.slice(0, training.max_spots);
   const reserve = signups.slice(training.max_spots);
   const mine = signups.find((signup) => signup.user_id === currentUserId);
@@ -101,16 +107,12 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
     <div className={`training-block ${ended ? 'is-ended' : ''}`}>
       <article className={`training-card ${ended ? 'is-ended' : ''} ${cancelled ? 'is-cancelled' : ''} ${open ? 'is-open' : ''}`}>
         {cancelled && (
-          <div className="cancel-band">
-            <p className="cancel-say">Nie gramy</p>
-            {training.cancel_reason && <p className="cancel-why">{training.cancel_reason}</p>}
-          </div>
+          <CardBand tone="off" label="Trening odwołany" icon={<IconCalendarX />}>
+            <strong>Nie gramy</strong>{training.cancel_reason ? ` · ${training.cancel_reason}` : ''}
+          </CardBand>
         )}
         {infoText && !cancelled && (
-          <div className="info-band" role="note" aria-label="Notatka od administratora">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10v4h4l9 5V5L7 10H3zM19 9a4 4 0 0 1 0 6M8 15l1 5h3l-1-4" /></svg>
-            <p>{infoText}</p>
-          </div>
+          <CardBand tone="note" label="Notatka od administratora" icon={<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10v4h4l9 5V5L7 10H3zM19 9a4 4 0 0 1 0 6M8 15l1 5h3l-1-4" /></svg>}>{infoText}</CardBand>
         )}
         <header className="training-head">
           <div className="training-head-text">
@@ -127,7 +129,7 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
               <h2>{parts.weekday}</h2>
             </div>
           </div>
-          {ended && <span className="badge badge-ended">Zakończony</span>}
+          {ended && !cancelled && <span className="badge badge-ended">Zakończony</span>}
         </header>
 
         {!cancelled && (
@@ -152,7 +154,27 @@ function TrainingBlock({ training, ended = false, opensAt = null, signups, curre
         )}
 
         {cancelled ? (
-          mine && <p className="cancel-mine">Masz zapis na ten termin. Nie musisz nic robić.</p>
+          /* Odwołany: zamiast licznika następny termin tego dnia i odliczanie do jego zapisów. */
+          <>
+            <div className="cancel-next">
+              {after ? (
+                <>
+                  <span className="capacity-caption">następny {dateParts(after.starts_at).weekday}</span>
+                  <strong className="capacity-number num">{shortDate(after.starts_at)}</strong>
+                  <span className="cancel-next-meta">zapisy od {WEEKDAY_GEN[weekdayKey(after.signup_opens_at)]} {dateParts(after.signup_opens_at).date}, {formatTime(after.signup_opens_at)}</span>
+                </>
+              ) : <span className="cancel-next-meta">Następny termin pojawi się wkrótce.</span>}
+            </div>
+            {mine && !ended && <p className="cancel-mine">Masz zapis na ten termin. Nie musisz nic robić.</p>}
+            {after && (
+              <div className="training-actions">
+                <div className="btn s btn-join btn-countdown" role="timer" aria-live="off">
+                  <span className="join-countdown">zapisy ruszają za <Countdown to={after.signup_opens_at} onDone={onElapsed} /></span>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9 2h6" /></svg>
+                </div>
+              </div>
+            )}
+          </>
         ) : <div className={`training-actions ${myReserve ? 'reserve-band' : ''}`}>
           {countdownTo ? (
             <div className="btn s btn-join btn-countdown" role="timer" aria-live="off">
@@ -450,8 +472,9 @@ export default function Home() {
       else if (weekday === 'tuesday') grouped.tuesday.push(item);
       else if (new Date(item.starts_at) > new Date()) grouped.other.push(item);
     }
-    // Jak w Stitch: jeden poniedziałek i jeden wtorek. Zakończony trening zostaje
-    // (wygaszony, z odliczaniem) do otwarcia zapisów na następny termin tego dnia.
+    // Jak w Stitch: jeden poniedziałek i jeden wtorek. Zakończony (albo odwołany) trening zostaje
+    // (wygaszony, z odliczaniem) do otwarcia zapisów na następny termin tego dnia; odwołany
+    // następny termin pokazujemy od razu (pickForDay w lib/schedule.js).
     const now = new Date();
     const mon = pickForDay(grouped.monday, now);
     const tue = pickForDay(grouped.tuesday, now);
@@ -478,8 +501,8 @@ export default function Home() {
     return spots ? `${taken}/${spots}` : '—';
   };
 
-  const block = ({ item, ended, opensAt }) => (
-    <TrainingBlock key={item.id} training={item} ended={ended} opensAt={opensAt} onElapsed={() => load({ silent: true })} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onAction={(id, kind) => (kind === 'leave' ? setLeaving(id) : act(id, kind))} busy={busy[item.id]} feedback={feedback[item.id]} />
+  const block = ({ item, ended, opensAt, after }) => (
+    <TrainingBlock key={item.id} training={item} ended={ended} opensAt={opensAt} after={after} onElapsed={() => load({ silent: true })} signups={signupsBySession[item.id] || []} currentUserId={session.user.id} onAction={(id, kind) => (kind === 'leave' ? setLeaving(id) : act(id, kind))} busy={busy[item.id]} feedback={feedback[item.id]} />
   );
 
   const emptyDay = (label) => (

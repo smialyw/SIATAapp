@@ -108,7 +108,7 @@ function TrainingBlock({ training, ended = false, opensAt = null, after = null, 
       <article className={`training-card ${ended ? 'is-ended' : ''} ${cancelled ? 'is-cancelled' : ''} ${open ? 'is-open' : ''}`}>
         {cancelled && (
           <CardBand tone="off" label="Trening odwołany" icon={<IconCalendarX />}>
-            <strong>Nie gramy</strong>{training.cancel_reason ? ` · ${training.cancel_reason}` : ''}
+            <span className="num">{shortDate(training.starts_at)}</span> · <strong>Nie gramy</strong>{training.cancel_reason ? ` · ${training.cancel_reason}` : ''}
           </CardBand>
         )}
         {infoText && !cancelled && (

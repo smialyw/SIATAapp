@@ -210,22 +210,20 @@ function TrainingBlock({ training, ended = false, opensAt = null, after = null, 
         )}
       </article>
 
-      {cancelled ? (
-        /* Odwołany: jedna lista wszystkich zapisanych, bez podziału na główną i rezerwę. */
+      {cancelled ? (!!signups.length && (
+        /* Odwołany: lista zapisanych tylko, gdy ktoś zdążył się zapisać (główna i rezerwa razem). */
         <section className="roster" aria-label={`Lista chętnych: ${parts.weekday}`}>
           <div className="roster-title">
             <h3>lista chętnych</h3>
             <span className="num">{signups.length} {plural(signups.length, 'osoba', 'osoby', 'osób')}</span>
           </div>
-          {signups.length ? (
-            <ul className="roster-list is-main" style={{ '--rows': Math.ceil(Math.max(training.max_spots, signups.length) / 2) }}>
-              {signups.map((signup, index) => (
-                <SignupRow key={signup.id} signup={signup} index={index} mine={signup.user_id === currentUserId} />
-              ))}
-            </ul>
-          ) : <p className="empty-roster">Nikt się nie zapisał.</p>}
+          <ul className="roster-list is-main" style={{ '--rows': Math.ceil(signups.length / 2) }}>
+            {signups.map((signup, index) => (
+              <SignupRow key={signup.id} signup={signup} index={index} mine={signup.user_id === currentUserId} />
+            ))}
+          </ul>
         </section>
-      ) : <section className="roster" aria-label={`Lista główna: ${parts.weekday}`}>
+      )) : <section className="roster" aria-label={`Lista główna: ${parts.weekday}`}>
         <div className="roster-title">
           <h3>lista główna</h3>
           <span className="num">{main.length} z {training.max_spots} miejsc</span>

@@ -17,7 +17,7 @@ Po zakończeniu dnia pracy dopisz tu zmiany.
 - **Lista główna:** bez plakietki statusu („Grasz – zapraszamy” wycofane w PR #94). Na dole stonowany przycisk z konturem „opuść drużynę”, ceglany dopiero po najechaniu i dotknięciu. Okno potwierdzenia: „Na pewno opuszczasz drużynę?”.
 - **Rezerwa:** pas na dole karty „Rezerwa · #N” z linkiem „wypisz się”.
 - **Po zamknięciu zapisów:** tekst „Po 19:30 wypisze Cię już tylko administrator”. Na liście głównej przycisk znika.
-- **Odwołany trening:** ceglany blok „Nie gramy” z powodem, bez przycisków; jedna „lista chętnych” (główna i rezerwa razem); zakładka dnia na telefonie pokazuje „odwołany”; notatka administratora ukryta.
+- **Odwołany trening:** ceglany pasek „data · Nie gramy · powód”, w miejscu licznika następny termin i odliczanie do jego zapisów; „lista chętnych” tylko, gdy ktoś zdążył się zapisać; zakładka dnia na telefonie pokazuje „odwołany”; notatka administratora ukryta.
 - **Adres:** mała strzałka po adresie, otwiera Mapy Google. Kropki przy dacie nie ma.
 - Kolor `--alarm` (odwołanie i najechanie na „opuść drużynę”) trzeba dopisać do design systemu.
 

@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { supabase } from '../lib/supabase';
 import { WARSAW, money, recentWeeks } from '../lib/schedule';
 import { playerStats, plural, useMyTrainings } from '../lib/trainings';
+import PhotoZoom from './PhotoZoom';
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wide = () => window.matchMedia('(min-width: 900px)').matches;
@@ -84,6 +85,7 @@ export default function PlayerModal({ player, onClosed }) {
   const [since, setSince] = useState(() => (signup.profile?.created_at ? month(signup.profile.created_at) : ''));
   const layer = useRef(null);
   const closing = useRef(false);
+  const [zoom, setZoom] = useState(null); // kółko, z którego wyrasta powiększone zdjęcie
 
   useEffect(() => {
     if (guest || since) return; // zwykle data jest już w danych listy; pytamy bazę tylko, gdy jej brakuje
@@ -148,7 +150,10 @@ export default function PlayerModal({ player, onClosed }) {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
         </button>
         <div className="player-who">
-          <span className="player-face" aria-hidden="true">{avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : initials}</span>
+          {avatar
+            ? <button type="button" className="player-face" aria-haspopup="dialog" aria-label={`Powiększ zdjęcie: ${name}`}
+                onClick={(event) => setZoom(event.currentTarget)}><img src={avatar} alt="" referrerPolicy="no-referrer" /></button>
+            : <span className="player-face" aria-hidden="true">{initials}</span>}
           <div className="player-name player-in" style={{ '--d': '120ms' }}>
             <h2 id="player-name">{name}</h2>
             <p>{guest
@@ -156,6 +161,7 @@ export default function PlayerModal({ player, onClosed }) {
               : since && `w grupie od: ${since}`}</p>
           </div>
         </div>
+        {zoom && <PhotoZoom src={avatar} name={name} origin={zoom} onClosed={() => setZoom(null)} />}
         {guest
           ? <p className="player-empty player-in" style={{ '--d': '180ms' }}>Gość nie ma konta, więc nie zbieramy dla niego statystyk. Zaczną się liczyć po rejestracji.</p>
           : <Stats userId={signup.user_id} />}

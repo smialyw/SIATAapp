@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import PhotoZoom from './PhotoZoom';
 
 const nameOf = (signup) => signup.guest_name || signup.profile?.nick || (signup.user_id ? 'Użytkownik' : 'Gość');
 
@@ -14,10 +15,12 @@ export default function SpotStack({ main, reserve, spots, reserveLimit, currentU
     return () => clearTimeout(timer);
   }, []);
 
+  const [zoom, setZoom] = useState(null);
   const count = Math.max(spots, 1);
   return (
     <>
-      <div className="spots" role="img" aria-label={`Lista główna: zajęte ${main.length} z ${spots} miejsc`}>
+      {zoom && <PhotoZoom {...zoom} onClosed={() => setZoom(null)} />}
+      <div className="spots" role="group" aria-label={`Lista główna: zajęte ${main.length} z ${spots} miejsc`}>
         <div className={`spots-row ${count > 7 ? 'is-crowded' : ''}`} style={{ '--c': count }}>
           {Array.from({ length: count }, (_, i) => {
             const signup = main[i];
@@ -25,11 +28,18 @@ export default function SpotStack({ main, reserve, spots, reserveLimit, currentU
             const photo = signup?.profile?.avatar_url;
             return (
               <span key={i} className={`spot ${signup ? '' : 'is-free'} ${mine ? 'is-mine' : ''}`}>
-                <span key={signup?.id || 'free'} className="spot-face" style={{ '--d': entered ? '0ms' : `${i * 55}ms` }}>
-                  {photo
-                    ? <img src={photo} alt="" referrerPolicy="no-referrer" />
-                    : signup ? (mine ? 'Ty' : nameOf(signup).trim().charAt(0).toUpperCase()) : null}
-                </span>
+                {photo ? (
+                  <button type="button" className="spot-zoom" aria-haspopup="dialog" aria-label={`Powiększ zdjęcie: ${nameOf(signup)}`}
+                    onClick={(event) => setZoom({ src: photo, name: nameOf(signup), origin: event.currentTarget })}>
+                    <span key={signup.id} className="spot-face" style={{ '--d': entered ? '0ms' : `${i * 55}ms` }}>
+                      <img src={photo} alt="" referrerPolicy="no-referrer" />
+                    </span>
+                  </button>
+                ) : (
+                  <span key={signup?.id || 'free'} className="spot-face" style={{ '--d': entered ? '0ms' : `${i * 55}ms` }}>
+                    {signup ? (mine ? 'Ty' : nameOf(signup).trim().charAt(0).toUpperCase()) : null}
+                  </span>
+                )}
               </span>
             );
           })}
